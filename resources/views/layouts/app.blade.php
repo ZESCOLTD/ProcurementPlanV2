@@ -19,8 +19,9 @@
     <!-- Styles -->
     <link href="{{ asset('css/app.css') }}" rel="stylesheet">
 </head>
-<body style="background-image: url({{ asset('assets-dashboard/dist/Screenshot_6.png') }});
-    background-size: cover; background-repeat: no-repeat">
+{{--<body style="background-image: url({{ asset('assets-dashboard/dist/Screenshot_6.png') }});--}}
+{{--    background-size: cover; background-repeat: no-repeat">--}}
+<body>
 <div id="app">
     <nav class="navbar navbar-expand-md navbar-light bg-white shadow-sm">
         <div class="container">

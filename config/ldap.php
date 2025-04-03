@@ -29,18 +29,14 @@ return [
     'connections' => [
 
         'default' => [
-            'hosts' => [env('LDAP_HOST', '127.0.0.1')],
-            'username' => env('LDAP_USERNAME', 'cn=user,dc=local,dc=com'),
-            'password' => env('LDAP_PASSWORD', 'secret'),
+            'hosts' => [env('LDAP_HOST', '10.1.101.22')],
+            'username' => env('LDAP_USERNAME', 'cn=mbwili munjili,ou=domain management,dc=zescocorp,dc=zescoad,dc=zesco,dc=co,dc=zm'),
+            'password' => env('LDAP_PASSWORD', '*Mb@w3m!@E!*'),
             'port' => env('LDAP_PORT', 389),
-            'base_dn' => env('LDAP_BASE_DN', 'dc=local,dc=com'),
-            'timeout' => env('LDAP_TIMEOUT', 5),
+            'base_dn' => env('LDAP_BASE_DN', 'dc=zescocorp,dc=zescoad,dc=zesco,dc=co,dc=zm'),
+            'timeout' => env('LDAP_TIMEOUT', 10),
             'use_ssl' => env('LDAP_SSL', false),
             'use_tls' => env('LDAP_TLS', false),
-            'use_sasl' => env('LDAP_SASL', false),
-            'sasl_options' => [
-                // 'mech' => 'GSSAPI',
-            ],
         ],
 
     ],
@@ -57,7 +53,7 @@ return [
     */
 
     'logging' => [
-        'enabled' => env('LDAP_LOGGING', true),
+        'enabled' => env('LDAP_LOGGING', false),
         'channel' => env('LOG_CHANNEL', 'stack'),
         'level' => env('LOG_LEVEL', 'info'),
     ],
