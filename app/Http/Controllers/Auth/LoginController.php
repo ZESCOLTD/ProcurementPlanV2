@@ -8,7 +8,10 @@ use App\Models\PhrisUserDetails;
 use App\Providers\RouteServiceProvider;
 use Illuminate\Foundation\Auth\AuthenticatesUsers;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Redirect;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use LdapRecord\Laravel\Auth\ListensForLdapBindFailure;
 
 class LoginController extends Controller
@@ -45,7 +48,12 @@ class LoginController extends Controller
         $this->middleware('auth')->only('logout');
     }
 
-    protected function credentials(Request $request)
+    public function username()
+    {
+        return 'username';
+    }
+
+    protected function credentials(Request $request): array
     {
         return [
             'samaccountname' => $request->username,
@@ -80,6 +88,44 @@ class LoginController extends Controller
             'email.required' => 'Your current email does not exist in PHCMS. Please check if your current email matches what is in PHCMS',
         ]);
 
+    }
+
+    public function login(Request $request)
+    {
+        $this->customValidate($request);
+
+        // If the class is using the ThrottlesLogins trait, we can automatically throttle
+        // the login attempts for this application. We'll key this by the username and
+        // the IP address of the client making these requests into this application.
+
+        if (method_exists($this, 'hasTooManyLoginAttempts') &&
+            $this->hasTooManyLoginAttempts($request)) {
+            $this->fireLockoutEvent($request);
+            return $this->sendLockoutResponse($request);
+        }
+
+
+
+        $credentials = $this->credentials($request);
+
+        if (Auth::attempt($credentials)) {
+
+            if ($request->hasSession()) {
+                $request->session()->put('auth.password_confirmed_at', time());
+            }
+
+            Auth::logoutOtherDevices($request->password);
+
+            return $this->sendLoginResponse($request);
+        }
+
+
+        // If the login attempt was unsuccessful we will increment the number of attempts
+        // to login and redirect the user back to the login form. Of course, when this
+        // user surpasses their maximum number of attempts they will get locked out.
+        $this->incrementLoginAttempts($request);
+
+        return $this->sendFailedLoginResponse($request);
     }
 
 }

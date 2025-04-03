@@ -65,7 +65,7 @@ return new class extends Migration {
             directorate
 
             FROM
-                procurement_plans
+                budget_system_transactions
             WHERE
                 ARTICLE_CODE IS NOT NULL
         )
