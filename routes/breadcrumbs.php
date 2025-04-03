@@ -18,3 +18,8 @@ Breadcrumbs::for('blog', function (BreadcrumbTrail $trail) {
     $trail->parent('home');
     $trail->push('Blog', route('blog'));
 });
+
+
+Breadcrumbs::for('budget.index', function ($trail) {
+    $trail->push('Budgets', route('budget.index'));
+});
