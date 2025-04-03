@@ -1,3 +1,181 @@
-<div>
-    {{-- Be like water. --}}
+<div class="row">
+    <div class="col-md-12">
+
+        @if ($message = Session::get('message'))
+            <div class="alert alert-success alert-block">
+                <button type="button" class="close" data-dismiss="alert">×</button>
+                <p>{{ $message }}</p>
+            </div>
+        @endif
+
+
+        <div class="card">
+            <!-- /.card-header -->
+            <div class="card-body">
+
+                {{--                <a class="btn btn-outline-success float-left" href="{{ route('procurementPlan.export.show') }}">--}}
+                {{--                                    <span class="btn-label">--}}
+                {{--                                        <i class="fa fa-file-export"></i>--}}
+                {{--                                    </span> Excel Upload--}}
+                {{--                </a>--}}
+
+                <div class="float-left">
+                    <a class="btn btn-outline-success "
+                       wire:click="download"
+                    >
+                    <span class="btn-label">
+                        <i class="fa fa-file-export"></i>
+                    </span> Excel Download
+
+                        <span
+                            wire:loading
+                            wire:target="download"
+                        >
+                        <i class="fas fa-1x fa-sync-alt fa-spin"></i>
+                    </span>
+                    </a>
+                </div>
+
+
+                {{--                <div class="input-group-prepend float-right">--}}
+                {{--                    <button type="button"--}}
+                {{--                            class="btn btn-outline-success dropdown-toggle"--}}
+                {{--                            data-toggle="dropdown">Add <span class="caret"></span>--}}
+                {{--                    </button>--}}
+                {{--                    <div class="dropdown-menu">--}}
+                {{--                        <a class="dropdown-item" href="{{ route('procurementPlan.upload.show') }}">Excel Upload</a>--}}
+                {{--                        <a class="dropdown-item" href="{{ route('procurementPlan.create') }}">Add</a>--}}
+
+                {{--                    </div>--}}
+                {{--                </div>--}}
+
+                <div class="float-right">
+                    @if($codeGroup & $codeSubGroup)
+                        <a class="btn btn-outline-success"
+                           href="{{ route('procurementPlan.code-group.code-subgroup.code-class.index',[$codeGroup,$codeSubGroup,$codeClass]) }}">
+                            <i class="fa fa-backward"></i> Back
+                        </a>
+                    @endif
+                </div>
+
+            </div>
+            <!-- /.card-body -->
+
+        </div>
+        <!-- /.card -->
+
+
+        <div class="card">
+            <div class="card-header">
+                <div class="row">
+
+                    <div class="col-md-3">
+                        <label>Article Code</label>
+                        <div class="input-group">
+                            <input wire:model.live.debounce.500ms="searchTermArticleCode"
+                                   type="search"
+                                   class="form-control"
+                                   placeholder="Search by Article Code"
+                            >
+                            <div class="input-group-append">
+                                <span wire:loading
+                                      wire:target="searchTermArticleCode"
+                                      class="input-group-text">
+                                    <i class="fas fa-1x fa-sync-alt fa-spin"></i>
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <div class="col-md-3">
+                        <label>Article Description</label>
+                        <div class="input-group">
+                            <input wire:model.live.debounce.500ms="searchTermDescription"
+                                   type="search"
+                                   class="form-control"
+                                   placeholder="Search by Description"
+                            >
+                            <div class="input-group-append">
+                                <span wire:loading
+                                      wire:target="searchTermDescription"
+                                      class="input-group-text">
+                                    <i class="fas fa-1x fa-sync-alt fa-spin"></i>
+                                </span>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+
+
+            </div>
+
+            <div class="card-body table-responsive">
+                <table class="table table-head-fixed table-hover table-striped table-bordered">
+                    <thead>
+                    <tr class="text-nowrap text-uppercase">
+                        <th>annual tag</th>
+
+                        <th>group code</th>
+                        <th>group description</th>
+
+                        <th>code sub group</th>
+                        <th>code sub group description</th>
+
+                        <th>code class</th>
+                        <th>code class description</th>
+
+                        <th>article code</th>
+                        <th>article description</th>
+
+                        <th>quantity</th>
+                        <th>unit of measure</th>
+                        <th>currency</th>
+                        <th>budget amount</th>
+
+                    </tr>
+                    </thead>
+                    <tbody>
+                    @forelse($dataset as $item)
+                        <tr class="text-left">
+                            <td >{{$item->annual_tag ?? "----" }}</td>
+
+                            <td >{{$item->code_group ?? "----" }}</td>
+                            <td >{{$item->code_group_description ?? "----" }}</td>
+
+                            <td >{{$item->code_subgroup ?? "----" }}</td>
+                            <td >{{$item->code_sub_group_description ?? "----" }}</td>
+
+                            <td >{{$item->code_class ?? "----" }}</td>
+                            <td >{{$item->code_class_description ?? "----" }}</td>
+
+                            <td >{{$item->article_code ?? "----" }}</td>
+                            <td >{{$item->article_description ?? "----" }}</td>
+
+                            <td >{{$item->quantity ?? "----" }}</td>
+                            <td >{{$item->unit_of_measure ?? "----" }}</td>
+                            <td >{{$item->currency ?? "ZMW" }}</td>
+                            <td >{{number_format($item->budget_amount,2) ?? "----" }}</td>
+
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="100%" class="text-center text-red"><strong>No data found</strong></td>
+                        </tr>
+                    @endforelse
+                    </tbody>
+                </table>
+            </div>
+            <!-- /.card-body -->
+
+            @if($dataset instanceof \Illuminate\Pagination\LengthAwarePaginator )
+                <div class="card-footer">
+                    {{ $dataset->links() }}
+                </div>
+            @endif
+        </div>
+        <!-- /.card -->
+    </div>
 </div>

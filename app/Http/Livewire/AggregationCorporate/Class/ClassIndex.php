@@ -2,12 +2,64 @@
 
 namespace App\Http\Livewire\AggregationCorporate\Class;
 
+use App\Exports\AggregationCorporateClassExport;
+use App\Models\AggregationCorporateClass;
+use Illuminate\Support\Facades\DB;
 use Livewire\Component;
+use Livewire\WithPagination;
 
 class ClassIndex extends Component
 {
+    use WithPagination;
+
+    public $searchTerm;
+    public $codeGroup;
+    public $codeSubGroup;
+
+    protected $paginationTheme = 'bootstrap';
+
+    protected $queryString = [
+        'searchTerm' => ['except' => '']
+    ];
+
+    public function mount($codeGroup = null,$codeSubGroup = null)
+    {
+        $this->searchTerm = null;
+        $this->codeGroup = $codeGroup ?? null;
+        $this->codeSubGroup = $codeSubGroup ?? null;
+    }
+
+    public function updatingSearchTerm()
+    {
+        $this->resetPage();
+    }
+
+
     public function render()
     {
-        return view('livewire.aggregation-corporate.class.class-index');
+        $dataset = AggregationCorporateClass::query()
+            ->where('annual_tag', session()->get('current_budget'))
+            ->when($this->codeGroup, function ($query) {
+                return $query
+                    ->where('code_group', $this->codeGroup);
+            })
+            ->when($this->codeSubGroup, function ($query) {
+                return $query
+                    ->where('code_subgroup', $this->codeSubGroup);
+            })
+            ->when($this->searchTerm, function ($query) {
+                return $query
+                    ->where(DB::raw("LOWER(code_class_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%");
+            })
+            ->paginate();
+
+        return view('livewire.aggregation-corporate.class.class-index',compact('dataset'));
+    }
+
+    public function download(){
+        $now = now()->format('M-Y');
+
+        ini_set('memory_limit', '-1');
+        return (new AggregationCorporateClassExport($this->searchTerm,$this->codeGroup,$this->codeSubGroup))->download("AggregationCorporateClass-{$now}.xlsx");
     }
 }

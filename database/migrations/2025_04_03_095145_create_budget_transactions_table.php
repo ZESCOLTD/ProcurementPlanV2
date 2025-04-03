@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration {
     public function up(): void
     {
-        Schema::create('procurement_plan_sub_group_views', function (Blueprint $table) {
+        Schema::create('budget_transactions', function (Blueprint $table) {
             $table->id();
             $table->timestamps();
             $table->softDeletes();
@@ -16,6 +16,6 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema::dropIfExists('procurement_plan_sub_group_views');
+        Schema::dropIfExists('budget_transactions');
     }
 };
