@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Loaders;
+namespace App\Console\Commands\Loaders;
 
 use Illuminate\Console\Command;
 

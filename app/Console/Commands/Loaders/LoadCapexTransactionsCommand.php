@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Loaders;
+namespace App\Console\Commands\Loaders;
 
 use App\Models\BudgetSystem\ArticleCombined;
 use App\Models\BudgetSystem\CapexTransaction;
@@ -54,7 +54,6 @@ class LoadCapexTransactionsCommand extends Command
                             [
                                 'budget_transaction_id' => $row->id,
                                 'annual_tag' => $annual_tag,
-                                'procurement_description' => null,
                                 'capex_budget_id' => $row->code,
 
                                 'project_status' => null,
