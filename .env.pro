@@ -2,26 +2,26 @@ APP_NAME="Procurement Plan v2"
 APP_ENV=local
 APP_KEY=base64:9dHKkTFtHYSYhcblcAzroM9lae0aj+cSuRgyt3eTdb4=
 APP_DEBUG=true
-APP_URL=http://localhost
+APP_URL=https://procurementplan.zesco.co.zm/
 
-LOG_CHANNEL=stack
+LOG_CHANNEL=daily
 LOG_DEPRECATIONS_CHANNEL=null
 LOG_LEVEL=debug
 
-DB_CONNECTION=mysql
-DB_HOST=127.0.0.1
-DB_PORT=3306
-DB_DATABASE=procurement_plan_system_v2
-DB_USERNAME=root
-DB_PASSWORD=
+#DB_CONNECTION=mysql
+#DB_HOST=127.0.0.1
+#DB_PORT=3306
+#DB_DATABASE=procurement_plan_system_v2
+#DB_USERNAME=root
+#DB_PASSWORD=
 
-#DB_CONNECTION=oracle
-#DB_HOST=zes3evm01-scan5.zescocorp.zescoad.zesco.co.zm
-#DB_PORT=1521
-#DB_SERVICE_NAME=ISDPROD
-#DB_DATABASE=ISDPROD
-#DB_USERNAME=PROCUREMENT_PLAN
-#DB_PASSWORD="PROC_123#"
+DB_CONNECTION=oracle
+DB_HOST=zes3evm01-scan5.zescocorp.zescoad.zesco.co.zm
+DB_PORT=1521
+DB_SERVICE_NAME=ISDPROD
+DB_DATABASE=ISDPROD
+DB_USERNAME=PROCUREMENT_PLAN
+DB_PASSWORD="PROC_123#"
 
 DB_CONNECTION_ISDPROD=oracle_phris
 DB_HOST_ISDPROD=zes3evm01-scan5.zescocorp.zescoad.zesco.co.zm
