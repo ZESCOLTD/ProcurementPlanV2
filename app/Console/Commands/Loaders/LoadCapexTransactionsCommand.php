@@ -103,7 +103,8 @@ class LoadCapexTransactionsCommand extends Command
                                 'bu_name' => $organoGram->bu_description ?? "Undefined",
                                 'cc_name' => $organoGram->cc_description ?? "Undefined",
 
-                                'directorate' => !is_null($organoGram) ? trim($organoGram->level_1) : (!is_null($row->directorate) ? trim($row->directorate->name) : "----"),
+                                'directorate' =>  !is_null($row->directorate) ? trim($row->directorate->name) : null,
+                                'directorateOrganoGram' => !is_null($organoGram) ? trim($organoGram->level_1) : null,
                                 'location' => null,
                                 'functional_section' => null,
 

@@ -11,8 +11,8 @@ return new class extends Migration {
             $table->id();
             $table->string('annual_tag')->nullable();
 
-            $table->integer('opex_budget_id')->nullable();
-            $table->string('capex_budget_id')->nullable();
+            $table->integer('opex_budget_id')->index()->nullable();
+            $table->integer('capex_budget_id')->index()->nullable();
 
             $table->string('project_status')->nullable();
             $table->string('project_code')->nullable();
@@ -58,6 +58,7 @@ return new class extends Migration {
             $table->string('cc_code')->nullable();
             $table->string('cc_name')->nullable();
             $table->string('directorate')->nullable();
+            $table->string('directorateOrganoGram')->nullable();
             $table->string('location')->nullable();
             $table->string('functional_section')->nullable();
 

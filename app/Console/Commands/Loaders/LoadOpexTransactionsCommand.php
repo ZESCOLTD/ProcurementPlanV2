@@ -49,21 +49,21 @@ class LoadOpexTransactionsCommand extends Command
                             [
                                 'annual_tag' => $annual_tag,
 
-                                'article_code' => $article->code_article ?? null,
-                                'bu_code' => $row->user_unit_bu_code,
-                                'cc_code' => $row->user_unit_cc_code,
+                                'opex_budget_id' => $row->id,
+//                                'article_code' => $article->code_article ?? null,
+//                                'bu_code' => $row->user_unit_bu_code,
+//                                'cc_code' => $row->user_unit_cc_code,
                             ],
                             [
-                                'budget_transaction_id' => $row->id,
                                 'annual_tag' => $annual_tag,
-                                'procurement_description' => null,
-                                'expense_type_id' => 1,
 
-                                'capex_budget_id' => $row->code,
+                                'opex_budget_id' => $row->id,
 
+                                'project_status' => null,
+                                'project_code' => null,
 
                                 'article_code' => $article->code_article ?? null,
-                                'article_description' => $article->description ?? null,
+                                'article_description' => trim($article->description ?? null),
 
                                 'code_group' => $article->code_group ?? "----",
                                 'code_group_description' => $article->code_group_description ?? "----",
@@ -74,8 +74,8 @@ class LoadOpexTransactionsCommand extends Command
                                 'code_class' => $article->code_class ?? "----",
                                 'code_class_description' => $article->code_class_description ?? "----",
 
-//                        'price_map' => $article->price_map ?? 0,
-                                'price_map' => $row->market_price ?? 0,
+
+                                'price_map' => $row->amount ?? $article->price_map,
                                 'unit_of_measure' => $article->unit_of_measure ?? "----",
 
 
@@ -96,9 +96,7 @@ class LoadOpexTransactionsCommand extends Command
 
                                 'budget_amount' => (double)trim($row['total_amount'] ?? 00),
 
-
                                 'unit_name' => ($organoGram->bu_description ?? 'Undefined') . ' ' . ($organoGram->cc_description ?? 'Undefined'),
-
 
                                 'bu_code' => $row->user_unit_bu_code,
                                 'cc_code' => $row->user_unit_cc_code,
@@ -106,13 +104,11 @@ class LoadOpexTransactionsCommand extends Command
                                 'bu_name' => $organoGram->bu_description ?? "Undefined",
                                 'cc_name' => $organoGram->cc_description ?? "Undefined",
 
-//                        'directorate' => str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['directorate'] ?? "----" )))),
-//                                'directorate' => !is_null($row->directorate) ? trim($row->directorate->name) : "----",
-                                'directorate' => !is_null($organoGram) ? trim($organoGram->level_1) : (!is_null($row->directorate) ? trim($row->directorate->name) : "----"),
+                                'directorate' =>  !is_null($row->directorate) ? trim($row->directorate->name) : null,
+                                'directorateOrganoGram' => !is_null($organoGram) ? trim($organoGram->level_1) : null,
                                 'location' => null,
                                 'functional_section' => null,
 
-//                        'created_by_man_no' => Auth::user()->man_no,
                                 'created_by_name' => $row->created_by_name,
 
                             ]);
