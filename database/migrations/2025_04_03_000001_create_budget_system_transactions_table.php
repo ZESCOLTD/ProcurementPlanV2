@@ -11,7 +11,7 @@ return new class extends Migration {
             $table->id();
             $table->string('annual_tag')->nullable();
 
-            $table->integer('budget_transaction_id')->nullable();
+            $table->integer('opex_budget_id')->nullable();
             $table->string('capex_budget_id')->nullable();
 
             $table->string('project_status')->nullable();

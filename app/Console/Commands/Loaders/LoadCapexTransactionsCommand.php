@@ -47,14 +47,16 @@ class LoadCapexTransactionsCommand extends Command
                         BudgetSystemTransactions::updateOrCreate(
                             [
                                 'annual_tag' => $annual_tag,
+
+                                'capex_budget_id' => $row->id,
                                 'article_code' => $article->code_article ?? null,
                                 'bu_code' => $row->user_unit_bu_code,
                                 'cc_code' => $row->user_unit_cc_code,
                             ],
                             [
-                                'budget_transaction_id' => $row->id,
                                 'annual_tag' => $annual_tag,
-                                'capex_budget_id' => $row->code,
+
+                                'capex_budget_id' => $row->id,
 
                                 'project_status' => null,
                                 'project_code' => null,
@@ -71,8 +73,8 @@ class LoadCapexTransactionsCommand extends Command
                                 'code_class' => $article->code_class ?? "----",
                                 'code_class_description' => $article->code_class_description ?? "----",
 
-//                        'price_map' => $article->price_map ?? 0,
-                                'price_map' => $row->amount ?? 0,
+
+                                'price_map' => $row->amount ?? $article->price_map,
                                 'unit_of_measure' => $article->unit_of_measure ?? "----",
 
 

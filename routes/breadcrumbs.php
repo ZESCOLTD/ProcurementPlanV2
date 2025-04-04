@@ -20,6 +20,11 @@ Breadcrumbs::for('blog', function (BreadcrumbTrail $trail) {
 });
 
 
+Breadcrumbs::for('budget.index', function ($trail) {
+    $trail->push('Budget Year', route('budget.index'));
+});
+
+
 Breadcrumbs::for('corporate.group.index', function ($trail) {
     $trail->push('Corporate Group', route('corporate.group.index'));
 });
