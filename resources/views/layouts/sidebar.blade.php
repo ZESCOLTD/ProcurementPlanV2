@@ -37,7 +37,7 @@
                 <li class="nav-header ">Aggregation Corporate</li>
                 <li class="nav-item">
                     <a href="{{route('corporate.group.index')}}"
-                       class="{{ Route::is('corporate.group.*') ? 'active' : '' }} nav-link">
+                       class="{{ Route::is('corporate.group.index') ? 'active' : '' }} nav-link">
                         <i class="far fa-circle nav-icon text-green"></i>
                         <p>Group</p>
                     </a>
@@ -45,7 +45,7 @@
 
                 <li class="nav-item">
                     <a href="{{route('corporate.sub-group.index')}}"
-                       class="{{ Route::is('corporate.sub-group.*') ? 'active' : '' }} nav-link">
+                       class="{{ Route::is('corporate.sub-group.index') ? 'active' : '' }} nav-link">
                         <i class="far fa-circle nav-icon text-green"></i>
                         <p>Sub Group</p>
                     </a>
@@ -53,7 +53,7 @@
 
                 <li class="nav-item">
                     <a href="{{route('corporate.class.index')}}"
-                       class="{{ Route::is('corporate.class.*') ? 'active' : '' }} nav-link">
+                       class="{{ Route::is('corporate.class.index') ? 'active' : '' }} nav-link">
                         <i class="far fa-circle nav-icon text-green"></i>
                         <p>Class</p>
                     </a>
@@ -61,7 +61,7 @@
 
                 <li class="nav-item">
                     <a href="{{route('corporate.article.index')}}"
-                       class="{{ Route::is('corporate.article.*') ? 'active' : '' }} nav-link">
+                       class="{{ Route::is('corporate.article.index') ? 'active' : '' }} nav-link">
                         <i class="far fa-circle nav-icon text-green"></i>
                         <p>Article</p>
                     </a>
