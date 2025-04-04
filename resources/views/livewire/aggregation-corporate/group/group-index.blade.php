@@ -84,7 +84,7 @@
                             <td>{{$item->annual_tag ?? "----" }}</td>
                             <td>{{$item->code_group ?? "----" }}</td>
                             <td>
-                                <a href="{{route('procurementPlan.code-group.sub-group.index',$item->code_group)}}">
+                                <a href="{{route('corporate.group.codeGroup.sub-group.index',$item->code_group)}}">
                                     {{$item->code_group_description ?? "----" }}
                                 </a>
                             </td>
@@ -102,7 +102,7 @@
                                     </button>
                                     <div class="dropdown-menu">
 
-                                        <a class="dropdown-item" href="{{route('procurementPlan.code-group.sub-group.index',$item->code_group)}}">
+                                        <a class="dropdown-item" href="{{route('corporate.group.codeGroup.sub-group.index',$item->code_group)}}">
                                             View Sub Group
                                         </a>
 

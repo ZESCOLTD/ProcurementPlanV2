@@ -44,6 +44,6 @@ class BudgetIndex extends Component
     public function assign(Budget $budget){
         session()->forget('current_budget');
         session(['current_budget' => $budget->year]);
-        $this->redirect(route('procurementPlan.index'));
+        $this->redirect(route('corporate.group.index'));
     }
 }

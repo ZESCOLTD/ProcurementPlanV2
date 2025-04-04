@@ -101,7 +101,8 @@
                             <td>{{$item->code_sub_group_description ?? "----" }}</td>
                             <td>{{$item->code_class ?? "----" }}</td>
                             <td class="text-left">
-                                <a href="{{route('procurementPlan.code-group.code-subgroup.code-class.index',[$item->code_group,$item->code_subgroup,$item->code_class])}}">
+{{--                                <a href="{{route('corporate.class.codeClass.article.index',[$item->code_group,$item->code_subgroup,$item->code_class])}}">--}}
+                                <a href="{{route('corporate.class.codeClass.article.index',[$item->code_class])}}">
                                     {{$item->code_class_description ?? "----" }}
                                 </a>
                             </td>
@@ -118,7 +119,8 @@
                                     <div class="dropdown-menu">
 
                                         <a class="dropdown-item"
-                                           href="{{route('procurementPlan.code-group.code-subgroup.code-class.index',[$item->code_group,$item->code_subgroup,$item->code_class])}}">
+{{--                                           href="{{route('corporate.class.codeClass.article.index',[$item->code_group,$item->code_subgroup,$item->code_class])}}">--}}
+                                           href="{{route('corporate.class.codeClass.article.index',[$item->code_class])}}">
                                             View Articles
                                         </a>
 

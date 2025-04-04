@@ -34,7 +34,7 @@
                 <div class="float-right">
                     @if($codeGroup)
                         <a class="btn btn-outline-success"
-                           href="{{ route('procurementPlan.group.index') }}">
+                           href="{{ route('corporate.group.index') }}">
                             <i class="fa fa-backward"></i> Back
                         </a>
                     @endif
@@ -79,15 +79,16 @@
                     <thead>
                     <tr class="text-nowrap text-uppercase">
                         <th>annual tag</th>
+
                         <th>group code</th>
-                        <th>group description</th>
+                        <th>group description
+
                         <th>subgroup code</th>
                         <th>subgroup description</th>
-                        {{--                        <th>funds source</th>--}}
+
                         <th>quantity</th>
                         <th>currency</th>
                         <th>budget amount</th>
-
 
                         <th class="text-center">Action</th>
                     </tr>
@@ -96,11 +97,14 @@
                     @forelse($dataset as $item)
                         <tr class="text-left">
                             <td>{{$item->annual_tag ?? "----" }}</td>
+
                             <td>{{$item->code_group ?? "----" }}</td>
                             <td>{{$item->code_group_description ?? "----" }}</td>
+
                             <td>{{$item->code_subgroup ?? "----" }}</td>
                             <td>
-                                <a href="{{route('procurementPlan.code-group.code-subgroup.class.index',[$item->code_group,$item->code_subgroup])}}">
+{{--                                <a href="{{route('corporate.sub-group.codeSubGroup.class.index',[$item->code_group,$item->code_subgroup])}}">--}}
+                                <a href="{{route('corporate.sub-group.codeSubGroup.class.index',[$item->code_subgroup])}}">
                                     {{$item->code_sub_group_description ?? "----" }}
                                 </a>
                             </td>
@@ -117,7 +121,8 @@
                                     </button>
                                     <div class="dropdown-menu">
 
-                                        <a class="dropdown-item" href="{{route('procurementPlan.code-group.code-subgroup.class.index',[$item->code_group,$item->code_subgroup])}}">
+{{--                                        <a class="dropdown-item" href="{{route('corporate.sub-group.codeSubGroup.class.index',[$item->code_group,$item->code_subgroup])}}">--}}
+                                        <a class="dropdown-item" href="{{route('corporate.sub-group.codeSubGroup.class.index',[$item->code_subgroup])}}">
                                             View Class
                                         </a>
 

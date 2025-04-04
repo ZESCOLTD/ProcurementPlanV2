@@ -28,7 +28,7 @@ Route::middleware(['auth'])->group(function () {
 });
 
 
-Route::middleware(['auth'])->prefix('aggregation')->group(function () {
+Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(function () {
     Route::get('/corporate/group/index', App\Http\Livewire\AggregationCorporate\Group\GroupIndex::class)->name('corporate.group.index');
     Route::get('/corporate/group/{codeGroup}/sub-group/index', App\Http\Livewire\AggregationCorporate\SubGroup\SubGroupIndex::class)->name('corporate.group.codeGroup.sub-group.index');
 
