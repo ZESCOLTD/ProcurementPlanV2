@@ -49,9 +49,9 @@ class LoadCapexTransactionsCommand extends Command
                                 'annual_tag' => $annual_tag,
 
                                 'capex_budget_id' => $row->id,
-                                'article_code' => $article->code_article ?? null,
-                                'bu_code' => $row->user_unit_bu_code,
-                                'cc_code' => $row->user_unit_cc_code,
+//                                'article_code' => $article->code_article ?? null,
+//                                'bu_code' => $row->user_unit_bu_code,
+//                                'cc_code' => $row->user_unit_cc_code,
                             ],
                             [
                                 'annual_tag' => $annual_tag,
