@@ -7,5 +7,5 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AggregationDirectorateClass extends Model
 {
-    use SoftDeletes;
+
 }
