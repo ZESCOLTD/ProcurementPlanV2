@@ -103,8 +103,8 @@
 
                             <td>{{$item->code_subgroup ?? "----" }}</td>
                             <td>
-{{--                                <a href="{{route('corporate.sub-group.codeSubGroup.class.index',[$item->code_group,$item->code_subgroup])}}">--}}
-                                <a href="{{route('corporate.sub-group.codeSubGroup.class.index',[$item->code_subgroup])}}">
+                                <a href="{{route('corporate.group.codeGroup.sub-group.codeSubGroup.class.index',[$item->code_group,$item->code_subgroup])}}">
+{{--                                <a href="{{route('corporate.sub-group.codeSubGroup.class.index',[$item->code_subgroup])}}">--}}
                                     {{$item->code_sub_group_description ?? "----" }}
                                 </a>
                             </td>
@@ -121,8 +121,8 @@
                                     </button>
                                     <div class="dropdown-menu">
 
-{{--                                        <a class="dropdown-item" href="{{route('corporate.sub-group.codeSubGroup.class.index',[$item->code_group,$item->code_subgroup])}}">--}}
-                                        <a class="dropdown-item" href="{{route('corporate.sub-group.codeSubGroup.class.index',[$item->code_subgroup])}}">
+                                        <a href="{{route('corporate.group.codeGroup.sub-group.codeSubGroup.class.index',[$item->code_group,$item->code_subgroup])}}">
+{{--                                        <a class="dropdown-item" href="{{route('corporate.sub-group.codeSubGroup.class.index',[$item->code_subgroup])}}">--}}
                                             View Class
                                         </a>
 

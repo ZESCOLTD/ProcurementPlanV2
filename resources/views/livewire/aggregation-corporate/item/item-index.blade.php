@@ -52,7 +52,7 @@
                 <div class="float-right">
                     @if($codeGroup & $codeSubGroup)
                         <a class="btn btn-outline-success"
-                           href="{{ route('procurementPlan.code-group.code-subgroup.code-class.index',[$codeGroup,$codeSubGroup,$codeClass]) }}">
+                           href="{{ route('corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index',[$codeGroup,$codeSubGroup,$codeClass]) }}">
                             <i class="fa fa-backward"></i> Back
                         </a>
                     @endif
