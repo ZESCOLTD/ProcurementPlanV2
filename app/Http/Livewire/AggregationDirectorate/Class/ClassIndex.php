@@ -25,7 +25,7 @@ class ClassIndex extends Component
         'searchTerm' => ['except' => '']
     ];
 
-    public function mount($codeGroup = null,$codeSubGroup = null)
+    public function mount($codeGroup = null, $codeSubGroup = null)
     {
         $this->searchTerm = null;
         $this->searchTermDirectorate = null;
@@ -65,13 +65,14 @@ class ClassIndex extends Component
             })
             ->paginate();
 
-        return view('livewire.aggregation-directorate.class.class-index',compact('dataset'));
+        return view('livewire.aggregation-directorate.class.class-index', compact('dataset'));
     }
 
-    public function download(){
+    public function download()
+    {
         $now = now()->format('M-Y');
 
         ini_set('memory_limit', '-1');
-        return (new AggregationDirectorateClassExport($this->searchTerm,$this->codeGroup,$this->codeSubGroup))->download("AggregationDirectorateClass-{$now}.xlsx");
+        return (new AggregationDirectorateClassExport($this->searchTerm, $this->searchTermDirectorate, $this->codeGroup, $this->codeSubGroup))->download("AggregationDirectorateClass-{$now}.xlsx");
     }
 }
