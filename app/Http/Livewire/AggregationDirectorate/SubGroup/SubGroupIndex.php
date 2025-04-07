@@ -14,6 +14,9 @@ class SubGroupIndex extends Component
     use WithPagination;
 
     public $searchTerm;
+    public $directorates = [];
+    public $searchTermDirectorate;
+
     public $codeGroup;
 
     protected $paginationTheme = 'bootstrap';
@@ -25,6 +28,7 @@ class SubGroupIndex extends Component
     public function mount($codeGroup = null)
     {
         $this->searchTerm = null;
+        $this->searchTermDirectorate = null;
         $this->codeGroup = $codeGroup ?? null;
     }
 
@@ -35,6 +39,12 @@ class SubGroupIndex extends Component
 
     public function render()
     {
+
+        $this->directorates = AggregationDirectorateSubGroup::query()
+            ->select('directorate')
+            ->groupBy('directorate')
+            ->get();
+
         $dataset = AggregationDirectorateSubGroup::query()
             ->where('annual_tag', session()->get('current_budget'))
             ->when($this->codeGroup, function ($query) {

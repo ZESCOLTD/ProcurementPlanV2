@@ -7,12 +7,15 @@ use App\Models\AggregationDirectorateGroup;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
+use function Laravel\Prompts\select;
 
 class GroupIndex extends Component
 {
     use WithPagination;
 
     public $searchTerm;
+    public $directorates = [];
+    public $searchTermDirectorate;
 
     protected $paginationTheme = 'bootstrap';
 
@@ -23,6 +26,7 @@ class GroupIndex extends Component
     public function mount()
     {
         $this->searchTerm = null;
+        $this->searchTermDirectorate = null;
     }
 
     public function updatingSearchTerm()
@@ -32,6 +36,12 @@ class GroupIndex extends Component
 
     public function render()
     {
+
+        $this->directorates = AggregationDirectorateGroup::query()
+            ->select('directorate')
+            ->groupBy('directorate')
+            ->get();
+
         $dataset = AggregationDirectorateGroup::query()
             ->where('annual_tag', session()->get('current_budget'))
             ->when($this->searchTerm, function ($query) {
