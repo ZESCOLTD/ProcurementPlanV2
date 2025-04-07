@@ -81,13 +81,13 @@ class AggregationDirectorateGroupExport implements FromCollection, WithMapping, 
             $item->annual_tag ?? "----",
             $item->directorate ?? "----",
 
-            $item->code_group ?? "----",
+            !is_null($item->code_group) ? (int)$item->code_group : "----",
             $item->code_group_description ?? "----",
 
 
             $item->quantity ?? "----",
             $item->currency ?? "ZMW",
-            number_format($item->budget_amount, 2) ?? "----",
+            number_format((float)$item->budget_amount, 2) ?? "----",
         ];
     }
 }
