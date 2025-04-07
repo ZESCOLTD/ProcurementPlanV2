@@ -27,7 +27,7 @@ class LoadOpexTransactionsCommand extends Command
         $bar = $this->output->createProgressBar($rows);
         $bar->start();
 
-        OpexTransaction::orderBy('article_code')
+        OpexTransaction::whereNotNull('article_code')
             ->with('directorate')
             ->where('budget_id', 105)
             ->chunk(500, function ($rows) use ($bar) {
@@ -104,7 +104,7 @@ class LoadOpexTransactionsCommand extends Command
                                 'bu_name' => $organoGram->bu_description ?? "Undefined",
                                 'cc_name' => $organoGram->cc_description ?? "Undefined",
 
-                                'directorate' =>  !is_null($row->directorate) ? trim($row->directorate->name) : null,
+                                'directorate' => !is_null($row->directorate) ? trim($row->directorate->name) : null,
                                 'directorateOrganoGram' => !is_null($organoGram) ? trim($organoGram->level_1) : null,
                                 'location' => null,
                                 'functional_section' => null,
