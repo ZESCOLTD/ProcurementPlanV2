@@ -13,6 +13,8 @@ class ItemIndex extends Component
     use WithPagination;
 
     public $searchTerm;
+    public $directorates = [];
+    public $searchTermDirectorate;
     public $searchTermBudgetID;
     public $searchTermDescription;
     public $searchTermAssetCategory;
@@ -47,6 +49,8 @@ class ItemIndex extends Component
     public function mount($codeGroup = null, $codeSubGroup = null, $codeClass = null, $codeArticle = null)
     {
         $this->searchTerm = null;
+        $this->searchTermDirectorate = null;
+
         $this->searchTermBudgetID = null;
         $this->searchTermDescription = null;
         $this->searchTermAssetCategory = null;
@@ -83,6 +87,10 @@ class ItemIndex extends Component
                     ->orWhere(DB::raw("LOWER(article_code)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
                     ->orWhere(DB::raw("LOWER(article_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
                     ;
+            })
+            ->when($this->searchTermDirectorate, function ($query) {
+                return $query
+                    ->where(DB::raw("LOWER(directorate)"), "LIKE", "%" . strtolower(trim($this->searchTermDirectorate)) . "%");
             })
             ->paginate();
 

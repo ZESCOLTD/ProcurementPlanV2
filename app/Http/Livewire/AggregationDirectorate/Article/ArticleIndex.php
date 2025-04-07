@@ -4,6 +4,7 @@ namespace App\Http\Livewire\AggregationDirectorate\Article;
 
 use App\Exports\AggregationDirectorateArticleExport;
 use App\Models\AggregationDirectorateArticle;
+use App\Models\BudgetSystem\Directorate;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -13,6 +14,9 @@ class ArticleIndex extends Component
     use WithPagination;
 
     public $searchTerm;
+    public $directorates = [];
+    public $searchTermDirectorate;
+
     public $codeGroup;
     public $codeSubGroup;
     public $codeClass;
@@ -31,6 +35,8 @@ class ArticleIndex extends Component
     public function mount($codeGroup = null, $codeSubGroup = null, $codeClass = null)
     {
         $this->searchTerm = null;
+        $this->searchTermDirectorate = null;
+
         $this->codeGroup = $codeGroup ?? null;
         $this->codeSubGroup = $codeSubGroup ?? null;
         $this->codeClass = $codeClass ?? null;
@@ -38,6 +44,11 @@ class ArticleIndex extends Component
 
     public function render()
     {
+        $this->directorates = Directorate::query()
+            ->select('name')
+            ->groupBy('name')
+            ->get();
+
         $dataset = AggregationDirectorateArticle::query()
             ->where('annual_tag', session()->get('current_budget'))
             ->when($this->codeGroup, function ($query) {
@@ -57,6 +68,10 @@ class ArticleIndex extends Component
                     ->where(DB::raw("LOWER(article_code)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
                     ->orWhere(DB::raw("LOWER(article_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
                     ;
+            })
+            ->when($this->searchTermDirectorate, function ($query) {
+                return $query
+                    ->where(DB::raw("LOWER(directorate)"), "LIKE", "%" . strtolower(trim($this->searchTermDirectorate)) . "%");
             })
             ->paginate();
 

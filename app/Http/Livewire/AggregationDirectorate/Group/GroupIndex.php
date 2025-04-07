@@ -37,7 +37,6 @@ class GroupIndex extends Component
 
     public function render()
     {
-
         $this->directorates = Directorate::query()
             ->select('name')
             ->groupBy('name')
@@ -47,17 +46,15 @@ class GroupIndex extends Component
             ->where('annual_tag', session()->get('current_budget'))
             ->when($this->searchTerm, function ($query) {
                 return $query
-                    ->where(DB::raw("LOWER(code_group_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
-                    ;
+                    ->where(DB::raw("LOWER(code_group_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%");
             })
             ->when($this->searchTermDirectorate, function ($query) {
                 return $query
-                    ->where(DB::raw("LOWER(directorate)"), "LIKE", "%" . strtolower(trim($this->searchTermDirectorate)) . "%")
-                    ;
+                    ->where(DB::raw("LOWER(directorate)"), "LIKE", "%" . strtolower(trim($this->searchTermDirectorate)) . "%");
             })
             ->paginate();
 
-        return view('livewire.aggregation-directorate.group.group-index',compact('dataset'));
+        return view('livewire.aggregation-directorate.group.group-index', compact('dataset'));
     }
 
     public function download()

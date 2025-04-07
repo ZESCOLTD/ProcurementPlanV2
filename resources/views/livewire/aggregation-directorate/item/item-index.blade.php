@@ -89,6 +89,29 @@
 
                     </div>
 
+                    <div class="col-md-3">
+
+                        <label>Directorate</label>
+                        <div class="input-group">
+                            <select wire:model.live="searchTermDirectorate"
+                                    class="form-control"
+                            >
+                                <option value="" selected></option>
+                                @foreach($directorates as $item)
+                                    <option value="{{$item->name}}">{{$item->name}}</option>
+                                @endforeach
+                            </select>
+                            <div class="input-group-append">
+                            <span wire:loading
+                                  wire:target="searchTermDirectorate"
+                                  class="input-group-text">
+                                <i class="fas fa-1x fa-sync-alt fa-spin"></i>
+                            </span>
+                            </div>
+                        </div>
+
+                    </div>
+
                 </div>
 
 

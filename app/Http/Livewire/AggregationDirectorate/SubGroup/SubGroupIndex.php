@@ -5,6 +5,7 @@ namespace App\Http\Livewire\AggregationDirectorate\SubGroup;
 use App\Exports\AggregationCorporateSubGroupExport;
 use App\Exports\AggregationDirectorateSubGroupExport;
 use App\Models\AggregationDirectorateSubGroup;
+use App\Models\BudgetSystem\Directorate;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -39,10 +40,9 @@ class SubGroupIndex extends Component
 
     public function render()
     {
-
-        $this->directorates = AggregationDirectorateSubGroup::query()
-            ->select('directorate')
-            ->groupBy('directorate')
+        $this->directorates = Directorate::query()
+            ->select('name')
+            ->groupBy('name')
             ->get();
 
         $dataset = AggregationDirectorateSubGroup::query()
@@ -55,9 +55,13 @@ class SubGroupIndex extends Component
                 return $query
                     ->where(DB::raw("LOWER(code_sub_group_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%");
             })
+            ->when($this->searchTermDirectorate, function ($query) {
+                return $query
+                    ->where(DB::raw("LOWER(directorate)"), "LIKE", "%" . strtolower(trim($this->searchTermDirectorate)) . "%");
+            })
             ->paginate();
 
-        return view('livewire.aggregation-directorate.sub-group.sub-group-index',compact('dataset'));
+        return view('livewire.aggregation-directorate.sub-group.sub-group-index', compact('dataset'));
     }
 
     public function download()

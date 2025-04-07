@@ -78,7 +78,7 @@
                             >
                                 <option value="" selected></option>
                                 @foreach($directorates as $item)
-                                    <option value="{{$item->directorate}}">{{$item->directorate}}</option>
+                                    <option value="{{$item->name}}">{{$item->name}}</option>
                                 @endforeach
                             </select>
                             <div class="input-group-append">

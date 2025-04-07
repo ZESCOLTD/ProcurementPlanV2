@@ -4,6 +4,7 @@ namespace App\Http\Livewire\AggregationDirectorate\Class;
 
 use App\Exports\AggregationDirectorateClassExport;
 use App\Models\AggregationDirectorateClass;
+use App\Models\BudgetSystem\Directorate;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -13,6 +14,8 @@ class ClassIndex extends Component
     use WithPagination;
 
     public $searchTerm;
+    public $directorates = [];
+    public $searchTermDirectorate;
     public $codeGroup;
     public $codeSubGroup;
 
@@ -25,6 +28,7 @@ class ClassIndex extends Component
     public function mount($codeGroup = null,$codeSubGroup = null)
     {
         $this->searchTerm = null;
+        $this->searchTermDirectorate = null;
         $this->codeGroup = $codeGroup ?? null;
         $this->codeSubGroup = $codeSubGroup ?? null;
     }
@@ -36,6 +40,11 @@ class ClassIndex extends Component
 
     public function render()
     {
+        $this->directorates = Directorate::query()
+            ->select('name')
+            ->groupBy('name')
+            ->get();
+
         $dataset = AggregationDirectorateClass::query()
             ->where('annual_tag', session()->get('current_budget'))
             ->when($this->codeGroup, function ($query) {
@@ -49,6 +58,10 @@ class ClassIndex extends Component
             ->when($this->searchTerm, function ($query) {
                 return $query
                     ->where(DB::raw("LOWER(code_class_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%");
+            })
+            ->when($this->searchTermDirectorate, function ($query) {
+                return $query
+                    ->where(DB::raw("LOWER(directorate)"), "LIKE", "%" . strtolower(trim($this->searchTermDirectorate)) . "%");
             })
             ->paginate();
 
