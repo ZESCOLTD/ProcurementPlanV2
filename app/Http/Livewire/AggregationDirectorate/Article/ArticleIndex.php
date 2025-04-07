@@ -83,6 +83,6 @@ class ArticleIndex extends Component
         $now = now()->format('M-Y');
 
         ini_set('memory_limit', '-1');
-        return (new AggregationDirectorateArticleExport($this->searchTerm, $this->codeGroup, $this->codeSubGroup, $this->codeClass))->download("AggregationDirectorateArticle-{$now}.xlsx");
+        return (new AggregationDirectorateArticleExport($this->searchTerm, $this->searchTermDirectorate, $this->codeGroup, $this->codeSubGroup, $this->codeClass))->download("AggregationDirectorateArticle-{$now}.xlsx");
     }
 }
