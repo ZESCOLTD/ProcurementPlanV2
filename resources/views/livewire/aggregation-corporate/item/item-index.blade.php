@@ -13,12 +13,6 @@
             <!-- /.card-header -->
             <div class="card-body">
 
-                {{--                <a class="btn btn-outline-success float-left" href="{{ route('procurementPlan.export.show') }}">--}}
-                {{--                                    <span class="btn-label">--}}
-                {{--                                        <i class="fa fa-file-export"></i>--}}
-                {{--                                    </span> Excel Upload--}}
-                {{--                </a>--}}
-
                 <div class="float-left">
                     <a class="btn btn-outline-success "
                        wire:click="download"
@@ -36,18 +30,6 @@
                     </a>
                 </div>
 
-
-                {{--                <div class="input-group-prepend float-right">--}}
-                {{--                    <button type="button"--}}
-                {{--                            class="btn btn-outline-success dropdown-toggle"--}}
-                {{--                            data-toggle="dropdown">Add <span class="caret"></span>--}}
-                {{--                    </button>--}}
-                {{--                    <div class="dropdown-menu">--}}
-                {{--                        <a class="dropdown-item" href="{{ route('procurementPlan.upload.show') }}">Excel Upload</a>--}}
-                {{--                        <a class="dropdown-item" href="{{ route('procurementPlan.create') }}">Add</a>--}}
-
-                {{--                    </div>--}}
-                {{--                </div>--}}
 
                 <div class="float-right">
                     @if($codeGroup & $codeSubGroup)

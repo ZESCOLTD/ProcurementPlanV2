@@ -60,3 +60,41 @@ Breadcrumbs::for('corporate.group.codeGroup.sub-group.codeSubGroup.class.codeCla
 Breadcrumbs::for('corporate.item.index', function ($trail) {
     $trail->push('Corporate Items', route('corporate.item.index'));
 });
+
+
+//DIRECTORATE
+Breadcrumbs::for('directorate.group.index', function ($trail) {
+    $trail->push('Corporate Group', route('directorate.group.index'));
+});
+Breadcrumbs::for('directorate.group.codeGroup.sub-group.index', function ($trail,$codeGroup) {
+    $trail->push('Corporate Group Drilldown', route('directorate.group.codeGroup.sub-group.index',$codeGroup));
+});
+
+
+Breadcrumbs::for('directorate.sub-group.index', function ($trail) {
+    $trail->push('Corporate Sub-Group', route('directorate.sub-group.index'));
+});
+Breadcrumbs::for('directorate.group.codeGroup.sub-group.codeSubGroup.class.index', function ($trail,$codeGroup, $codeSubGroup) {
+    $trail->push('Corporate Sub-Group Drilldown', route('directorate.group.codeGroup.sub-group.codeSubGroup.class.index',[$codeGroup,$codeSubGroup]));
+});
+
+
+Breadcrumbs::for('directorate.class.index', function ($trail) {
+    $trail->push('Corporate Class', route('directorate.class.index'));
+});
+Breadcrumbs::for('directorate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index', function ($trail,$codeGroup, $codeSubGroup,$codeClass) {
+    $trail->push('Corporate Class Drilldown', route('directorate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index',[$codeGroup, $codeSubGroup,$codeClass]));
+});
+
+
+Breadcrumbs::for('directorate.article.index', function ($trail) {
+    $trail->push('Corporate Article', route('directorate.article.index'));
+});
+Breadcrumbs::for('directorate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index', function ($trail, $codeGroup, $codeSubGroup,$codeClass,$codeArticle) {
+    $trail->push('Corporate Article Drilldown', route('directorate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index', [$codeGroup, $codeSubGroup,$codeClass,$codeArticle]));
+});
+
+
+Breadcrumbs::for('directorate.item.index', function ($trail) {
+    $trail->push('Corporate Items', route('directorate.item.index'));
+});

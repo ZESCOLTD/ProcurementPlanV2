@@ -78,6 +78,7 @@
                     <thead>
                     <tr class="text-nowrap text-uppercase">
                         <th>annual tag</th>
+
                         <th>group code</th>
                         <th>group description</th>
 
@@ -101,12 +102,16 @@
                     @forelse($dataset as $item)
                         <tr class="text-left">
                             <td>{{$item->annual_tag ?? "----" }}</td>
+
                             <td>{{$item->code_group ?? "----" }}</td>
                             <td>{{$item->code_group_description ?? "----" }}</td>
+
                             <td>{{$item->code_subgroup ?? "----" }}</td>
                             <td>{{$item->code_sub_group_description ?? "----" }}</td>
+
                             <td>{{$item->code_class ?? "----" }}</td>
                             <td>{{$item->code_class_description ?? "----" }}</td>
+
                             <td>{{$item->article_code ?? "----" }}</td>
                             <td>
                                 <a href="{{route('corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index',[$item->code_group,$item->code_subgroup,$item->code_class,$item->article_code])}}">

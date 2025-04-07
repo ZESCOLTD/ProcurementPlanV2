@@ -56,7 +56,7 @@ Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(functio
     Route::get('/directorate/sub-group/index', App\Http\Livewire\AggregationDirectorate\SubGroup\SubGroupIndex::class)->name('directorate.sub-group.index');
 
     Route::get('/directorate/class/index', App\Http\Livewire\AggregationDirectorate\Class\ClassIndex::class)->name('directorate.class.index');
-    Route::get('/directorate/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/index', App\Http\Livewire\AggregationCorporate\Article\ArticleIndex::class)
+    Route::get('/directorate/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/index', App\Http\Livewire\AggregationDirectorate\Article\ArticleIndex::class)
         ->name('directorate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index');
 
     Route::get('/directorate/article/index', App\Http\Livewire\AggregationDirectorate\Article\ArticleIndex::class)->name('directorate.article.index');
