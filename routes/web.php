@@ -41,8 +41,27 @@ Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(functio
         ->name('corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index');
 
     Route::get('/corporate/article/index', App\Http\Livewire\AggregationCorporate\Article\ArticleIndex::class)->name('corporate.article.index');
-    Route::get('/corporate/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/{codeArticle}/item/index', App\Http\Livewire\AggregationCorporate\Item\ItemIndex::class)->name('corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index');
+    Route::get('/corporate/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/{codeArticle}/item/index', App\Http\Livewire\AggregationCorporate\Item\ItemIndex::class)
+        ->name('corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index');
 
     Route::get('/corporate/item/index', App\Http\Livewire\AggregationCorporate\Item\ItemIndex::class)->name('corporate.item.index');
+});
 
+Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(function () {
+    Route::get('/directorate/group/index', App\Http\Livewire\AggregationDirectorate\Group\GroupIndex::class)->name('directorate.group.index');
+    Route::get('/directorate/group/{codeGroup}/sub-group/index', App\Http\Livewire\AggregationDirectorate\SubGroup\SubGroupIndex::class)->name('directorate.group.codeGroup.sub-group.index');
+    Route::get('/directorate/group/{codeGroup}/sub-group/{codeSubGroup}/class/index', App\Http\Livewire\AggregationDirectorate\Class\ClassIndex::class)
+        ->name('directorate.group.codeGroup.sub-group.codeSubGroup.class.index');
+
+    Route::get('/directorate/sub-group/index', App\Http\Livewire\AggregationDirectorate\SubGroup\SubGroupIndex::class)->name('directorate.sub-group.index');
+
+    Route::get('/directorate/class/index', App\Http\Livewire\AggregationDirectorate\Class\ClassIndex::class)->name('directorate.class.index');
+    Route::get('/directorate/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/index', App\Http\Livewire\AggregationCorporate\Article\ArticleIndex::class)
+        ->name('directorate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index');
+
+    Route::get('/directorate/article/index', App\Http\Livewire\AggregationDirectorate\Article\ArticleIndex::class)->name('directorate.article.index');
+    Route::get('/directorate/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/{codeArticle}/item/index', App\Http\Livewire\AggregationDirectorate\Item\ItemIndex::class)
+        ->name('directorate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index');
+
+    Route::get('/directorate/item/index', App\Http\Livewire\AggregationDirectorate\Item\ItemIndex::class)->name('directorate.item.index');
 });
