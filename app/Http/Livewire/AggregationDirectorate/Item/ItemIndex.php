@@ -61,16 +61,14 @@ class ItemIndex extends Component
         $this->codeSubGroup = $codeSubGroup ?? null;
         $this->codeClass = $codeClass ?? null;
         $this->codeArticle = $codeArticle ?? null;
-
-
-        $this->directorates = Directorate::query()
-            ->select('name')
-            ->groupBy('name')
-            ->get();
     }
 
     public function render()
     {
+        $this->directorates = Directorate::query()
+            ->select('name')
+            ->groupBy('name')
+            ->get();
 
         $dataset = AggregationDirectorateItem::query()
             ->where('annual_tag', session()->get('current_budget'))
