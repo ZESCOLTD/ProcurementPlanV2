@@ -39,7 +39,7 @@ class GroupIndex extends Component
 
         $this->directorates = AggregationDirectorateGroup::query()
             ->select('directorate')
-            ->groupBy('directorate')
+            ->distinct()
             ->get();
 
         $dataset = AggregationDirectorateGroup::query()
