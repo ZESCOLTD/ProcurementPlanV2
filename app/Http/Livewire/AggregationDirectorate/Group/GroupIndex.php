@@ -49,6 +49,11 @@ class GroupIndex extends Component
                     ->where(DB::raw("LOWER(code_group_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
                     ;
             })
+            ->when($this->searchTermDirectorate, function ($query) {
+                return $query
+                    ->where(DB::raw("LOWER(directorate)"), "LIKE", "%" . strtolower(trim($this->searchTermDirectorate)) . "%")
+                    ;
+            })
             ->paginate();
 
         return view('livewire.aggregation-directorate.group.group-index',compact('dataset'));
