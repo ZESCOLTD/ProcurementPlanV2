@@ -4,6 +4,7 @@ namespace App\Http\Livewire\AggregationDirectorate\Item;
 
 use App\Exports\AggregationDirectorateItemExport;
 use App\Models\AggregationDirectorateItem;
+use App\Models\BudgetSystem\Directorate;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -60,10 +61,17 @@ class ItemIndex extends Component
         $this->codeSubGroup = $codeSubGroup ?? null;
         $this->codeClass = $codeClass ?? null;
         $this->codeArticle = $codeArticle ?? null;
+
+
+        $this->directorates = Directorate::query()
+            ->select('name')
+            ->groupBy('name')
+            ->get();
     }
 
     public function render()
     {
+
         $dataset = AggregationDirectorateItem::query()
             ->where('annual_tag', session()->get('current_budget'))
             ->when($this->codeGroup, function ($query) {
