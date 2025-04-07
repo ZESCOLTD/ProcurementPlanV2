@@ -104,7 +104,7 @@
                         <th>directorate</th>
 
                         <th>group code</th>
-                        <th>group description
+                        <th>group description</th>
 
                         <th>subgroup code</th>
                         <th>subgroup description</th>

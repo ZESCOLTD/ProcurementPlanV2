@@ -69,6 +69,6 @@ class SubGroupIndex extends Component
         $now = now()->format('M-Y');
 
         ini_set('memory_limit', '-1');
-        return (new AggregationDirectorateSubGroupExport($this->searchTerm, $this->codeGroup))->download("AggregationDirectorateSubGroup-{$now}.xlsx");
+        return (new AggregationDirectorateSubGroupExport($this->searchTerm, $this->searchTermDirectorate, $this->codeGroup))->download("AggregationDirectorateSubGroup-{$now}.xlsx");
     }
 }
