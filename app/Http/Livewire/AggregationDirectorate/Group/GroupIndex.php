@@ -4,6 +4,7 @@ namespace App\Http\Livewire\AggregationDirectorate\Group;
 
 use App\Exports\AggregationDirectorateGroupExport;
 use App\Models\AggregationDirectorateGroup;
+use App\Models\BudgetSystem\Directorate;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -37,9 +38,9 @@ class GroupIndex extends Component
     public function render()
     {
 
-        $this->directorates = AggregationDirectorateGroup::query()
-            ->select('directorate')
-            ->distinct()
+        $this->directorates = Directorate::query()
+            ->select('name')
+            ->groupBy('name')
             ->get();
 
         $dataset = AggregationDirectorateGroup::query()
