@@ -62,6 +62,6 @@ class GroupIndex extends Component
         $now = now()->format('M-Y');
 
         ini_set('memory_limit', '-1');
-        return (new AggregationDirectorateGroupExport($this->searchTerm))->download("AggregationDirectorateGroup-{$now}.xlsx");
+        return (new AggregationDirectorateGroupExport($this->searchTerm,$this->searchTermDirectorate))->download("AggregationDirectorateGroup-{$now}.xlsx");
     }
 }
