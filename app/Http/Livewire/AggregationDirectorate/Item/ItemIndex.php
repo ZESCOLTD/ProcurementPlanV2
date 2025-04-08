@@ -52,9 +52,7 @@ class ItemIndex extends Component
         $this->searchTerm = null;
         $this->searchTermDirectorate = null;
 
-        $this->searchTermBudgetID = null;
         $this->searchTermDescription = null;
-        $this->searchTermAssetCategory = null;
         $this->searchTermArticleCode = null;
 
         $this->codeGroup = $codeGroup ?? null;
@@ -109,6 +107,6 @@ class ItemIndex extends Component
 
         ini_set('memory_limit', '-1');
         ini_set('max_execution_time', '-1');
-        return (new AggregationDirectorateItemExport($this->searchTerm, $this->codeGroup, $this->codeSubGroup, $this->codeClass, $this->codeArticle))->download("AggregationDirectorateItem-{$now}.xlsx");
+        return (new AggregationDirectorateItemExport($this->searchTerm,$this->searchTermDirectorate, $this->codeGroup, $this->codeSubGroup, $this->codeClass, $this->codeArticle))->download("AggregationDirectorateItem-{$now}.xlsx");
     }
 }
