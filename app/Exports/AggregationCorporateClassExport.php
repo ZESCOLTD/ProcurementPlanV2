@@ -94,8 +94,8 @@ class AggregationCorporateClassExport implements FromCollection, WithMapping, Wi
         return [
             $item->annual_tag ?? "----",
 
-            $item->code_group ?? "----",
             !is_null($item->code_group) ? (int)$item->code_group : "----",
+            $item->code_group_description ?? "----",
 
             !is_null($item->code_subgroup) ? (int)$item->code_subgroup : "----",
             $item->code_sub_group_description ?? "----",
