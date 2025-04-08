@@ -123,9 +123,9 @@ class AggregationDirectorateArticleExport implements FromCollection, WithMapping
             $item->article_description ?? "----",
 
 
-            $item->quantity ?? "----",
+            $item->quantity ?? 0,
             $item->currency ?? "ZMW",
-            $item->budget_amount ?? "----",
+            $item->budget_amount ?? 0,
         ];
     }
 

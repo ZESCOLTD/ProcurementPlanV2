@@ -87,7 +87,7 @@ class AggregationDirectorateGroupExport implements FromCollection, WithMapping, 
 
             $item->quantity ?? "----",
             $item->currency ?? "ZMW",
-            $item->budget_amount ?? "----",
+            $item->budget_amount ?? 0,
         ];
     }
 }

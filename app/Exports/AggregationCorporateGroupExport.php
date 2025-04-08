@@ -79,9 +79,9 @@ class AggregationCorporateGroupExport implements FromCollection, WithMapping, Wi
             $item->code_group_description ?? "----",
 
 
-            $item->quantity ?? "----",
+            $item->quantity ?? 0,
             $item->currency ?? "ZMW",
-            $item->budget_amount?? "----",
+            $item->budget_amount?? 0,
         ];
     }
 }

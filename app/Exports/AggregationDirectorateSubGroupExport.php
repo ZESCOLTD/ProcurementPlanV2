@@ -96,9 +96,9 @@ class AggregationDirectorateSubGroupExport implements FromCollection, WithMappin
             !is_null($item->code_subgroup) ? (int)$item->code_subgroup : "----",
             $item->code_sub_group_description ?? "----",
 
-            $item->quantity ?? "----",
+            $item->quantity ?? 0,
             $item->currency ?? "ZMW",
-            $item->budget_amount ?? "----",
+            $item->budget_amount ?? 0,
 
         ];
     }

@@ -103,9 +103,9 @@ class AggregationCorporateClassExport implements FromCollection, WithMapping, Wi
             !is_null($item->code_class) ? (int)$item->code_class : "----",
             $item->code_class_description ?? "----",
 
-            $item->quantity ?? "----",
+            $item->quantity ?? 0,
             $item->currency ?? "ZMW",
-            $item->budget_amount ?? "----",
+            $item->budget_amount ?? 0,
         ];
     }
 }
