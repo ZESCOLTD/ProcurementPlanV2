@@ -20,7 +20,7 @@ class LoadCapexTransactionsCommand extends Command
 
         $rows = CapexTransaction::whereNotNull('capital_expenditure')
             ->with('directorate')
-            ->where('budget_id', 105)
+            ->where('budget_id', 205)
             ->count();
 
         $bar = $this->output->createProgressBar($rows);
@@ -28,7 +28,7 @@ class LoadCapexTransactionsCommand extends Command
 
         $rows = CapexTransaction::whereNotNull('capital_expenditure')
             ->with('directorate')
-            ->where('budget_id', 105)
+            ->where('budget_id', 205)
             ->chunk(500, function ($rows) use ($bar) {
 
                 \DB::transaction(function () use ($bar, $rows) {
@@ -42,7 +42,7 @@ class LoadCapexTransactionsCommand extends Command
                             ->where('cc_code', trim($row->user_unit_cc_code))
                             ->first();
 
-                        $annual_tag = 2025;
+                        $annual_tag = 2026;
 
                         BudgetSystemTransactions::updateOrCreate(
                             [

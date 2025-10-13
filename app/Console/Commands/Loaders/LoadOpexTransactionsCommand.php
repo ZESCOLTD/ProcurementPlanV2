@@ -21,7 +21,7 @@ class LoadOpexTransactionsCommand extends Command
 
         $rows = OpexTransaction::whereNotNull('article_code')
             ->with('directorate')
-            ->where('budget_id', 105)
+            ->where('budget_id', 205)
             ->count();
 
         $bar = $this->output->createProgressBar($rows);
@@ -29,7 +29,7 @@ class LoadOpexTransactionsCommand extends Command
 
         OpexTransaction::whereNotNull('article_code')
             ->with('directorate')
-            ->where('budget_id', 105)
+            ->where('budget_id', 205)
             ->chunk(500, function ($rows) use ($bar) {
 
                 \DB::transaction(function () use ($bar, $rows) {
@@ -43,7 +43,7 @@ class LoadOpexTransactionsCommand extends Command
                             ->where('cc_code', trim($row->user_unit_cc_code))
                             ->first();
 
-                        $annual_tag = 2025;
+                        $annual_tag = 2026;
 
                         BudgetSystemTransactions::updateOrCreate(
                             [
