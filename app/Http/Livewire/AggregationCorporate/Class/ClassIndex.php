@@ -13,6 +13,7 @@ class ClassIndex extends Component
     use WithPagination;
 
     public $searchTerm;
+
     public $codeGroup;
     public $codeSubGroup;
 

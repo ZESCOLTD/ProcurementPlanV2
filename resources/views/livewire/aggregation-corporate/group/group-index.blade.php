@@ -70,10 +70,10 @@
                         <th>annual tag</th>
                         <th>group code</th>
                         <th>group description</th>
+
                         <th>quantity</th>
                         <th>currency</th>
                         <th>budget amount</th>
-
 
                         <th class="text-center">Action</th>
                     </tr>
@@ -125,6 +125,7 @@
                     {{ $dataset->links() }}
                 </div>
             @endif
+
         </div>
         <!-- /.card -->
     </div>

@@ -36,12 +36,11 @@ class GroupIndex extends Component
             ->where('annual_tag', session()->get('current_budget'))
             ->when($this->searchTerm, function ($query) {
                 return $query
-                    ->where(DB::raw("LOWER(code_group_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
-                    ;
+                    ->where(DB::raw("LOWER(code_group_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%");
             })
             ->paginate();
 
-        return view('livewire.aggregation-corporate.group.group-index',compact('dataset'));
+        return view('livewire.aggregation-corporate.group.group-index', compact('dataset'));
     }
 
     public function download()

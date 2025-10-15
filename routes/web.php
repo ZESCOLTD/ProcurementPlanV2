@@ -65,3 +65,24 @@ Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(functio
 
     Route::get('/directorate/item/index', App\Http\Livewire\AggregationDirectorate\Item\ItemIndex::class)->name('directorate.item.index');
 });
+
+Route::middleware(['auth','needs.budget'])->prefix('schedule')->group(function () {
+    Route::get('/schedule/group/index', App\Http\Livewire\Schedules\Group\GroupIndex::class)->name('schedule.group.index');
+    Route::get('/schedule/group/{scheduleGroup}/edit', App\Http\Livewire\Schedules\Group\GroupForm::class)->name('schedule.group.edit');
+
+    Route::get('/schedule/group/{codeGroup}/sub-group/index', App\Http\Livewire\Schedules\SubGroup\SubGroupIndex::class)->name('schedule.group.codeGroup.sub-group.index');
+    Route::get('/schedule/group/{codeGroup}/sub-group/{codeSubGroup}/class/index', App\Http\Livewire\AggregationCorporate\Class\ClassIndex::class)
+        ->name('schedule.group.codeGroup.sub-group.codeSubGroup.class.index');
+
+    Route::get('/schedule/sub-group/index', App\Http\Livewire\Schedules\SubGroup\SubGroupIndex::class)->name('schedule.sub-group.index');
+
+    Route::get('/schedule/class/index', App\Http\Livewire\Schedules\Class\ClassIndex::class)->name('schedule.class.index');
+    Route::get('/schedule/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/index', App\Http\Livewire\Schedules\Article\ArticleIndex::class)
+        ->name('schedule.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index');
+
+    Route::get('/schedule/article/index', App\Http\Livewire\Schedules\Article\ArticleIndex::class)->name('schedule.article.index');
+    Route::get('/schedule/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/{codeArticle}/item/index', App\Http\Livewire\Schedules\Item\ItemIndex::class)
+        ->name('schedule.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index');
+
+    Route::get('/schedule/item/index', App\Http\Livewire\Schedules\Item\ItemIndex::class)->name('schedule.item.index');
+});
