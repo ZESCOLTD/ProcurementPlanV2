@@ -75,12 +75,17 @@ Route::middleware(['auth','needs.budget'])->prefix('schedule')->group(function (
         ->name('schedule.group.codeGroup.sub-group.codeSubGroup.class.index');
 
     Route::get('/schedule/sub-group/index', App\Http\Livewire\Schedules\SubGroup\SubGroupIndex::class)->name('schedule.sub-group.index');
+    Route::get('/schedule/sub-group/{scheduleSubGroup}/edit', App\Http\Livewire\Schedules\SubGroup\SubGroupForm::class)->name('schedule.sub-group.edit');
 
     Route::get('/schedule/class/index', App\Http\Livewire\Schedules\Class\ClassIndex::class)->name('schedule.class.index');
+    Route::get('/schedule/class/{scheduleClass}/edit', App\Http\Livewire\Schedules\Class\ClassForm::class)->name('schedule.class.edit');
+
     Route::get('/schedule/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/index', App\Http\Livewire\Schedules\Article\ArticleIndex::class)
         ->name('schedule.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index');
 
     Route::get('/schedule/article/index', App\Http\Livewire\Schedules\Article\ArticleIndex::class)->name('schedule.article.index');
+    Route::get('/schedule/article/{scheduleArticle}/edit', App\Http\Livewire\Schedules\Article\ArticleForm::class)->name('schedule.article.edit');
+
     Route::get('/schedule/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/{codeArticle}/item/index', App\Http\Livewire\Schedules\Item\ItemIndex::class)
         ->name('schedule.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index');
 
