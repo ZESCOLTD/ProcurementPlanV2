@@ -404,7 +404,7 @@
                         </div>
 
                         <div class="modal-footer">
-                            <a href="{{ route('procurementPlan.schedules.sub-group.index') }}"
+                            <a href="{{ route('schedule.sub-group.index') }}"
                                class="btn btn-outline-secondary">
                                 Cancel
                             </a>
