@@ -194,7 +194,7 @@ class ArticleForm extends Component
         $this->procurementSchedule->save();
 
 
-        return Redirect::route('schedules.articles.index')
+        return Redirect::route('schedule.article.index')
             ->with('message', 'Saved successfully');
 
     }

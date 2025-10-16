@@ -14,7 +14,7 @@
                 <div class="card-header">
 
                     <a class="btn btn-outline-success float-right"
-                       href="{{ route('schedule.articles.index') }}"
+                       href="{{ route('schedule.article.index') }}"
                     >
                         <i class="fa fa-backward"></i> Back
                     </a>
@@ -413,7 +413,7 @@
                         </div>
 
                         <div class="modal-footer">
-                            <a href="{{ route('schedule.articles.index') }}"
+                            <a href="{{ route('schedule.article.index') }}"
                                class="btn btn-outline-secondary">
                                 Cancel
                             </a>

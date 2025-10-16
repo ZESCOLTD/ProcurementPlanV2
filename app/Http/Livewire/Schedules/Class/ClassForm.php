@@ -196,6 +196,7 @@ class ClassForm extends Component
         $this->procurementSchedule->save();
 
         ScheduleArticle::where('code_class',$this->procurementSchedule->code_class)
+            ->where('annual_tag', session()->get('current_budget'))
             ->update([
                 'procurement_method' => $this->procurementSchedule->procurement_method,
                 'quarter' => $this->procurementSchedule->quarter,

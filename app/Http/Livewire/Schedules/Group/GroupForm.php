@@ -179,6 +179,7 @@ class GroupForm extends Component
         $this->procurementSchedule->save();
 
         ScheduleSubGroup::where('code_group',$this->procurementSchedule->code_group)
+            ->where('annual_tag', session()->get('current_budget'))
             ->update([
                 'procurement_method' => $this->procurementSchedule->procurement_method,
                 'quarter' => $this->procurementSchedule->quarter,
@@ -197,6 +198,7 @@ class GroupForm extends Component
             ]);
 
         ScheduleClass::where('code_group',$this->procurementSchedule->code_group)
+            ->where('annual_tag', session()->get('current_budget'))
             ->update([
                 'procurement_method' => $this->procurementSchedule->procurement_method,
                 'quarter' => $this->procurementSchedule->quarter,
@@ -215,6 +217,7 @@ class GroupForm extends Component
             ]);
 
         ScheduleArticle::where('code_group',$this->procurementSchedule->code_group)
+            ->where('annual_tag', session()->get('current_budget'))
             ->update([
                 'procurement_method' => $this->procurementSchedule->procurement_method,
                 'quarter' => $this->procurementSchedule->quarter,

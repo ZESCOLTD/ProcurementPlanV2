@@ -183,6 +183,7 @@ class SubGroupForm extends Component
         $this->procurementSchedule->save();
 
         ScheduleClass::where('code_subgroup',$this->procurementSchedule->code_subgroup)
+            ->where('annual_tag', session()->get('current_budget'))
             ->update([
                 'procurement_method' => $this->procurementSchedule->procurement_method,
                 'quarter' => $this->procurementSchedule->quarter,
@@ -201,6 +202,7 @@ class SubGroupForm extends Component
             ]);
 
         ScheduleArticle::where('code_subgroup',$this->procurementSchedule->code_subgroup)
+            ->where('annual_tag', session()->get('current_budget'))
             ->update([
                 'procurement_method' => $this->procurementSchedule->procurement_method,
                 'quarter' => $this->procurementSchedule->quarter,
