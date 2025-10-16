@@ -17,9 +17,9 @@ return new class extends Migration {
             $table->string('code_group')->index();
             $table->string('code_group_description');
 
-            $table->decimal('quantity',20,2);
-            $table->string('currency')->nullable()->index();
-            $table->decimal('budget_amount',20,2);
+            $table->decimal('quantity',20,2)->default(0);
+            $table->string('currency')->nullable();
+            $table->decimal('budget_amount',20,2)->default(0);
 
 
             $table->string('procurement_method')->nullable();
