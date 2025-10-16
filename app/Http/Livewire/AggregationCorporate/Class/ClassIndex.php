@@ -42,11 +42,11 @@ class ClassIndex extends Component
             ->where('annual_tag', session()->get('current_budget'))
             ->when($this->codeGroup, function ($query) {
                 return $query
-                    ->where('code_group', $this->codeGroup);
+                    ->where('code_group', trim($this->codeGroup));
             })
             ->when($this->codeSubGroup, function ($query) {
                 return $query
-                    ->where('code_subgroup', $this->codeSubGroup);
+                    ->where('code_subgroup', trim($this->codeSubGroup));
             })
             ->when($this->searchTerm, function ($query) {
                 return $query
