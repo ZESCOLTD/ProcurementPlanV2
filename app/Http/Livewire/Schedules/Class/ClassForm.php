@@ -161,10 +161,10 @@ class ClassForm extends Component
 
 
 
-    public function mount(ScheduleClass $procurementPlanClass)
+    public function mount(ScheduleClass $scheduleClass)
     {
 
-        $this->procurementSchedule = $procurementPlanClass ?? new ScheduleClass();
+        $this->procurementSchedule = $scheduleClass ?? new ScheduleClass();
 
         $this->procurementSchedule->created_by_man_no = Auth::user()->man_no ?? null;
         $this->procurementSchedule->created_by_name = Auth::user()->name;

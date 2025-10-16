@@ -148,10 +148,10 @@ class SubGroupForm extends Component
 
 
 
-    public function mount(ScheduleSubGroup $procurementPlanSubGroup)
+    public function mount(ScheduleSubGroup $scheduleSubGroup)
     {
 
-        $this->procurementSchedule = $procurementPlanSubGroup ?? new ScheduleSubGroup();
+        $this->procurementSchedule = $scheduleSubGroup ?? new ScheduleSubGroup();
 
         $this->procurementSchedule->created_by_man_no = Auth::user()->man_no ?? null;
         $this->procurementSchedule->created_by_name = Auth::user()->name;

@@ -145,10 +145,10 @@ class GroupForm extends Component
 
     }
 
-    public function mount(ScheduleGroup $procurementPlanGroup)
+    public function mount(ScheduleGroup $scheduleGroup)
     {
 
-        $this->procurementSchedule = $procurementPlanGroup ?? new ScheduleGroup();
+        $this->procurementSchedule = $scheduleGroup ?? new ScheduleGroup();
 
         $this->procurementSchedule->created_by_man_no = Auth::user()->man_no ?? null;
         $this->procurementSchedule->created_by_name = Auth::user()->name;

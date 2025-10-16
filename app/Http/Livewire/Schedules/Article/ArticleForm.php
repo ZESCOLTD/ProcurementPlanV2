@@ -159,10 +159,10 @@ class ArticleForm extends Component
     }
 
 
-    public function mount(ScheduleArticle $procurementPlanArticle)
+    public function mount(ScheduleArticle $scheduleArticle)
     {
 
-        $this->procurementSchedule = $procurementPlanArticle ?? new ScheduleArticle();
+        $this->procurementSchedule = $scheduleArticle ?? new ScheduleArticle();
 
         $this->procurementSchedule->created_by_man_no = Auth::user()->man_no ?? null;
         $this->procurementSchedule->created_by_name = Auth::user()->name;
