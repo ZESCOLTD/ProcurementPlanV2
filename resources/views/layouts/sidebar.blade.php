@@ -184,13 +184,13 @@
                             </a>
                         </li>
 
-                        <li class="nav-item">
-                            <a href="{{route('schedule.item.index')}}"
-                               class="{{ Route::is('schedule.item.*') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Items</p>
-                            </a>
-                        </li>
+{{--                        <li class="nav-item">--}}
+{{--                            <a href="{{route('schedule.item.index')}}"--}}
+{{--                               class="{{ Route::is('schedule.item.*') ? 'active' : '' }} nav-link">--}}
+{{--                                <i class="far fa-circle nav-icon text-green"></i>--}}
+{{--                                <p>Items</p>--}}
+{{--                            </a>--}}
+{{--                        </li>--}}
 
                     </ul>
                 </li>
