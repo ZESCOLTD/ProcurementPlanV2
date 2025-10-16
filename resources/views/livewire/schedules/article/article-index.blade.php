@@ -268,7 +268,7 @@
                                     </button>
                                     <div class="dropdown-menu">
 
-                                        <a class="dropdown-item" href="{{route('schedule.article.edit',[$item])}}">
+                                        <a class="dropdown-item" href="{{route('schedule.article.edit',$item)}}">
                                             Edit
                                         </a>
 
