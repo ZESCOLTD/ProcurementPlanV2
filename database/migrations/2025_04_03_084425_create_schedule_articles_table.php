@@ -9,6 +9,7 @@ return new class extends Migration {
     {
         Schema::create('schedule_articles', function (Blueprint $table) {
             $table->id();
+            $table->string('rn')->index();
             $table->string('annual_tag')->index();
             $table->integer('expense_type_id')->nullable();
             $table->string('article_code')->index();
