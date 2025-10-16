@@ -11,6 +11,7 @@ use App\Models\ScheduleClass;
 use App\Models\ScheduleGroup;
 use App\Models\ScheduleSubGroup;
 use Illuminate\Console\Command;
+use Illuminate\Support\Arr;
 
 class LoadScheduleTablesCommand extends Command
 {
@@ -62,6 +63,10 @@ class LoadScheduleTablesCommand extends Command
             ->chunk(500, function ($rows) {
                 \DB::transaction(function () use ($rows) {
                     foreach ($rows as $item) {
+
+                        // Convert to array but exclude "RN"
+                        $data = Arr::except($item->toArray(), ['RN']);
+
                         ScheduleArticle::updateOrCreate(
                             [
                                 'article_code' => $item->article_code,
@@ -69,7 +74,7 @@ class LoadScheduleTablesCommand extends Command
                                 'quantity' => $item->quantity,
                                 'budget_amount' => $item->budget_amount
                             ],
-                            $item->toArray()
+                            $data
                         );
                     }
                 });
