@@ -66,6 +66,25 @@ Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(functio
     Route::get('/directorate/item/index', App\Http\Livewire\AggregationDirectorate\Item\ItemIndex::class)->name('directorate.item.index');
 });
 
+Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(function () {
+    Route::get('/bu-cc/group/index', App\Http\Livewire\AggregationBUCC\Group\GroupIndex::class)->name('bu-cc.group.index');
+    Route::get('/bu-cc/group/{codeGroup}/sub-group/index', App\Http\Livewire\AggregationBUCC\SubGroup\SubGroupIndex::class)->name('bu-cc.group.codeGroup.sub-group.index');
+    Route::get('/bu-cc/group/{codeGroup}/sub-group/{codeSubGroup}/class/index', App\Http\Livewire\AggregationBUCC\Class\ClassIndex::class)
+        ->name('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.index');
+
+    Route::get('/bu-cc/sub-group/index', App\Http\Livewire\AggregationBUCC\SubGroup\SubGroupIndex::class)->name('bu-cc.sub-group.index');
+
+    Route::get('/bu-cc/class/index', App\Http\Livewire\AggregationBUCC\Class\ClassIndex::class)->name('bu-cc.class.index');
+    Route::get('/bu-cc/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/index', App\Http\Livewire\AggregationBUCC\Article\ArticleIndex::class)
+        ->name('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index');
+
+    Route::get('/bu-cc/article/index', App\Http\Livewire\AggregationBUCC\Article\ArticleIndex::class)->name('bu-cc.article.index');
+    Route::get('/bu-cc/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/{codeArticle}/item/index', App\Http\Livewire\AggregationBUCC\Item\ItemIndex::class)
+        ->name('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index');
+
+    Route::get('/bu-cc/item/index', App\Http\Livewire\AggregationBUCC\Item\ItemIndex::class)->name('bu-cc.item.index');
+});
+
 Route::middleware(['auth','needs.budget'])->prefix('schedule')->group(function () {
     Route::get('/schedule/group/index', App\Http\Livewire\Schedules\Group\GroupIndex::class)->name('schedule.group.index');
     Route::get('/schedule/group/{scheduleGroup}/edit', App\Http\Livewire\Schedules\Group\GroupForm::class)->name('schedule.group.edit');

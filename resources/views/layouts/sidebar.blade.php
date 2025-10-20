@@ -139,6 +139,59 @@
 
                     </ul>
                 </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fas fa-folder-open"></i>
+                        <p>
+                            BU/CC
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+
+                    <ul class="nav nav-treeview">
+
+                        <li class="nav-item">
+                            <a href="{{route('bu-cc.group.index')}}"
+                               class="{{ Route::is('bu-cc.group.index') ? 'active' : '' }} nav-link">
+                                <i class="far fa-circle nav-icon text-green"></i>
+                                <p>Group</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{{route('bu-cc.sub-group.index')}}"
+                               class="{{ Route::is('bu-cc.sub-group.index') ? 'active' : '' }} nav-link">
+                                <i class="far fa-circle nav-icon text-green"></i>
+                                <p>Sub Group</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{{route('bu-cc.class.index')}}"
+                               class="{{ Route::is('bu-cc.class.index') ? 'active' : '' }} nav-link">
+                                <i class="far fa-circle nav-icon text-green"></i>
+                                <p>Class</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{{route('bu-cc.article.index')}}"
+                               class="{{ Route::is('bu-cc.article.index') ? 'active' : '' }} nav-link">
+                                <i class="far fa-circle nav-icon text-green"></i>
+                                <p>Article</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{{route('bu-cc.item.index')}}"
+                               class="{{ Route::is('bu-cc.item.*') ? 'active' : '' }} nav-link">
+                                <i class="far fa-circle nav-icon text-green"></i>
+                                <p>Items</p>
+                            </a>
+                        </li>
+
+                    </ul>
+                </li>
 
                 <li class="nav-header ">Schedule </li>
                 <li class="nav-item">

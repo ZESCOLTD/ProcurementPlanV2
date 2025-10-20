@@ -98,11 +98,49 @@ Breadcrumbs::for('directorate.group.codeGroup.sub-group.codeSubGroup.class.codeC
 Breadcrumbs::for('directorate.item.index', function ($trail) {
     $trail->push('Directorate Items', route('directorate.item.index'));
 });
+//END OF DIRECTORATE
+
+//BU-CC
+Breadcrumbs::for('bu-cc.group.index', function ($trail) {
+    $trail->push('BU CC Group', route('bu-cc.group.index'));
+});
+Breadcrumbs::for('bu-cc.group.codeGroup.sub-group.index', function ($trail,$codeGroup) {
+    $trail->push('BU CC Group Drilldown', route('bu-cc.group.codeGroup.sub-group.index',$codeGroup));
+});
+
+
+Breadcrumbs::for('bu-cc.sub-group.index', function ($trail) {
+    $trail->push('BU CC Sub-Group', route('bu-cc.sub-group.index'));
+});
+Breadcrumbs::for('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.index', function ($trail,$codeGroup, $codeSubGroup) {
+    $trail->push('BU CC Sub-Group Drilldown', route('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.index',[$codeGroup,$codeSubGroup]));
+});
+
+
+Breadcrumbs::for('bu-cc.class.index', function ($trail) {
+    $trail->push('BU CC Class', route('bu-cc.class.index'));
+});
+Breadcrumbs::for('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index', function ($trail,$codeGroup, $codeSubGroup,$codeClass) {
+    $trail->push('BU CC Class Drilldown', route('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index',[$codeGroup, $codeSubGroup,$codeClass]));
+});
+
+
+Breadcrumbs::for('bu-cc.article.index', function ($trail) {
+    $trail->push('BU CC Article', route('bu-cc.article.index'));
+});
+Breadcrumbs::for('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index', function ($trail, $codeGroup, $codeSubGroup,$codeClass,$codeArticle) {
+    $trail->push('BU CC Article Drilldown', route('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index', [$codeGroup, $codeSubGroup,$codeClass,$codeArticle]));
+});
+
+
+Breadcrumbs::for('bu-cc.item.index', function ($trail) {
+    $trail->push('BU CC Items', route('bu-cc.item.index'));
+});
+//END OF BU-CC
 
 
 
-
-
+//SCHEDULE
 Breadcrumbs::for('schedule.group.index', function ($trail) {
     $trail->push('Schedule Group', route('schedule.group.index'));
 });

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\AggregationDirectorate\Item;
+namespace App\Http\Livewire\AggregationBUCC\Item;
 
 use App\Exports\AggregationDirectorateItemExport;
 use App\Models\AggregationDirectorateItem;
