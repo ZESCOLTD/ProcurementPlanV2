@@ -9,5 +9,5 @@ class AggregationBUCCArticle extends Model
 {
     use SoftDeletes;
 
-    protected $table = 'aggregation_bucc_articles';
+    protected $table = 'aggregation_bu_cc_articles';
 }
