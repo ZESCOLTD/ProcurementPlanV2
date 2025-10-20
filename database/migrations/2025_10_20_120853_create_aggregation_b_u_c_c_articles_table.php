@@ -61,7 +61,7 @@ return new class extends Migration {
                     code_class,
                     code_subgroup,
                     code_group
-        )");
+        ");
     }
 
     public function down(): void
