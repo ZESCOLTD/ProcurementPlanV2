@@ -7,5 +7,5 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AggregationBUCCItem extends Model
 {
-    use SoftDeletes;
+    protected $table = 'aggregation_bu_cc_items';
 }

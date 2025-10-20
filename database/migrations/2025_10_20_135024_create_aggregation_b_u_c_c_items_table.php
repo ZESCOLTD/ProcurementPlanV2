@@ -75,6 +75,6 @@ return new class extends Migration {
 
     public function down(): void
     {
-        Schema::dropIfExists('aggregation_b_u_c_c_items');
+        Schema::dropIfExists('aggregation_bu_cc_items');
     }
 };
