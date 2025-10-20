@@ -33,7 +33,7 @@
                 <div class="float-right">
                     @if($codeGroup & $codeSubGroup)
                         <a class="btn btn-outline-success"
-                           href="{{ route('directorate.group.codeGroup.sub-group.codeSubGroup.class.index',[$codeGroup,$codeSubGroup]) }}">
+                           href="{{ route('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.index',[$codeGroup,$codeSubGroup]) }}">
                             <i class="fa fa-backward"></i> Back
                         </a>
                     @endif
@@ -159,7 +159,7 @@
 
                             <td>{{$item->article_code ?? "----" }}</td>
                             <td>
-                                <a href="{{route('directorate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index',[$item->code_group,$item->code_subgroup,$item->code_class,$item->article_code])}}">
+                                <a href="{{route('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index',[$item->code_group,$item->code_subgroup,$item->code_class,$item->article_code])}}">
                                     {{--                                <a href="{{route('corporate.article.codeArticle.item.index',[$item->article_code])}}">--}}
                                     {{$item->article_description ?? "----" }}
                                 </a>
@@ -179,7 +179,7 @@
                                     <div class="dropdown-menu">
 
                                         <a class="dropdown-item"
-                                           href="{{route('directorate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index',[$item->code_group,$item->code_subgroup,$item->code_class,$item->article_code])}}">
+                                           href="{{route('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index',[$item->code_group,$item->code_subgroup,$item->code_class,$item->article_code])}}">
                                             {{--                                           href="{{route('corporate.article.codeArticle.item.index',[$item->article_code])}}">--}}
                                             View Items
                                         </a>

@@ -34,7 +34,7 @@
                 <div class="float-right">
                     @if($codeGroup)
                         <a class="btn btn-outline-success"
-                           href="{{ route('directorate.group.index') }}">
+                           href="{{ route('bu-cc.group.index') }}">
                             <i class="fa fa-backward"></i> Back
                         </a>
                     @endif
@@ -146,7 +146,7 @@
 
                             <td>{{$item->code_subgroup ?? "----" }}</td>
                             <td>
-                                <a href="{{route('directorate.group.codeGroup.sub-group.codeSubGroup.class.index',[$item->code_group,$item->code_subgroup])}}">
+                                <a href="{{route('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.index',[$item->code_group,$item->code_subgroup])}}">
                                     {{--                                <a href="{{route('corporate.sub-group.codeSubGroup.class.index',[$item->code_subgroup])}}">--}}
                                     {{$item->code_sub_group_description ?? "----" }}
                                 </a>
@@ -164,7 +164,7 @@
                                     </button>
                                     <div class="dropdown-menu">
 
-                                        <a href="{{route('directorate.group.codeGroup.sub-group.codeSubGroup.class.index',[$item->code_group,$item->code_subgroup])}}">
+                                        <a href="{{route('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.index',[$item->code_group,$item->code_subgroup])}}">
                                             {{--                                        <a class="dropdown-item" href="{{route('corporate.sub-group.codeSubGroup.class.index',[$item->code_subgroup])}}">--}}
                                             View Class
                                         </a>

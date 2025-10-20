@@ -34,7 +34,7 @@
                 <div class="float-right">
                     @if($codeGroup & $codeSubGroup)
                         <a class="btn btn-outline-success"
-                           href="{{ route('directorate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index',[$codeGroup,$codeSubGroup,$codeClass]) }}">
+                           href="{{ route('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index',[$codeGroup,$codeSubGroup,$codeClass]) }}">
                             <i class="fa fa-backward"></i> Back
                         </a>
                     @endif
