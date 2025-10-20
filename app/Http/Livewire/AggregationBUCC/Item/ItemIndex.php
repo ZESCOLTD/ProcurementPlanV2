@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\AggregationBUCC\Item;
 
 use App\Exports\AggregationDirectorateItemExport;
+use App\Models\AggregationBUCCItem;
 use App\Models\AggregationDirectorateItem;
 use App\Models\BudgetSystem\Directorate;
 use Illuminate\Support\Facades\DB;
@@ -15,7 +16,9 @@ class ItemIndex extends Component
 
     public $searchTerm;
     public $directorates = [];
-    public $searchTermDirectorate;
+    public $searchTermBusinessUnit;
+    public $searchTermCostUnit;
+
     public $searchTermBudgetID;
     public $searchTermDescription;
     public $searchTermAssetCategory;
@@ -50,7 +53,8 @@ class ItemIndex extends Component
     public function mount($codeGroup = null, $codeSubGroup = null, $codeClass = null, $codeArticle = null)
     {
         $this->searchTerm = null;
-        $this->searchTermDirectorate = null;
+        $this->searchTermBusinessUnit = null;
+        $this->searchTermCostUnit = null;
 
         $this->searchTermDescription = null;
         $this->searchTermArticleCode = null;
@@ -63,12 +67,12 @@ class ItemIndex extends Component
 
     public function render()
     {
-        $this->directorates = Directorate::query()
-            ->select('name')
-            ->groupBy('name')
-            ->get();
+//        $this->directorates = Directorate::query()
+//            ->select('name')
+//            ->groupBy('name')
+//            ->get();
 
-        $dataset = AggregationDirectorateItem::query()
+        $dataset = AggregationBUCCItem::query()
             ->where('annual_tag', session()->get('current_budget'))
             ->when($this->codeGroup, function ($query) {
                 return $query
@@ -92,13 +96,21 @@ class ItemIndex extends Component
                     ->orWhere(DB::raw("LOWER(article_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
                     ;
             })
-            ->when($this->searchTermDirectorate, function ($query) {
+            ->when($this->searchTermBusinessUnit, function ($query) {
                 return $query
-                    ->where(DB::raw("LOWER(directorate)"), "LIKE", "%" . strtolower(trim($this->searchTermDirectorate)) . "%");
+                    ->where(DB::raw("LOWER(bu_code)"), "LIKE", "%" . strtolower(trim($this->searchTermBusinessUnit)) . "%")
+                    ->orWhere(DB::raw("LOWER(bu_name)"), "LIKE", "%" . strtolower(trim($this->searchTermBusinessUnit)) . "%")
+                    ;
+            })
+            ->when($this->searchTermCostUnit, function ($query) {
+                return $query
+                    ->where(DB::raw("LOWER(cc_code)"), "LIKE", "%" . strtolower(trim($this->searchTermCostUnit)) . "%")
+                    ->orWhere(DB::raw("LOWER(cc_name)"), "LIKE", "%" . strtolower(trim($this->searchTermCostUnit)) . "%")
+                    ;
             })
             ->paginate();
 
-        return view('livewire.aggregation-directorate.item.item-index',compact('dataset'));
+        return view('livewire.aggregation-bu-cc.item.item-index',compact('dataset'));
     }
 
     public function download()

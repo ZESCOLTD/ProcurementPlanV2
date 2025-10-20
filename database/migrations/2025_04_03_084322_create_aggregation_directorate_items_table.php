@@ -55,7 +55,7 @@ return new class extends Migration {
             september +
             october +
             november +
-            december) * price_map as budget_amount,
+            december) * COALESCE(price_map, 0) as budget_amount,
 
             unit_name,
             bu_code,

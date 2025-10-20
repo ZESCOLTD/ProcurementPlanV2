@@ -127,6 +127,7 @@
                             <td>{{$item->bu_name ?? "----" }}</td>
                             <td>{{$item->cc_code ?? "----" }}</td>
                             <td>{{$item->cc_name ?? "----" }}</td>
+
                             <td>{{$item->code_group ?? "----" }}</td>
                             <td>
                                 <a href="{{route('directorate.group.codeGroup.sub-group.index',$item->code_group)}}">
