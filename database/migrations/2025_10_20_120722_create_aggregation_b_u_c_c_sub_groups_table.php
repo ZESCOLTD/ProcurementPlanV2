@@ -41,7 +41,9 @@ return new class extends Migration {
 
                 code_group,
                 code_group_description
-
+            ORDER BY
+                code_subgroup,
+                code_group
         )");
     }
     public function down(): void
