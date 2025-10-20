@@ -8,4 +8,5 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class AggregationBUCCClass extends Model
 {
     use SoftDeletes;
+    protected $table = 'aggregation_bucc_classes';
 }
