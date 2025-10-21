@@ -15,14 +15,13 @@ return new class extends Migration {
             $table->integer('version')->nullable();
 
 
-
             $table->timestamps();
             $table->softDeletes();
         });
 
-        \App\Models\Budget::create(['name' => "Zesco Corporate Budget", 'year' =>"2024"]);
-        \App\Models\Budget::create(['name' => "Zesco Corporate Budget", 'year' =>"2025"]);
-        \App\Models\Budget::create(['name' => "Zesco Corporate Budget", 'year' =>"2026"]);
+        \App\Models\Budget::create(['name' => "Zesco Corporate Budget", 'year' => "2024", "version" => 1]);
+        \App\Models\Budget::create(['name' => "Zesco Corporate Budget", 'year' => "2025", "version" => 1]);
+        \App\Models\Budget::create(['name' => "Zesco Corporate Budget", 'year' => "2026", "version" => 1]);
     }
 
     public function down(): void
