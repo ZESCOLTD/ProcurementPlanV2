@@ -7,7 +7,10 @@
         <li class="nav-item d-none d-sm-inline-block">
             <a href="{{route('home')}}" class="nav-link">{{config('app.name')}}</a>
         </li>
-
+        <li class="nav-item d-none d-sm-inline-block">
+            <p>Budget Year: {{ session('current_budget') ?? 'N/A' }}</p>
+            <p>Version: {{ session('version') ?? 'N/A' }}</p>
+        </li>
     </ul>
 
 
