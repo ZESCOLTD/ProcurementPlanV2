@@ -10,7 +10,7 @@
         <li class="nav-item d-none d-sm-inline-block">
             Budget Year: {{ session('current_budget') ?? 'N/A' }}
         </li>
-        <li class="nav-item d-none d-sm-inline-block">
+        <li class="nav-item d-none d-sm-inline-block ml-3">
             Version: {{ session('version') ?? 'N/A' }}
         </li>
     </ul>
