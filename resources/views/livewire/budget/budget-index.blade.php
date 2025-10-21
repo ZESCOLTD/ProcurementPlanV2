@@ -51,6 +51,7 @@
                         <tr>
                             <td class="text-left">{{$item->name ?? "----" }}</td>
                             <td class="text-left">{{$item->year ?? "----" }}</td>
+                            <td class="text-left">{{$item->version ?? "----" }}</td>
 
 
 

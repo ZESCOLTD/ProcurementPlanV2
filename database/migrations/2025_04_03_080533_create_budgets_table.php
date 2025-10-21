@@ -12,6 +12,7 @@ return new class extends Migration {
             $table->integer('budget_id')->nullable();
             $table->string('name')->nullable();
             $table->integer('year')->nullable();
+            $table->integer('version')->nullable();
 
 
 
@@ -19,9 +20,9 @@ return new class extends Migration {
             $table->softDeletes();
         });
 
-        \App\Models\Budget::create(['name' => "Zesco Corporate Budget", 'year' =>"2023"]);
         \App\Models\Budget::create(['name' => "Zesco Corporate Budget", 'year' =>"2024"]);
         \App\Models\Budget::create(['name' => "Zesco Corporate Budget", 'year' =>"2025"]);
+        \App\Models\Budget::create(['name' => "Zesco Corporate Budget", 'year' =>"2026"]);
     }
 
     public function down(): void

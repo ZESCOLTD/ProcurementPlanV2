@@ -9,7 +9,8 @@ return new class extends Migration {
     {
         Schema::create('budget_system_transactions', function (Blueprint $table) {
             $table->id();
-            $table->string('annual_tag')->nullable();
+            $table->string('annual_tag')->index();
+            $table->string('version')->index()->default(1);
 
             $table->integer('opex_budget_id')->index()->nullable();
             $table->integer('capex_budget_id')->index()->nullable();
@@ -36,8 +37,6 @@ return new class extends Migration {
             $table->string('funding_source')->nullable();
             $table->string('currency')->nullable();
             $table->decimal('budget_amount',20,2)->default(0);
-
-
 
             $table->decimal('january',20,2)->default(0);
             $table->decimal('february',20,2)->default(0);
