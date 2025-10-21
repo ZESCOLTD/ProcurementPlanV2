@@ -43,6 +43,7 @@
                     <tr class="text-nowrap text-uppercase">
                         <th>Name</th>
                         <th>Year</th>
+                        <th>version</th>
                         <th class="text-center">Action</th>
                     </tr>
                     </thead>
