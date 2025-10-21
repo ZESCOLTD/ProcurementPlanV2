@@ -192,6 +192,43 @@
 
                     </ul>
                 </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fas fa-folder"></i>
+                        <p>
+                            Accounts
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+
+                    <ul class="nav nav-treeview">
+
+                        <li class="nav-item">
+                            <a href="{{route('reporting-line-category.index')}}"
+                               class="{{ Route::is('reporting-line-category.*') ? 'active' : '' }} nav-link">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Report line Category</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{{route('reporting-line.index')}}"
+                               class="{{ Route::is('reporting-line.*') ? 'active' : '' }} nav-link">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Reporting Line</p>
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a href="{{route('accounts.index')}}"
+                               class="{{ Route::is('accounts.*') ? 'active' : '' }} nav-link">
+                                <i class="far fa-circle nav-icon"></i>
+                                <p>Accounts</p>
+                            </a>
+                        </li>
+
+                    </ul>
+                </li>
 
                 <li class="nav-header ">Schedule </li>
                 <li class="nav-item">

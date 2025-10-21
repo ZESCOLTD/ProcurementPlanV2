@@ -138,7 +138,29 @@ Breadcrumbs::for('bu-cc.item.index', function ($trail) {
 });
 //END OF BU-CC
 
+//ACCOUNTS
+Breadcrumbs::for('reporting-line-category.index', function ($trail) {
+    $trail->push('Reporting Line Category', route('reporting-line-category.index'));
+});
+Breadcrumbs::for('reporting-line.reportingLineCategoryId.index', function ($trail,$reportingLineCategoryId ) {
+    $trail->push('Reporting Line Category', route('reporting-line-category.index'));
+    $trail->push($reportingLineCategoryId, route('reporting-line.reportingLineCategoryId.index',$reportingLineCategoryId));
+});
 
+
+Breadcrumbs::for('reporting-line.index', function ($trail) {
+    $trail->push('Reporting Line', route('reporting-line.index'));
+});
+
+
+Breadcrumbs::for('accounts.index', function ($trail) {
+    $trail->push('Accounts', route('accounts.index'));
+});
+Breadcrumbs::for('accounts.reportingLineId.index', function ($trail,$reportingLineId) {
+    $trail->push('Reporting Line', route('reporting-line.index'));
+    $trail->push($reportingLineId, route('accounts.reportingLineId.index',$reportingLineId));
+});
+//END OF ACCOUNTS
 
 //SCHEDULE
 Breadcrumbs::for('schedule.group.index', function ($trail) {

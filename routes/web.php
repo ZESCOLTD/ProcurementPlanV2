@@ -85,6 +85,17 @@ Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(functio
     Route::get('/bu-cc/item/index', App\Http\Livewire\AggregationBUCC\Item\ItemIndex::class)->name('bu-cc.item.index');
 });
 
+
+//ACCOUNT
+Route::middleware(['auth','needs.budget'])->prefix('schedule')->group(function () {
+Route::get('/reporting-line-category/index',\App\Http\Livewire\Accounts\ReportingLineCategory\ReportingLineCategoryIndex::class)->name('reporting-line-category.index');
+Route::get('/reporting-line/index', \App\Http\Livewire\Accounts\ReportingLine\ReportingLineIndex::class)->name('reporting-line.index');
+Route::get('/reporting-line/{reportingLineCategoryId}/index', \App\Http\Livewire\Accounts\ReportingLine\ReportingLineIndex::class)->name('reporting-line.reportingLineCategoryId.index');
+Route::get('/accounts/index',\App\Http\Livewire\Accounts\Account\AccountIndex::class)->name('accounts.index');
+Route::get('/accounts/{reportingLineId}/index',\App\Http\Livewire\Accounts\Account\AccountIndex::class)->name('accounts.reportingLineId.index');
+});
+//END OF ACCOUNT
+
 Route::middleware(['auth','needs.budget'])->prefix('schedule')->group(function () {
     Route::get('/schedule/group/index', App\Http\Livewire\Schedules\Group\GroupIndex::class)->name('schedule.group.index');
     Route::get('/schedule/group/{scheduleGroup}/edit', App\Http\Livewire\Schedules\Group\GroupForm::class)->name('schedule.group.edit');
