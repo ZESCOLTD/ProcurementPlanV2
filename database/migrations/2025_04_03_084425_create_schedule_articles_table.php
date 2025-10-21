@@ -11,7 +11,8 @@ return new class extends Migration {
             $table->id();
             $table->string('rn')->nullable();
 
-            $table->string('annual_tag')->index();
+            $table->integer('annual_tag')->index();
+            $table->integer('version')->nullable()->index();
             $table->integer('expense_type_id')->nullable();
             $table->string('article_code')->index();
             $table->string('article_description')->nullable();

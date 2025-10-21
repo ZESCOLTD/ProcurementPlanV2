@@ -11,7 +11,8 @@ return new class extends Migration {
             $table->id();
             $table->string('rn')->nullable();
 
-            $table->string('annual_tag')->index();
+            $table->integer('annual_tag')->index();
+            $table->integer('version')->nullable()->index();
             $table->integer('expense_type_id')->nullable();
 
             $table->string('code_group')->index();
@@ -36,6 +37,23 @@ return new class extends Migration {
             $table->integer('contract_duration')->nullable();
             $table->date('contract_execution')->nullable();
             $table->date('project_completion')->nullable();
+
+
+            $table->string('procurement_method_actual')->nullable();
+            $table->string('quarter_actual')->nullable();
+            $table->string('funds_source_actual')->nullable();
+            $table->date('advertising_actual')->nullable();
+            $table->date('tender_close_open_actual')->nullable();
+            $table->date('tender_evaluation_actual')->nullable();
+            $table->date('committee_approval_actual')->nullable();
+            $table->date('contract_clearance_min_actual')->nullable();
+            $table->date('award_notification_actual')->nullable();
+            $table->date('contract_clearance_attorney_actual')->nullable();
+            $table->date('contract_signing_actual')->nullable();
+            $table->integer('contract_duration_actual')->nullable();
+            $table->date('contract_execution_actual')->nullable();
+            $table->date('project_completion_actual')->nullable();
+
 
             $table->string('created_by_man_no')->nullable();
             $table->string('created_by_name')->nullable();

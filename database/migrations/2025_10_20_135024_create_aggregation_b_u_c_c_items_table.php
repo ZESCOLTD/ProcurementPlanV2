@@ -13,6 +13,7 @@ return new class extends Migration {
         (
         SELECT
             annual_tag,
+            version,
 
             code_group,
             code_group_description,

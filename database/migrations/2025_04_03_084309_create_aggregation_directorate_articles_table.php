@@ -13,6 +13,7 @@ return new class extends Migration {
         (
         SELECT
             annual_tag,
+            version,
             directorate,
 
             article_code,
@@ -35,7 +36,8 @@ return new class extends Migration {
                 aggregation_corporate_items
             GROUP BY
                 annual_tag,
-                 directorate,
+                version,
+                directorate,
 
                 article_code,
                 article_description,
