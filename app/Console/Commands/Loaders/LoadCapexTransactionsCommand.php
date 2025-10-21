@@ -43,10 +43,12 @@ class LoadCapexTransactionsCommand extends Command
                             ->first();
 
                         $annual_tag = 2026;
+                        $version = 2;
 
                         BudgetSystemTransactions::updateOrCreate(
                             [
                                 'annual_tag' => $annual_tag,
+                                'version' => $version,
 
                                 'capex_budget_id' => $row->id,
 //                                'article_code' => $article->code_article ?? null,
@@ -55,6 +57,7 @@ class LoadCapexTransactionsCommand extends Command
                             ],
                             [
                                 'annual_tag' => $annual_tag,
+                                'version' => $version,
 
                                 'capex_budget_id' => $row->id,
 
