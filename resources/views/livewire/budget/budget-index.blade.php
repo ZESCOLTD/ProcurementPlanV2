@@ -19,7 +19,6 @@
                             <input wire:model.debounce.500ms="searchTerm"
                                    type="search"
                                    class="form-control"
-                                   placeholder="Search by Article"
                             >
                             <div class="input-group-append">
                                 <span wire:loading

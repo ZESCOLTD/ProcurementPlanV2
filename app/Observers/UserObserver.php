@@ -33,7 +33,7 @@ class UserObserver
                     $data
                 );
 
-                $userCreated->assignRole("End User");
+//                $userCreated->assignRole("End User");
 
             }
 

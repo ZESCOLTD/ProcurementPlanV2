@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Budget;
 
 use App\Models\Budget;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Redirect;
 use Livewire\Component;
 use Livewire\WithPagination;
 
@@ -41,9 +42,19 @@ class BudgetIndex extends Component
         return view('livewire.budget.budget-index',compact('dataset'));
     }
 
-    public function assign(Budget $budget){
-        session()->forget('current_budget');
-        session(['current_budget' => $budget->year]);
-        $this->redirect(route('corporate.group.index'));
+    public function assign(Budget $budget)
+    {
+        // Clear previous budget session data
+        session()->forget(['current_budget', 'version']);
+
+        // Store new budget details
+        session()->put([
+            'current_budget' => $budget->year,
+            'version' => $budget->version,
+        ]);
+
+        // Redirect properly
+        return Redirect::route('corporate.group.index')
+            ->with('message', 'Saved successfully');
     }
 }
