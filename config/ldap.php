@@ -29,7 +29,7 @@ return [
     'connections' => [
 
         'default' => [
-            'hosts' => [env('LDAP_HOST', '10.1.101.22')],
+            'hosts' => [env('LDAP_HOST', '10.1.101.18')],
             'username' => env('LDAP_USERNAME', 'cn=mbwili munjili,ou=domain management,dc=zescocorp,dc=zescoad,dc=zesco,dc=co,dc=zm'),
             'password' => env('LDAP_PASSWORD', '*Mb@w3m!@E!*'),
             'port' => env('LDAP_PORT', 389),
