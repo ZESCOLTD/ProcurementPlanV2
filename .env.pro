@@ -16,7 +16,9 @@ LOG_LEVEL=debug
 #DB_PASSWORD=
 
 DB_CONNECTION=oracle
-DB_HOST=zes3evm01-scan5.zescocorp.zescoad.zesco.co.zm
+#DB_HOST=zes3evm01-scan5.zescocorp.zescoad.zesco.co.zm
+#DB_HOST=zes3evm01-scan5.zescocorp.zescoad.zesco.co.zm
+DB_HOST=zes3evm01-scan5
 DB_PORT=1521
 DB_SERVICE_NAME=ISDPROD
 DB_DATABASE=ISDPROD
