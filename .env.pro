@@ -16,8 +16,8 @@ LOG_LEVEL=debug
 #DB_PASSWORD=
 
 DB_CONNECTION=oracle
-#DB_HOST=zes3evm01-scan5.zescocorp.zescoad.zesco.co.zm
-DB_HOST=zes3evm01-scan5
+DB_HOST=zes3evm01-scan5.zescocorp.zescoad.zesco.co.zm
+#DB_HOST=zes3evm01-scan5
 DB_PORT=1521
 DB_SERVICE_NAME=ISDPROD
 DB_DATABASE=ISDPROD
@@ -25,8 +25,8 @@ DB_USERNAME=PROCUREMENT_PLAN
 DB_PASSWORD="PROC_123#"
 
 DB_CONNECTION_ISDPROD=oracle_phris
-#DB_HOST_ISDPROD=zes3evm01-scan5.zescocorp.zescoad.zesco.co.zm
-DB_HOST_ISDPROD=zes3evm01-scan5
+DB_HOST_ISDPROD=zes3evm01-scan5.zescocorp.zescoad.zesco.co.zm
+#DB_HOST_ISDPROD=zes3evm01-scan5
 DB_PORT_ISDPROD=1521
 DB_DATABASE_ISDPROD=ISDPROD
 DB_USERNAME_ISDPROD=ISDADMIN
