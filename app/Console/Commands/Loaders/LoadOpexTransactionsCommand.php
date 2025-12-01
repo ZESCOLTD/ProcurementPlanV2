@@ -44,7 +44,7 @@ class LoadOpexTransactionsCommand extends Command
                             ->first();
 
                         $annual_tag = 2026;
-                        $version = 2;
+                        $version = 3;
 
                         BudgetSystemTransactions::updateOrCreate(
                             [
