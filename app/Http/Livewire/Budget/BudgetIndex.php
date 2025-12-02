@@ -45,12 +45,17 @@ class BudgetIndex extends Component
     public function assign(Budget $budget)
     {
         // Clear previous budget session data
-        session()->forget(['current_budget', 'version']);
+//        session()->forget(['current_budget', 'version']);
 
         // Store new budget details
+//        session()->put([
+//            'current_budget' => $budget->year,
+//            'version' => $budget->version,
+//        ]);
+
         session()->put([
-            'current_budget' => $budget->year,
-            'version' => $budget->version,
+            'current_budget' => 2026,
+            'version' => 2,
         ]);
 
         // Redirect properly
