@@ -34,6 +34,7 @@ class GroupIndex extends Component
     {
         $dataset = AggregationCorporateGroup::query()
             ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
             ->when($this->searchTerm, function ($query) {
                 return $query
                     ->where(DB::raw("LOWER(code_group_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%");
