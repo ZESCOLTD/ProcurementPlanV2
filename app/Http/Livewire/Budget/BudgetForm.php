@@ -35,6 +35,6 @@ class BudgetForm extends Component
 
         session()->flash('message', 'Budget saved successfully.');
 
-        return redirect()->route('budget.budget-index');
+        return redirect()->route('budget.index');
     }
 }
