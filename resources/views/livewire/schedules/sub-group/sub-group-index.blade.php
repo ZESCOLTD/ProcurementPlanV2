@@ -149,8 +149,7 @@
                         <tr class="text-left">
                             <td>
                                 {{$item->annual_tag ?? "----" }}
-                                <br/>
-                                {{$item->version ?? "----" }}
+                                ({{$item->version ?? "----" }})
                             </td>
                             <td>{{$item->code_group ?? "----" }}</td>
                             <td>{{$item->code_group_description ?? "----" }}</td>
