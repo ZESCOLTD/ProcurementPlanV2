@@ -78,7 +78,7 @@
                                         </a>
 
                                         <a class="dropdown-item"
-                                           href="{{ route('budget.index',$item) }}">View
+                                           href="{{ route('budget.edit',$item) }}">Edit
                                         </a>
 
                                     </div>
