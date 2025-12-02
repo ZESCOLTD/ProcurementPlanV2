@@ -73,7 +73,7 @@
                                     </button>
                                     <div class="dropdown-menu">
 
-                                        <a class="dropdown-item"  wire:click="assign({{$item}})"
+                                        <a class="dropdown-item"  wire:click="assign({{$item->year,$item->version}})"
                                            href="#">Select
                                         </a>
 
