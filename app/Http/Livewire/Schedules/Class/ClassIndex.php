@@ -75,6 +75,7 @@ class ClassIndex extends Component
                     ->whereNull('updated_by_name');
             })
             ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
             ->when($this->searchTermGroup, function ($query) {
                 return $query
                     ->where('code_group', $this->searchTermGroup);
