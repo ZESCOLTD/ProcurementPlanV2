@@ -42,15 +42,15 @@ class BudgetIndex extends Component
         return view('livewire.budget.budget-index',compact('dataset'));
     }
 
-    public function assign($year, $version)
+    public function assign($budget)
     {
         // Clear previous budget session data
 //        session()->forget(['current_budget', 'version']);
 
         // Store new budget details
         session()->put([
-            'current_budget' => $year,
-            'version' => $version,
+            'current_budget' => $budget->year,
+            'version' =>$$budget->version,
         ]);
 
 

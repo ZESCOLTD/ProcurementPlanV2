@@ -73,13 +73,13 @@
                                     </button>
                                     <div class="dropdown-menu">
 
-                                        <a class="dropdown-item"  wire:click="assign({{$item->year,$item->version}})"
+                                        <a class="dropdown-item"  wire:click="assign({{$item}})"
                                            href="#">Select
                                         </a>
 
-                                        <a class="dropdown-item"
-                                           href="{{ route('budget.edit',$item) }}">Edit
-                                        </a>
+{{--                                        <a class="dropdown-item"--}}
+{{--                                           href="{{ route('budget.edit',$item) }}">Edit--}}
+{{--                                        </a>--}}
 
                                     </div>
                                 </div>
