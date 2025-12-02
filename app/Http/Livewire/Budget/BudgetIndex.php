@@ -47,8 +47,6 @@ class BudgetIndex extends Component
         // Clear previous budget session data
         session()->forget(['current_budget', 'version']);
 
-        session()->flush();
-
         // Store new budget details
         session()->put([
             'current_budget' => $budget->year,
