@@ -9,6 +9,16 @@
         @endif
 
 
+            <div class="card">
+                <div class="card-body">
+
+                    <a class="btn btn-outline-success float-right"
+                       href="{{ route('budget.create') }}">
+                        <span class="btn-label"> <i class="fa fa-plus"></i> </span>Add
+                    </a>
+
+                </div>
+            </div>
 
         <div class="card">
             <div class="card-header">
@@ -63,8 +73,12 @@
                                     </button>
                                     <div class="dropdown-menu">
 
-                                        <a class="dropdown-item"  wire:click="assign({{$item}})" href="#">
-                                            select
+                                        <a class="dropdown-item"  wire:click="assign({{$item}})"
+                                           href="#">Select
+                                        </a>
+
+                                        <a class="dropdown-item"
+                                           href="{{ route('budget.index',$item) }}">View
                                         </a>
 
                                     </div>

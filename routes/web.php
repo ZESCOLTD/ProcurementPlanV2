@@ -25,6 +25,8 @@ Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name
 
 Route::middleware(['auth'])->group(function () {
     Route::get('/budget/index', \App\Http\Livewire\Budget\BudgetIndex::class)->name('budget.index');
+    Route::get('/budget/create', \App\Http\Livewire\Budget\BudgetForm::class)->name('budget.create');
+    Route::get('/budget/{budget}/edit', \App\Http\Livewire\Budget\BudgetForm::class)->name('budget.edit');
 });
 
 

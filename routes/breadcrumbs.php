@@ -23,6 +23,14 @@ Breadcrumbs::for('blog', function (BreadcrumbTrail $trail) {
 Breadcrumbs::for('budget.index', function ($trail) {
     $trail->push('Budget Year', route('budget.index'));
 });
+Breadcrumbs::for('budget.create', function ($trail) {
+    $trail->push('Budget Year', route('budget.index'));
+    $trail->push('create', route('budget.create'));
+});
+Breadcrumbs::for('budget.edit', function ($trail, \App\Models\Budget $budget) {
+    $trail->push('Budget Year', route('budget.index'));
+    $trail->push('create', route('budget.edit', $budget));
+});
 
 
 Breadcrumbs::for('corporate.group.index', function ($trail) {
