@@ -53,6 +53,9 @@ class BudgetIndex extends Component
 //            'version' => $budget->version,
 //        ]);
 
+
+        dd($budget);
+
         session()->put([
             'current_budget' => 2026,
             'version' => 2,
