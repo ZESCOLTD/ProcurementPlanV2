@@ -74,6 +74,7 @@ class ArticleIndex extends Component
 
         $this->classes = ScheduleClass::select(['code_class','code_class_description'])
             ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
             ->when($this->searchTermGroup, function ($query) {
                 return $query
                     ->where('code_group', $this->searchTermGroup);
@@ -89,6 +90,7 @@ class ArticleIndex extends Component
 
         $dataset = ScheduleArticle::query()
             ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
             ->when($this->searchTermRefined, function ($query) {
                 return $query
                     ->whereNull('updated_by_name')
