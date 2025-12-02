@@ -37,31 +37,38 @@ class GroupIndex extends Component
     public function render()
     {
         $datasetCount = ScheduleGroup::query()
-            ->where('annual_tag', session()->get('current_budget'));
+            ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
+        ;
 
         $datasetCountGroup = ScheduleGroup::query()
             ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
             ->whereNotNull('advertising')
             ->sum('budget_amount');
 
         $datasetCountSubGroup = ScheduleSubGroup::query()
             ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
             ->whereNotNull('advertising')
             ->sum('budget_amount');
 
         $datasetCountClass = ScheduleClass::query()
             ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
             ->whereNotNull('advertising')
             ->sum('budget_amount');
 
         $datasetCountArticle = ScheduleArticle::query()
             ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
             ->whereNotNull('advertising')
             ->sum('budget_amount');
 
 
         $dataset = ScheduleGroup::query()
             ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
             ->when($this->searchTermRefined, function ($query) {
                 return $query
                     ->whereNull('updated_by_name');

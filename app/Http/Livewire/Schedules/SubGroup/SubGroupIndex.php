@@ -41,12 +41,14 @@ class SubGroupIndex extends Component
     {
         $groups = AggregationCorporateSubGroup::select(['code_group', 'code_group_description'])
             ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
             ->orderBy('code_group')
             ->get();
 
 
         $dataset = ScheduleSubGroup::query()
             ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
             ->when($this->searchTermRefined, function ($query) {
                 return $query
                     ->whereNull('updated_by_name');
