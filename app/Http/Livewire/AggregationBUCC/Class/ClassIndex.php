@@ -50,6 +50,7 @@ class ClassIndex extends Component
 
         $dataset = AggregationBUCCClass::query()
             ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
             ->when($this->codeGroup, function ($query) {
                 return $query
                     ->where('code_group', $this->codeGroup);
