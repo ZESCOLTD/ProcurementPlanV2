@@ -135,7 +135,10 @@
                     <tbody>
                     @forelse($dataset as $item)
                         <tr class="text-left">
-                            <td>{{$item->annual_tag ?? "----" }}</td>
+                            <td>
+                                {{$item->annual_tag ?? "----" }}
+                                ({{$item->version ?? "----" }})
+                            </td>
                             <td>{{$item->bu_code ?? "----" }}</td>
                             <td>{{$item->bu_name ?? "----" }}</td>
                             <td>{{$item->cc_code ?? "----" }}</td>

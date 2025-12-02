@@ -81,7 +81,10 @@
                     <tbody>
                     @forelse($dataset as $item)
                         <tr class="text-left">
-                            <td>{{$item->annual_tag ?? "----" }}</td>
+                            <td>
+                                {{$item->annual_tag ?? "----" }}
+                                ({{$item->version ?? "----" }})
+                            </td>
                             <td>{{$item->code_group ?? "----" }}</td>
                             <td>
                                 <a href="{{route('corporate.group.codeGroup.sub-group.index',$item->code_group)}}">
