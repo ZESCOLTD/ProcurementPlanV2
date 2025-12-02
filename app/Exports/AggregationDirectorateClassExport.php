@@ -46,6 +46,7 @@ class AggregationDirectorateClassExport implements FromCollection, WithMapping, 
     {
         return AggregationDirectorateClass::query()
             ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
             ->when($this->codeGroup, function ($query) {
                 return $query
                     ->where('code_group', $this->codeGroup);

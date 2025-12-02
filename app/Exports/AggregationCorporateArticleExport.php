@@ -48,6 +48,7 @@ class AggregationCorporateArticleExport implements FromCollection, WithMapping, 
     {
         return AggregationCorporateArticle::query()
             ->where('annual_tag', session()->get('current_budget'))
+            ->where('version', session()->get('version'))
             ->when($this->codeGroup, function ($query) {
                 return $query
                     ->where('code_group', $this->codeGroup);
