@@ -49,8 +49,8 @@ class BudgetIndex extends Component
 
         // Store new budget details
         session()->put([
-            'current_budget' => $budget->year,
-            'version' => $budget->version,
+            'current_budget' => implode(', ', $budget->year), // Convert array to string
+            'version' => implode(', ', $budget->version),
         ]);
 
         // Redirect properly
