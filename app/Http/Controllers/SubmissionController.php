@@ -1,0 +1,67 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Submission;
+use Illuminate\Http\Request;
+
+class SubmissionController extends Controller
+{
+    public function index()
+    {
+
+    }
+
+    public function create()
+    {
+    }
+
+    public function store(Request $request)
+    {
+    }
+
+    public function show(Submission $submission)
+    {
+    }
+
+    public function edit(Submission $submission)
+    {
+    }
+
+    public function update(Request $request, Submission $submission)
+    {
+    }
+
+    public function destroy(Submission $submission)
+    {
+    }
+
+    public function importView()
+    {
+        return view('submission.upload.show');
+    }
+
+    public function import()
+    {
+        ini_set('max_execution_time', 0); // 0 = Unlimited
+        ini_set('upload_max_filesize', 0); // 0 = Unlimited
+        ini_set('post_max_size', 0); // 0 = Unlimited
+        ini_set('xdebug.max_nesting_level', 1000);
+
+        $file = request()->file('file');
+
+        $import = new ProcurementPlanImport;
+        $import->import($file);
+
+//        dd($import->errors());
+//        dd($import->failures());
+
+        if ($import->failures()->isNotEmpty()) {
+            return back()->withFailures($import->failures());
+        }
+
+        //return back()
+        return Redirect::route('procurementPlan.index')
+            ->with('message', 'Procurement Plan excel uploaded successfully');
+    }
+}

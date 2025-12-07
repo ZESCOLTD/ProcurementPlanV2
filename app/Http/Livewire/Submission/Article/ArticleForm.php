@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Http\Livewire\Submission\Article;
+
+use App\Models\BudgetSystem\ArticleCombined;
+use App\Models\FundSource;
+use App\Models\Submission;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Redirect;
+use Livewire\Component;
+
+class ArticleForm extends Component
+{
+    public Submission $submission;
+    public $selectedArticleCode;
+    public $fundsSources = [];
+
+    public function rules()
+    {
+        return [
+            'submission.annual_tag' => ['nullable'],
+            'submission.version' => ['nullable'],
+            'submission.procurement_description' => ['nullable', 'string', 'min:3', 'max:900'],
+            'submission.article_code' => ['required', 'string', 'min:3', 'max:191'],
+            'submission.article_description' => ['required', 'string', 'min:3', 'max:191'],
+            'submission.code_group' => ['nullable', 'string',  'max:191'],
+            'submission.code_group_description' => ['nullable', 'string', 'min:3', 'max:191'],
+            'submission.code_subgroup' => ['nullable', 'string', 'max:191'],
+            'submission.code_sub_group_description' => ['nullable', 'string', 'min:3', 'max:191'],
+            'submission.code_class' => ['nullable', 'string', 'max:191'],
+            'submission.code_class_description' => ['nullable', 'string', 'min:3', 'max:191'],
+            'submission.price_map' => ['nullable',],
+            'submission.unit_of_measure' => ['nullable', 'string', 'min:3', 'max:191'],
+            'submission.funding_source' => ['nullable', 'string', 'min:3', 'max:191'],
+            'submission.currency' => ['nullable', 'string', 'min:3', 'max:191'],
+            'submission.quantity' => ['required', 'integer',],
+            'submission.budget_amount' => ['required','numeric'],
+            'submission.tender_advertised_at' => ['required',],
+            'submission.contract_execution_at' => ['required',],
+            'submission.contract_duration' => ['nullable',],
+            'submission.contract_completion_at' => ['required',],
+
+            'submission.unit_name' => ['nullable',],
+            'submission.bu_code' => ['nullable',],
+            'submission.bu_name' => ['nullable',],
+            'submission.cc_code' => ['nullable',],
+            'submission.cc_name' => ['nullable',],
+            'submission.directorate' => ['nullable',],
+            'submission.directorateOrganoGram' => ['nullable',],
+            'submission.functional_section' => ['nullable',],
+
+            'submission.created_by_man_no' => ['nullable',],
+            'submission.created_by_name' => ['nullable',],
+            'submission.created_by_bu_code' => ['nullable',],
+            'submission.created_by_bu_name' => ['nullable',],
+            'submission.created_by_cc_code' => ['nullable',],
+            'submission.created_by_cc_name' => ['nullable',],
+            'submission.created_by_directorate' => ['nullable',],
+            'submission.created_by_functional_section' => ['nullable',],
+
+        ];
+    }
+
+    public function mount(Submission $submission)
+    {
+        $this->submission = $submission ?? new Submission();
+
+        if (!$this->submission->exists) {
+            $this->submission->annual_tag = now()->format('Y');
+            $this->submission->version = 1;
+
+            $this->submission->created_by_man_no = Auth::user()->man_no ?? null;
+            $this->submission->created_by_name = Auth::user()->name ?? null;
+            $this->submission->created_by_bu_code = Auth::user()->bu_code ?? null;
+            $this->submission->created_by_bu_name = Auth::user()->bu_name ?? null;
+            $this->submission->created_by_cc_code = Auth::user()->cc_code ?? null;
+            $this->submission->created_by_cc_name = Auth::user()->cc_name ?? null;
+            $this->submission->created_by_directorate = Auth::user()->directorate ?? null;
+            $this->submission->created_by_functional_section = Auth::user()->functional_section ?? null;
+        } else {
+            $this->submission->updated_by_man_no = Auth::user()->man_no ?? null;
+            $this->submission->updated_by_name = Auth::user()->name ?? null;
+            $this->submission->updated_by_bu_code = Auth::user()->bu_code ?? null;
+            $this->submission->updated_by_bu_name = Auth::user()->bu_name ?? null;
+            $this->submission->updated_by_cc_code = Auth::user()->cc_code ?? null;
+            $this->submission->updated_by_cc_name = Auth::user()->cc_name ?? null;
+            $this->submission->updated_by_directorate = Auth::user()->directorate ?? null;
+            $this->submission->updated_by_functional_section = Auth::user()->functional_section ?? null;
+        }
+
+        $this->fundsSources = FundSource::get();
+    }
+
+    public function updatedSelectedArticleCode()
+    {
+        $article = ArticleCombined::where('code_article', trim($this->selectedArticleCode))->first();
+
+        $this->submission->article_code = $article->code_article ?? null;
+        $this->submission->article_description = trim($article->description ?? null);
+
+        $this->submission->code_group = $article->code_group ?? "----";
+        $this->submission->code_group_description = $article->code_group_description ?? "----";
+
+        $this->submission->code_subgroup = $article->code_subgroup ?? "----";
+        $this->submission->code_sub_group_description = $article->code_sub_group_description ?? "----";
+
+        $this->submission->code_class = $article->code_class ?? "----";
+        $this->submission->code_class_description = $article->code_class_description ?? "----";
+
+        $this->submission->price_map = $article->price_map ?? 1;
+        $this->submission->unit_of_measure = $article->unit_of_measure ?? "----";
+    }
+
+    public function render()
+    {
+        return view('livewire.submission.article.article-form');
+    }
+
+    public function submit()
+    {
+        $this->validate();
+
+        $this->submission->save();
+
+
+        return Redirect::route('submission.article.index')
+            ->with('message', 'Saved successfully');
+
+    }
+}

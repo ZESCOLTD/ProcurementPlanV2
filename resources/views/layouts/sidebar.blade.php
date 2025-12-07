@@ -230,6 +230,37 @@
                     </ul>
                 </li>
 
+                <li class="nav-header ">Submissions </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fas fa-folder-open"></i>
+                        <p>
+                            Corporate
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+
+                    <ul class="nav nav-treeview">
+
+                        <li class="nav-item">
+                            <a href="{{route('submission.article.index')}}"
+                               class="{{ Route::is('submission.article.index') ? 'active' : '' }} nav-link">
+                                <i class="far fa-circle nav-icon text-green"></i>
+                                <p>Article</p>
+                            </a>
+                        </li>
+
+                        {{--                        <li class="nav-item">--}}
+                        {{--                            <a href="{{route('schedule.item.index')}}"--}}
+                        {{--                               class="{{ Route::is('schedule.item.*') ? 'active' : '' }} nav-link">--}}
+                        {{--                                <i class="far fa-circle nav-icon text-green"></i>--}}
+                        {{--                                <p>Items</p>--}}
+                        {{--                            </a>--}}
+                        {{--                        </li>--}}
+
+                    </ul>
+                </li>
+
                 <li class="nav-header ">Schedule </li>
                 <li class="nav-item">
                     <a href="#" class="nav-link">

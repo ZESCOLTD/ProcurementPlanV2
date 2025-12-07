@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
 
@@ -123,3 +124,16 @@ Route::middleware(['auth','needs.budget'])->prefix('schedule')->group(function (
 
     Route::get('/schedule/item/index', App\Http\Livewire\Schedules\Item\ItemIndex::class)->name('schedule.item.index');
 });
+
+Route::middleware(['auth','needs.budget'])->prefix('submission')->group(function () {
+    Route::get('/submission/article/index', App\Http\Livewire\Submission\Article\ArticleIndex::class)->name('submission.article.index');
+    Route::get('/submission/article/create', App\Http\Livewire\Submission\Article\ArticleForm::class)->name('submission.article.create');
+    Route::get('/submission/article/{submissionArticle}/edit', App\Http\Livewire\Submission\Article\ArticleForm::class)->name('submission.article.edit');
+
+
+    Route::get('/submission/upload/show', [\App\Http\Controllers\SubmissionController::class, 'importView'])->name('submission.upload.show');
+    Route::get('/submission/upload/import', [\App\Http\Controllers\SubmissionController::class, 'import'])->name('submission.upload.import');
+});
+
+
+Route::get('/getArticleCodes', [Controller::class, 'getArticleCodes'])->name('getArticleCodes');

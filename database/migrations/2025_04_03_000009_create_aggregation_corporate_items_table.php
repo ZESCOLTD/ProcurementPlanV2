@@ -76,7 +76,7 @@ return new class extends Migration {
 
     public function down(): void
     {
-//        Schema::dropIfExists('aggregation_corporate_items');
-        DB::statement("DROP VIEW aggregation_corporate_items");
+        Schema::dropIfExists('aggregation_corporate_items');
+//        DB::statement("DROP VIEW aggregation_corporate_items");
     }
 };

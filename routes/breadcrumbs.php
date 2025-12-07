@@ -204,3 +204,16 @@ Breadcrumbs::for('schedule.article.edit', function ($trail, \App\Models\Schedule
     $trail->push('Schedule Article', route('schedule.article.index'));
     $trail->push('Edit', route('schedule.article.edit', $scheduleArticle));
 });
+
+
+Breadcrumbs::for('submission.article.index', function ($trail) {
+    $trail->push('Submission Article', route('submission.article.index'));
+});
+Breadcrumbs::for('submission.article.create', function ($trail) {
+    $trail->push('Submission Article', route('submission.article.index'));
+    $trail->push('Create', route('submission.article.create'));
+});
+Breadcrumbs::for('submission.article.edit', function ($trail, \App\Models\Submission $submission) {
+    $trail->push('Submission Article', route('submission.article.index'));
+    $trail->push('Edit', route('submission.article.edit',$submission));
+});

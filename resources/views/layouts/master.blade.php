@@ -164,7 +164,12 @@
         {{-- MAIN CONTENT --}}
         <section class="content">
             <div class="container-fluid">
-                {{ $slot }}
+{{--                {{ $slot }}--}}
+                @isset($slot)
+                    {{$slot}}
+                @else
+                    @yield('content')
+                @endisset
             </div><!-- /.container-fluid -->
         </section>
         {{-- END MAIN CONTENT --}}

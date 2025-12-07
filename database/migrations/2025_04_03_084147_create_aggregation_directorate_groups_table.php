@@ -37,6 +37,7 @@ return new class extends Migration {
 
     public function down(): void
     {
+
         Schema::dropIfExists('aggregation_directorate_groups');
     }
 };

@@ -56,6 +56,6 @@ return new class extends Migration {
 
     public function down(): void
     {
-        DB::statement("DROP VIEW aggregation_corporate_articles");
+        Schema::dropIfExists('aggregation_corporate_articles');
     }
 };

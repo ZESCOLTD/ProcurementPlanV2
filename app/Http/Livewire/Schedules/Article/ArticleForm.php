@@ -164,15 +164,14 @@ class ArticleForm extends Component
 
         $this->procurementSchedule = $scheduleArticle ?? new ScheduleArticle();
 
-        $this->procurementSchedule->created_by_man_no = Auth::user()->man_no ?? null;
-        $this->procurementSchedule->created_by_name = Auth::user()->name;
-        $this->procurementSchedule->created_by_position = Auth::user()->job_title ?? null;
-
         if ($this->procurementSchedule->exists) {
-
             $this->procurementSchedule->updated_by_man_no = Auth::user()->man_no ?? null;
             $this->procurementSchedule->updated_by_name = Auth::user()->name;
             $this->procurementSchedule->updated_by_position = Auth::user()->job_title ?? null;
+        }else{
+            $this->procurementSchedule->created_by_man_no = Auth::user()->man_no ?? null;
+            $this->procurementSchedule->created_by_name = Auth::user()->name;
+            $this->procurementSchedule->created_by_position = Auth::user()->job_title ?? null;
         }
 
         $this->procurementMethods = ProcurementMethod::orderBy('name')->get();
