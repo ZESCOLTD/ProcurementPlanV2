@@ -217,3 +217,7 @@ Breadcrumbs::for('submission.article.edit', function ($trail, \App\Models\Submis
     $trail->push('Submission Article', route('submission.article.index'));
     $trail->push('Edit', route('submission.article.edit',$submission));
 });
+Breadcrumbs::for('submission.upload.show', function ($trail) {
+    $trail->push('Submission Article', route('submission.article.index'));
+    $trail->push('Upload', route('submission.upload.show'));
+});

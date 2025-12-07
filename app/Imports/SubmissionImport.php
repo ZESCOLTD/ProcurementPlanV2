@@ -6,6 +6,7 @@ use App\Models\BudgetSystem\ArticleCombined;
 use App\Models\FundSource;
 use App\Models\Submission;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\SkipsErrors;
@@ -73,35 +74,42 @@ class SubmissionImport implements ToModel,
 
             'article_code' => trim($row['article_code']),
             'article_description' => trim($row['article_code']) != null ? $foundArticle->description ?? null : null,
+            'code_group' => trim($foundArticle->code_group ?? null),
+            'code_group_description' => trim($foundArticle->code_group_description ?? null),
+            'code_subgroup' => trim($foundArticle->code_subgroup ?? null),
+            'code_sub_group_description' => trim($foundArticle->code_sub_group_description ?? null),
+            'code_class' => trim($foundArticle->code_class ?? null),
+            'code_class_description' => trim($foundArticle->code_class_description ?? null),
 
-            'funds_source_id' => $foundFundSource->id ?? null,
+            'price_map' => trim($foundArticle->price_map ?? null),
+            'unit_of_measure' => trim($foundArticle->unit_of_measure ?? null),
 
-            'january' => (double) trim($row['january']) ?? 00,
-            'february' => (double) trim($row['february']) ?? 00,
-            'march' => (double) trim($row['march']) ?? 00,
-            'april' => (double) trim($row['april']) ?? 00,
-            'may' => (double) trim($row['may']) ?? 00,
-            'june' => (double) trim($row['june']) ?? 00,
-            'july' => (double) trim($row['july']) ?? 00,
-            'august' => (double) trim($row['august']) ?? 00,
-            'september' => (double) trim($row['september']) ?? 00,
-            'october' => (double) trim($row['october']) ?? 00,
-            'november' => (double) trim($row['november']) ?? 00,
-            'december' => (double) trim($row['december']) ?? 00,
+            'funding_source' => $foundFundSource->name ?? null,
 
-            'budget_amount' => (double) trim($row['total_amount']) ?? 00,
+            'quantity' => (int) trim($row['quantity']),
+            'budget_amount' => (double) trim($row['budget_amount']) ,
             //'floatation_date' =>  $this->transformDate($row['floatation_date']) ?? null,
-            'floatation_date' =>  trim($row['floatation_date']),
-            'duration'=> (int) trim($row['duration']) ?? null,
+            'tender_advertised_at' =>  trim($row['tender_advertised_at']),
+            'contract_execution_at' =>  trim($row['contract_execution_at']),
+            'contract_duration'=> (int) trim($row['contract_duration']) ,
+            'contract_completion_at' =>  trim($row['contract_completion_at']),
 
             'bu_code' => Auth::user()->bu_code,
+            'bu_name' => Auth::user()->bu_name,
             'cc_code' => Auth::user()->cc_code,
+            'cc_name' => Auth::user()->cc_name,
             'directorate' => Auth::user()->directorate,
             'location' =>  str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['location'] ?? Auth::user()->location))))  ,
             'functional_section' => str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['functional_section'] ?? Auth::user()->functional_section)))) ,
 
             'created_by_man_no' =>Auth::user()->man_no,
             'created_by_name' =>Auth::user()->name,
+            'created_by_bu_code' =>Auth::user()->bu_code,
+            'created_by_bu_name' =>Auth::user()->bu_name,
+            'created_by_cc_code' =>Auth::user()->cc_code,
+            'created_by_cc_name' =>Auth::user()->cc_name,
+            'created_by_directorate' =>Auth::user()->directorate,
+            'created_by_functional_section' =>Auth::user()->funtional_section,
         ]);
     }
 
@@ -112,26 +120,10 @@ class SubmissionImport implements ToModel,
             $data['procurement_description'] = trim($data['procurement_description']);
         }
 
-        if(isset($data['asset_category'])){
-            $data['asset_category'] = trim($data['asset_category']);
-        }
-
-        if(isset($data['asset_segment'])){
-            $data['asset_segment'] = trim($data['asset_segment']);
-        }
 
         if(isset($data['capex_budget_id'])){
             $data['capex_budget_id'] = trim($data['capex_budget_id']);
         }
-
-        if(isset($data['project_status'])){
-            $data['project_status'] = trim($data['project_status']);
-        }
-
-        if(isset($data['project_code'])){
-            $data['project_code'] = trim($data['project_code']);
-        }
-
 
         if(isset($data['article_code'])){
             $data['article_code'] = trim($data['article_code']);
@@ -141,13 +133,24 @@ class SubmissionImport implements ToModel,
             $data['source_of_funds'] = trim($data['source_of_funds']);
         }
 
+        if(isset($data['quantity'])){
+            $data['quantity'] = trim($data['quantity']);
+        }
 
-        if(isset($data['floatation_date'])){
+        if(isset($data['budget_amount'])){
+            $data['budget_amount'] = trim($data['budget_amount']);
+        }
 
-            $value = trim($data['floatation_date']);
+        if(isset($data['contract_duration'])){
+            $data['contract_duration'] = trim($data['contract_duration']);
+        }
+
+        if(isset($data['tender_advertised_at'])){
+
+            $value = trim($data['tender_advertised_at']);
 
             try {
-                $data['floatation_date'] =  Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
+                $data['tender_advertised_at'] =  Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
             } catch (\ErrorException $e) {
                 //throw ValidationException::withMessages(['floatation_date' => 'The Floatation Date must be a date']);
 
@@ -156,25 +159,64 @@ class SubmissionImport implements ToModel,
                 $default_date_2 = date('Y-m-d',strtotime('1970-01-01'));
 
                 if($converted_date == $default_date_1) {
-                    $data['floatation_date'] = false;
+                    $data['tender_advertised_at'] = false;
                 }elseif($converted_date == $default_date_2){
-                    $data['floatation_date'] = false;
+                    $data['tender_advertised_at'] = false;
                 }else{
-                    $data['floatation_date'] = $converted_date;
+                    $data['tender_advertised_at'] = $converted_date;
                 }
-
-
-                //$data['floatation_date']= false;
             }
 
-//            $floatation_date = Carbon::createFromFormat('Y-m-d', $data['floatation_date']);
-//            $default_date = Carbon::createFromFormat('Y-m-d', '1900-01-01');
-//
-//            $result = $floatation_date->eq($default_date);
-//
-//            if($result){
-//                throw ValidationException::withMessages(['floatation_date' => 'This value must be a date']);
-//            }
+
+        }
+
+        if(isset($data['contract_execution_at'])){
+
+            $value = trim($data['contract_execution_at']);
+
+            try {
+                $data['contract_execution_at'] =  Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
+            } catch (\ErrorException $e) {
+                //throw ValidationException::withMessages(['floatation_date' => 'The Floatation Date must be a date']);
+
+                $converted_date = date('Y-m-d',strtotime($value));
+                $default_date_1 = date('Y-m-d',strtotime('1900-01-01'));
+                $default_date_2 = date('Y-m-d',strtotime('1970-01-01'));
+
+                if($converted_date == $default_date_1) {
+                    $data['contract_execution_at'] = false;
+                }elseif($converted_date == $default_date_2){
+                    $data['contract_execution_at'] = false;
+                }else{
+                    $data['contract_execution_at'] = $converted_date;
+                }
+            }
+
+
+        }
+
+        if(isset($data['contract_completion_at'])){
+
+            $value = trim($data['contract_completion_at']);
+
+            try {
+                $data['contract_completion_at'] =  Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
+            } catch (\ErrorException $e) {
+                //throw ValidationException::withMessages(['floatation_date' => 'The Floatation Date must be a date']);
+
+                $converted_date = date('Y-m-d',strtotime($value));
+                $default_date_1 = date('Y-m-d',strtotime('1900-01-01'));
+                $default_date_2 = date('Y-m-d',strtotime('1970-01-01'));
+
+                if($converted_date == $default_date_1) {
+                    $data['contract_completion_at'] = false;
+                }elseif($converted_date == $default_date_2){
+                    $data['contract_completion_at'] = false;
+                }else{
+                    $data['contract_completion_at'] = $converted_date;
+                }
+            }
+
 
         }
 
@@ -231,23 +273,25 @@ class SubmissionImport implements ToModel,
             'article_code.string' => 'The Article Code is invalid.',
             'article_code.exists' => 'The Article Code does not exist.',
 
-            'expense_type.required' => 'The Expense Type is required.',
-            'expense_type.string' => 'The Expense Type must be alphanumeric.',
-            'expense_type.exists' => 'The Expense Type must be either OPEX or CAPEX.',
 
             'source_of_funds.required' => 'The Source of Funds is required.',
             'source_of_funds.string' => 'The Source of Funds must be alphanumeric.',
             'source_of_funds.exists' => 'The Source of Funds must be either ZESCO or LOAN.',
 
-            'asset_category.required' => 'The Asset Category is required.',
-            'asset_category.string' => 'The Asset Category must be alphanumeric.',
 
-            'total_amount.required' => 'The Budget Amount is required.',
-            'total_amount.numeric' => 'The Budget Amount must be numeric.',
 
-            'floatation_date.required' => 'The Floatation Date is required.',
-            'floatation_date.date' => 'The Floatation Date must be a date. The format is: Day Month Year e.g. 10 February 2022',
+            'budget_amount.required' => 'The Budget Amount is required.',
+            'budget_amount.numeric' => 'The Budget Amount must be numeric.',
+
+            'tender_advertised_at.required' => 'The tender advertised Date is required.',
+            'tender_advertised_at.date' => 'The tender advertised Date must be a date. The format is: Day Month Year e.g. 10 Feb 2022',
             //'floatation_date.date_format' => 'The Floatation Date does not match the format Day Month Year i.e 4 April 2004.',
+
+            'contract_execution_at.required' => 'The contract execution Date is required.',
+            'contract_execution_at.date' => 'The contract execution Date must be a date. The format is: Day Month Year e.g. 10 Feb 2022',
+
+            'contract_completion_at.required' => 'The contract completion Date is required.',
+            'contract_completion_at.date' => 'The contract completion Date must be a date. The format is: Day Month Year e.g. 10 Feb 2022',
 
             'duration.required' => 'The Duration is required.',
             'duration.numeric' => 'The Duration must be numeric.',

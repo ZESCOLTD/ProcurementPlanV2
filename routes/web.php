@@ -137,3 +137,4 @@ Route::middleware(['auth','needs.budget'])->prefix('submission')->group(function
 
 
 Route::get('/getArticleCodes', [Controller::class, 'getArticleCodes'])->name('getArticleCodes');
+Route::get('/getArticleCode', [Controller::class, 'getArticleCode'])->name('getArticleCode');

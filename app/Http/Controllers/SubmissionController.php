@@ -2,8 +2,10 @@
 
 namespace App\Http\Controllers;
 
+use App\Imports\SubmissionImport;
 use App\Models\Submission;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Redirect;
 
 class SubmissionController extends Controller
 {
@@ -50,7 +52,7 @@ class SubmissionController extends Controller
 
         $file = request()->file('file');
 
-        $import = new ProcurementPlanImport;
+        $import = new SubmissionImport();
         $import->import($file);
 
 //        dd($import->errors());
@@ -61,7 +63,7 @@ class SubmissionController extends Controller
         }
 
         //return back()
-        return Redirect::route('procurementPlan.index')
+        return Redirect::route('submission.upload.show')
             ->with('message', 'Procurement Plan excel uploaded successfully');
     }
 }

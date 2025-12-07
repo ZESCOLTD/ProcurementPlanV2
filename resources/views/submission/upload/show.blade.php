@@ -66,7 +66,7 @@
 
                     @endif
 
-                    <form id="form" action="{{ route('import') }}"
+                    <form id="form" action="{{ route('submission.upload.import') }}"
                           method="POST"
                           enctype="multipart/form-data"
                           data-parsley-validate="">
@@ -164,7 +164,7 @@
 
                             <p id="message" style="display: none">Depending on the number of entries, this might take a while,please wait....</p>
 
-                            <a href="{{ route('procurementPlan.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                            <a href="{{ route('submission.article.index') }}" class="btn btn-outline-secondary">Cancel</a>
 
                             <button type="submit" class="btn btn-outline-success">Submit</button>
 
