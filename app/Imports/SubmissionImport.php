@@ -3,10 +3,12 @@
 namespace App\Imports;
 
 use App\Models\BudgetSystem\ArticleCombined;
+use App\Models\BudgetSystem\OrganogramMappingView;
 use App\Models\FundSource;
 use App\Models\Submission;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\SkipsErrors;
@@ -29,13 +31,13 @@ class SubmissionImport implements ToModel,
 {
 
 
-    use Importable,SkipsErrors,SkipsFailures;
+    use Importable, SkipsErrors, SkipsFailures;
 
     /**
-    * @param array $row
-    *
-    * @return \Illuminate\Database\Eloquent\Model|null
-    */
+     * @param array $row
+     *
+     * @return \Illuminate\Database\Eloquent\Model|null
+     */
     public function model(array $row)
     {
 
@@ -63,7 +65,7 @@ class SubmissionImport implements ToModel,
         return new Submission([
             'annual_tag' => now()->format('Y'),
             'version' => 1,
-            'procurement_description' => isset($row['procurement_description']) ? str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['procurement_description'])))) ?? null: null,
+            'procurement_description' => isset($row['procurement_description']) ? str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['procurement_description'])))) ?? null : null,
 //            'expense_type_id' => $foundExpenseType->id ?? null,
 //            'asset_category' => isset($row['asset_category']) ? str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['asset_category'])))) ?? null: null,
 //            'asset_segment' => isset($row['asset_segment']) ? str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['asset_segment'])))) ?? null: null,
@@ -86,84 +88,84 @@ class SubmissionImport implements ToModel,
 
             'funding_source' => $foundFundSource->name ?? null,
 
-            'quantity' => (int) trim($row['quantity']),
-            'unit_cost' => (double) trim($row['unit_cost']) ,
-            'budget_amount' => (double) trim($row['budget_amount']) ,
+            'quantity' => (int)trim($row['quantity']),
+            'unit_cost' => (double)trim($row['unit_cost']),
+            'budget_amount' => (double)trim($row['budget_amount']),
             //'floatation_date' =>  $this->transformDate($row['floatation_date']) ?? null,
-            'tender_advertised_at' =>  trim($row['tender_advertised_at']),
-            'contract_execution_at' =>  trim($row['contract_execution_at']),
-            'contract_duration'=> (int) trim($row['contract_duration']) ,
-            'contract_completion_at' =>  trim($row['contract_completion_at']),
+            'tender_advertised_at' => trim($row['tender_advertised_at']),
+            'contract_execution_at' => trim($row['contract_execution_at']),
+            'contract_duration' => (int)trim($row['contract_duration']),
+            'contract_completion_at' => trim($row['contract_completion_at']),
 
-            'bu_code' => trim($row['bu_code']) ?? Auth::user()->bu_code,
-            'bu_name' => trim($row['bu_name']) ?? Auth::user()->bu_name,
-            'cc_code' => trim($row['cc_code'])?? Auth::user()->cc_code,
-            'cc_name' => trim($row['cc_name'])??  Auth::user()->cc_name,
+            'bu_code' => trim($row['bu_code']),
+            'bu_name' => OrganogramMappingView::where('bu_code', trim($row['bu_code']))->value('bu_description') ?? null,
+            'cc_code' => trim($row['cc_code']),
+            'cc_name' => OrganogramMappingView::where('cc_code', trim($row['cc_code']))->value('cc_description') ?? null,
             'directorate' => Auth::user()->directorate,
-            'location' =>  str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['location'] ?? Auth::user()->location))))  ,
-            'functional_section' => str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['functional_section'] ?? Auth::user()->functional_section)))) ,
+            'location' => str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['location'] ?? Auth::user()->location)))),
+            'functional_section' => str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['functional_section'] ?? Auth::user()->functional_section)))),
 
-            'created_by_man_no' =>Auth::user()->man_no,
-            'created_by_name' =>Auth::user()->name,
-            'created_by_bu_code' =>Auth::user()->bu_code,
-            'created_by_bu_name' =>Auth::user()->bu_name,
-            'created_by_cc_code' =>Auth::user()->cc_code,
-            'created_by_cc_name' =>Auth::user()->cc_name,
-            'created_by_directorate' =>Auth::user()->directorate,
-            'created_by_functional_section' =>Auth::user()->funtional_section,
+            'created_by_man_no' => Auth::user()->man_no,
+            'created_by_name' => Auth::user()->name,
+            'created_by_bu_code' => Auth::user()->bu_code,
+            'created_by_bu_name' => Auth::user()->bu_name,
+            'created_by_cc_code' => Auth::user()->cc_code,
+            'created_by_cc_name' => Auth::user()->cc_name,
+            'created_by_directorate' => Auth::user()->directorate,
+            'created_by_functional_section' => Auth::user()->funtional_section,
         ]);
     }
 
     public function prepareForValidation($data, $index)
     {
 
-        if(isset($data['procurement_description'])){
+        if (isset($data['procurement_description'])) {
             $data['procurement_description'] = trim($data['procurement_description']);
         }
 
 
-        if(isset($data['capex_budget_id'])){
+        if (isset($data['capex_budget_id'])) {
             $data['capex_budget_id'] = trim($data['capex_budget_id']);
         }
 
-        if(isset($data['article_code'])){
+        if (isset($data['article_code'])) {
             $data['article_code'] = trim($data['article_code']);
         }
 
-        if(isset($data['source_of_funds'])){
+        if (isset($data['source_of_funds'])) {
             $data['source_of_funds'] = trim($data['source_of_funds']);
         }
 
-        if(isset($data['quantity'])){
+        if (isset($data['quantity'])) {
             $data['quantity'] = trim($data['quantity']);
         }
 
-        if(isset($data['budget_amount'])){
+        if (isset($data['budget_amount'])) {
             $data['budget_amount'] = trim($data['budget_amount']);
         }
 
-        if(isset($data['contract_duration'])){
+        if (isset($data['contract_duration'])) {
             $data['contract_duration'] = trim($data['contract_duration']);
         }
 
-        if(isset($data['tender_advertised_at'])){
+        if (isset($data['tender_advertised_at'])) {
 
             $value = trim($data['tender_advertised_at']);
 
             try {
-                $data['tender_advertised_at'] =  Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
+                $data['tender_advertised_at'] = Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
             } catch (\ErrorException $e) {
                 //throw ValidationException::withMessages(['floatation_date' => 'The Floatation Date must be a date']);
 
-                $converted_date = date('Y-m-d',strtotime($value));
-                $default_date_1 = date('Y-m-d',strtotime('1900-01-01'));
-                $default_date_2 = date('Y-m-d',strtotime('1970-01-01'));
+                $converted_date = date('Y-m-d', strtotime($value));
+                $default_date_1 = date('Y-m-d', strtotime('1900-01-01'));
+                $default_date_2 = date('Y-m-d', strtotime('1970-01-01'));
 
-                if($converted_date == $default_date_1) {
+                if ($converted_date == $default_date_1) {
                     $data['tender_advertised_at'] = false;
-                }elseif($converted_date == $default_date_2){
+                } elseif ($converted_date == $default_date_2) {
                     $data['tender_advertised_at'] = false;
-                }else{
+                } else {
                     $data['tender_advertised_at'] = $converted_date;
                 }
             }
@@ -171,24 +173,24 @@ class SubmissionImport implements ToModel,
 
         }
 
-        if(isset($data['contract_execution_at'])){
+        if (isset($data['contract_execution_at'])) {
 
             $value = trim($data['contract_execution_at']);
 
             try {
-                $data['contract_execution_at'] =  Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
+                $data['contract_execution_at'] = Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
             } catch (\ErrorException $e) {
                 //throw ValidationException::withMessages(['floatation_date' => 'The Floatation Date must be a date']);
 
-                $converted_date = date('Y-m-d',strtotime($value));
-                $default_date_1 = date('Y-m-d',strtotime('1900-01-01'));
-                $default_date_2 = date('Y-m-d',strtotime('1970-01-01'));
+                $converted_date = date('Y-m-d', strtotime($value));
+                $default_date_1 = date('Y-m-d', strtotime('1900-01-01'));
+                $default_date_2 = date('Y-m-d', strtotime('1970-01-01'));
 
-                if($converted_date == $default_date_1) {
+                if ($converted_date == $default_date_1) {
                     $data['contract_execution_at'] = false;
-                }elseif($converted_date == $default_date_2){
+                } elseif ($converted_date == $default_date_2) {
                     $data['contract_execution_at'] = false;
-                }else{
+                } else {
                     $data['contract_execution_at'] = $converted_date;
                 }
             }
@@ -196,32 +198,30 @@ class SubmissionImport implements ToModel,
 
         }
 
-        if(isset($data['contract_completion_at'])){
+        if (isset($data['contract_completion_at'])) {
 
             $value = trim($data['contract_completion_at']);
 
             try {
-                $data['contract_completion_at'] =  Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
+                $data['contract_completion_at'] = Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
             } catch (\ErrorException $e) {
                 //throw ValidationException::withMessages(['floatation_date' => 'The Floatation Date must be a date']);
 
-                $converted_date = date('Y-m-d',strtotime($value));
-                $default_date_1 = date('Y-m-d',strtotime('1900-01-01'));
-                $default_date_2 = date('Y-m-d',strtotime('1970-01-01'));
+                $converted_date = date('Y-m-d', strtotime($value));
+                $default_date_1 = date('Y-m-d', strtotime('1900-01-01'));
+                $default_date_2 = date('Y-m-d', strtotime('1970-01-01'));
 
-                if($converted_date == $default_date_1) {
+                if ($converted_date == $default_date_1) {
                     $data['contract_completion_at'] = false;
-                }elseif($converted_date == $default_date_2){
+                } elseif ($converted_date == $default_date_2) {
                     $data['contract_completion_at'] = false;
-                }else{
+                } else {
                     $data['contract_completion_at'] = $converted_date;
                 }
             }
 
 
         }
-
-
 
 
         return $data;
@@ -231,22 +231,24 @@ class SubmissionImport implements ToModel,
     {
         // TODO: Implement rules() method.
         return [
-            '*.procurement_description' => ['required','string'],
+            '*.procurement_description' => ['required', 'string'],
 //            '*.procurement_description' => ['required','string','unique:procurement_plans,procurement_description'],
-            '*.article_code' => ['nullable','string','exists:oracle_phris.articles_view,code_article'],
+            '*.article_code' => ['nullable', 'string', 'exists:oracle_phris.articles_view,code_article'],
 //            '*.source_of_funds' => ['required','string','exists:fund_source,name'],
-            '*.source_of_funds' => ['required','string'],
-            '*.location' => ['nullable','string'],
-            '*.functional_section' => ['nullable','string'],
-            '*.quantity' => ['required','numeric'],
-            '*.unit_cost' => ['required','numeric'],
-            '*.budget_amount' => ['required','numeric'],
-            '*.tender_advertised_at' => 'required|date',
-            '*.contract_execution_at' => 'required|date',
-            '*.contract_completion_at' => 'required|date',
-            '*.contract_duration' => ['required','numeric'],
-            '*.bu_code' => ['required','numeric'],
-            '*.cc_code' => ['required','numeric'],
+            '*.source_of_funds' => ['required', 'string'],
+            '*.location' => ['nullable', 'string'],
+            '*.functional_section' => ['nullable', 'string'],
+            '*.quantity' => ['required', 'numeric'],
+            '*.unit_cost' => ['required', 'numeric'],
+            '*.budget_amount' => ['required', 'numeric'],
+            '*.tender_advertised_at' => ['required', 'date'],
+            '*.contract_execution_at' => ['required', 'date',],
+            '*.contract_completion_at' => ['required', 'date',],
+            '*.contract_duration' => ['required', 'numeric'],
+            '*.bu_code' => ['required', 'numeric', 'exists:budget_system.organogram_mapping_view,bu_code'],
+            '*.bu_name' => ['nullable', 'string',],
+            '*.cc_code' => ['required', 'numeric', 'exists:budget_system.organogram_mapping_view,cc_code'],
+            '*.cc_name' => ['nullable', 'string'],
 //                Rule::unique('users')->ignore($user->id)->where(function ($query) {
 //                    $query->where('account_id', 1);
 //                })]
@@ -267,7 +269,6 @@ class SubmissionImport implements ToModel,
             'source_of_funds.required' => 'The Source of Funds is required.',
             'source_of_funds.string' => 'The Source of Funds must be alphanumeric.',
             'source_of_funds.exists' => 'The Source of Funds must be either ZESCO or LOAN.',
-
 
 
             'budget_amount.required' => 'The Budget Amount is required.',
