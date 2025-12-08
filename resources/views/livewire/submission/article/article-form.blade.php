@@ -197,7 +197,7 @@
 
                                         </div>
 
-                                        <span>ZMW {{!is_null($submission->unit_cost) ? number_format($submission->unit_cost,2): 0}}</span>
+                                        <span>ZMW {{!is_null($submission->unit_cost) ? number_format((double) $submission->unit_cost,2): 0}}</span>
                                         @error('submission.unit_cost')
                                         <span class="error text-red">{{ $message }}</span>
                                         @enderror

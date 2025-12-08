@@ -262,6 +262,7 @@ class SubmissionImport implements ToModel,
             'procurement_description.required' => 'The Procurement Description is required.',
             'procurement_description.string' => 'The Procurement Description must be alphanumeric.',
             'procurement_description.unique' => 'The Procurement Description has already been taken.',
+            'article_code.required' => 'The Article Code is required.',
             'article_code.string' => 'The Article Code is invalid.',
             'article_code.exists' => 'The Article Code does not exist.',
 
