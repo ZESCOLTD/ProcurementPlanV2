@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Submission\Article;
 
 use App\Models\BudgetSystem\ArticleCombined;
+use App\Models\BudgetSystem\OrganogramMappingView;
 use App\Models\FundSource;
 use App\Models\Submission;
 use Carbon\Carbon;
@@ -153,6 +154,16 @@ class ArticleForm extends Component
         } else {
             $this->submission->contract_duration = null;
         }
+    }
+
+    public function updatedSubmissionBuCode()
+    {
+        $this->submission->bu_name = OrganogramMappingView::where('bu_code', $this->submission->bu_code)->value('bu_description') ?? null;
+    }
+
+    public function updatedSubmissionCcCode()
+    {
+        $this->submission->cc_name = OrganogramMappingView::where('cc_code', $this->submission->cc_code)->value('cc_description') ?? null;
     }
 
     public function render()

@@ -238,9 +238,9 @@
 
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label>Business Unit</label>
+                                        <label>BU Code</label>
                                         <input
-                                            wire:model="submission.bu_code"
+                                            wire:model.live="submission.bu_code"
                                             type="text"
                                             class="form-control"
 
@@ -255,9 +255,31 @@
 
                                 <div class="col-md-6">
                                     <div class="form-group">
-                                        <label>Cost Centre</label>
+                                        <label>BU Name</label>
                                         <input
-                                            wire:model="submission.cc_code"
+                                            wire:model="submission.bu_name"
+                                            type="text"
+                                            class="form-control"
+                                            readonly
+
+                                        />
+
+
+                                        @error('submission.bu_name')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>CC Code</label>
+                                        <input
+                                            wire:model.live="submission.cc_code"
                                             type="text"
                                             class="form-control"
 
@@ -265,6 +287,24 @@
 
 
                                         @error('submission.cc_code')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>CC Name</label>
+                                        <input
+                                            wire:model="submission.cc_name"
+                                            type="text"
+                                            class="form-control"
+                                            readonly
+
+                                        />
+
+
+                                        @error('submission.cc_name')
                                         <span class="error text-red">{{ $message }}</span>
                                         @enderror
                                     </div>
