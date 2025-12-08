@@ -208,6 +208,44 @@
                             <div class="row">
 
                                 <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Business Unit</label>
+                                            <input
+                                                wire:model="submission.bu_code"
+                                                type="text"
+                                                class="form-control"
+
+                                            />
+
+
+                                        @error('submission.bu_code')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Cost Centre</label>
+                                        <input
+                                            wire:model="submission.cc_code"
+                                            type="text"
+                                            class="form-control"
+
+                                        />
+
+
+                                        @error('submission.cc_code')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
 
                                     <div class="form-group">
                                         <label>Funds Source</label>
@@ -276,7 +314,7 @@
                                     <div class="form-group">
                                         <label>Contract Execution</label>
                                         <input
-                                            wire:model="submission.contract_execution_at"
+                                            wire:model.live="submission.contract_execution_at"
                                             type="date"
                                             class="form-control"
                                             min="{{\Carbon\Carbon::parse($submission->contract_execution_at)->toDateString()}}"
@@ -284,6 +322,31 @@
 
                                         <span>{{!is_null($submission->contract_execution_at) ? date("l jS F Y", strtotime($submission->contract_execution_at)): ""}}</span>
                                         @error('submission.contract_execution_at')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Contract Completion</label>
+                                        <input
+                                            wire:model.live="submission.contract_completion_at"
+                                            type="date"
+                                            class="form-control"
+                                            min="{{\Carbon\Carbon::parse($submission->contract_completion_at)->toDateString()}}"
+                                            {{--                                            readonly--}}
+                                        />
+
+                                        <span>{{!is_null($submission->contract_completion_at) ? date("l jS F Y", strtotime($submission->contract_completion_at)): ""}}</span>
+                                        @error('submission.contract_completion_at')
                                         <span class="error text-red">{{ $message }}</span>
                                         @enderror
                                     </div>
@@ -305,29 +368,6 @@
                                         />
 
                                         @error('submission.contract_duration')
-                                        <span class="error text-red">{{ $message }}</span>
-                                        @enderror
-                                    </div>
-                                </div>
-
-                            </div>
-
-
-                            <div class="row">
-
-                                <div class="col-md-6">
-                                    <div class="form-group">
-                                        <label>Contract Completion</label>
-                                        <input
-                                            wire:model="submission.contract_completion_at"
-                                            type="date"
-                                            class="form-control"
-                                            min="{{\Carbon\Carbon::parse($submission->contract_completion_at)->toDateString()}}"
-                                            {{--                                            readonly--}}
-                                        />
-
-                                        <span>{{!is_null($submission->contract_completion_at) ? date("l jS F Y", strtotime($submission->contract_completion_at)): ""}}</span>
-                                        @error('submission.contract_completion_at')
                                         <span class="error text-red">{{ $message }}</span>
                                         @enderror
                                     </div>

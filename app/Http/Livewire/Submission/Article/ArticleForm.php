@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Submission\Article;
 use App\Models\BudgetSystem\ArticleCombined;
 use App\Models\FundSource;
 use App\Models\Submission;
+use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Redirect;
 use Livewire\Component;
@@ -41,9 +42,9 @@ class ArticleForm extends Component
             'submission.contract_completion_at' => ['required',],
 
             'submission.unit_name' => ['nullable',],
-            'submission.bu_code' => ['nullable',],
+            'submission.bu_code' => ['required','numeric'],
             'submission.bu_name' => ['nullable',],
-            'submission.cc_code' => ['nullable',],
+            'submission.cc_code' => ['required','numeric'],
             'submission.cc_name' => ['nullable',],
             'submission.directorate' => ['nullable',],
             'submission.directorateOrganoGram' => ['nullable',],
@@ -88,6 +89,9 @@ class ArticleForm extends Component
             $this->submission->updated_by_functional_section = Auth::user()->functional_section ?? null;
         }
 
+        $this->submission->bu_code = $this->submission->bu_code ?? Auth::user()->bu_code ?? null;
+        $this->submission->cc_code = $this->submission->cc_code ?? Auth::user()->cc_code ?? null;
+
         $this->fundsSources = FundSource::get();
     }
 
@@ -109,6 +113,28 @@ class ArticleForm extends Component
 
         $this->submission->price_map = $article->price_map ?? 1;
         $this->submission->unit_of_measure = $article->unit_of_measure ?? "----";
+    }
+
+    public function updatedSubmissionContractExecutionAt()
+    {
+        $this->contractDuration();
+    }
+
+    public function updatedSubmissionContractCompletionAt()
+    {
+        $this->contractDuration();
+    }
+
+    public function contractDuration()
+    {
+        if ($this->submission->contract_execution_at && $this->submission->contract_completion_at) {
+            $start = Carbon::parse($this->submission->contract_execution_at);
+            $end = Carbon::parse($this->submission->contract_completion_at);
+            $duration = $start->diffInDays($end);
+            $this->submission->contract_duration = $duration;
+        } else {
+            $this->submission->contract_duration = null;
+        }
     }
 
     public function render()
