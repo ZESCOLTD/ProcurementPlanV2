@@ -12,31 +12,23 @@
             <!-- /.card-header -->
             <div class="card-body">
 
-                <div class="float-left">
-                    <a class="btn btn-outline-success"
-                       wire:click="download"
-                    >
-                    <span class="btn-label">
-                        <i class="fa fa-file-export"></i>
-                    </span> Excel Download
+{{--                <div class="float-left">--}}
+{{--                    <a class="btn btn-outline-success"--}}
+{{--                       wire:click="download"--}}
+{{--                    >--}}
+{{--                    <span class="btn-label">--}}
+{{--                        <i class="fa fa-file-export"></i>--}}
+{{--                    </span> Excel Download--}}
 
-                        <span
-                            wire:loading
-                            wire:target="download"
-                        >
-                        <i class="fas fa-1x fa-sync-alt fa-spin"></i>
-                    </span>
-                    </a>
-                </div>
+{{--                        <span--}}
+{{--                            wire:loading--}}
+{{--                            wire:target="download"--}}
+{{--                        >--}}
+{{--                        <i class="fas fa-1x fa-sync-alt fa-spin"></i>--}}
+{{--                    </span>--}}
+{{--                    </a>--}}
+{{--                </div>--}}
 
-                {{--                <div class="float-right">--}}
-                {{--                    @if($codeGroup & $codeSubGroup)--}}
-                {{--                        <a class="btn btn-outline-success"--}}
-                {{--                           href="{{ route('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.index',[$codeGroup,$codeSubGroup]) }}">--}}
-                {{--                            <i class="fa fa-backward"></i> Back--}}
-                {{--                        </a>--}}
-                {{--                    @endif--}}
-                {{--                </div>--}}
 
                 <div class="input-group-prepend float-right">
                     <button type="button"
