@@ -45,9 +45,9 @@ class ArticleForm extends Component
 
             'submission.unit_name' => ['nullable',],
             'submission.bu_code' => ['required','numeric'],
-            'submission.bu_name' => ['nullable',],
+            'submission.bu_name' => ['required',],
             'submission.cc_code' => ['required','numeric'],
-            'submission.cc_name' => ['nullable',],
+            'submission.cc_name' => ['required',],
             'submission.directorate' => ['nullable',],
             'submission.directorateOrganoGram' => ['nullable',],
             'submission.functional_section' => ['nullable',],
@@ -93,6 +93,8 @@ class ArticleForm extends Component
 
         $this->submission->bu_code = $this->submission->bu_code ?? Auth::user()->bu_code ?? null;
         $this->submission->cc_code = $this->submission->cc_code ?? Auth::user()->cc_code ?? null;
+        $this->submission->bu_name = OrganogramMappingView::where('bu_code', $this->submission->bu_code)->value('bu_description') ?? null;
+        $this->submission->cc_name = OrganogramMappingView::where('cc_code', $this->submission->cc_code)->value('cc_description') ?? null;
 
         $this->fundsSources = FundSource::get();
     }
