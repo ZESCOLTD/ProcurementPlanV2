@@ -83,7 +83,7 @@ class SubmissionImport implements ToModel,
             'code_class' => trim($foundArticle->code_class ?? null),
             'code_class_description' => trim($foundArticle->code_class_description ?? null),
 
-            'price_map' => trim($foundArticle->price_map ?? null),
+            'price_map' => trim($foundArticle->price_map ?? 0),
             'unit_of_measure' => trim($foundArticle->unit_of_measure ?? null),
 
             'funding_source' => $foundFundSource->name ?? null,
@@ -94,7 +94,7 @@ class SubmissionImport implements ToModel,
             //'floatation_date' =>  $this->transformDate($row['floatation_date']) ?? null,
             'tender_advertised_at' => trim($row['tender_advertised_at']),
             'contract_execution_at' => trim($row['contract_execution_at']),
-            'contract_duration' => (int)trim($row['contract_duration']),
+            'contract_duration' => (int)trim($row['duration']),
             'contract_completion_at' => trim($row['contract_completion_at']),
 
             'bu_code' => trim($row['bu_code']),
@@ -144,8 +144,8 @@ class SubmissionImport implements ToModel,
             $data['budget_amount'] = trim($data['budget_amount']);
         }
 
-        if (isset($data['contract_duration'])) {
-            $data['contract_duration'] = trim($data['contract_duration']);
+        if (isset($data['duration'])) {
+            $data['duration'] = trim($data['duration']);
         }
 
         if (isset($data['tender_advertised_at'])) {
@@ -244,7 +244,7 @@ class SubmissionImport implements ToModel,
             '*.tender_advertised_at' => ['required', 'date'],
             '*.contract_execution_at' => ['required', 'date',],
             '*.contract_completion_at' => ['required', 'date',],
-            '*.contract_duration' => ['required', 'numeric'],
+            '*.duration' => ['required', 'numeric'],
             '*.bu_code' => ['required', 'numeric', 'exists:budget_system.organogram_mapping_view,bu_code'],
             '*.bu_name' => ['nullable', 'string',],
             '*.cc_code' => ['required', 'numeric', 'exists:budget_system.organogram_mapping_view,cc_code'],
@@ -284,8 +284,8 @@ class SubmissionImport implements ToModel,
             'contract_completion_at.required' => 'The contract completion Date is required.',
             'contract_completion_at.date' => 'The contract completion Date must be a date. The format is: Day Month Year e.g. 10 Feb 2022',
 
-            'duration.required' => 'The Duration is required.',
-            'duration.numeric' => 'The Duration must be numeric.',
+            'duration.required' => 'The Contract Duration is required.',
+            'duration.numeric' => 'The Contract Duration must be numeric.',
         ];
     }
 

@@ -261,49 +261,49 @@
                     </ul>
                 </li>
 
-                <li class="nav-header ">Schedule </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="nav-icon fas fa-folder-open"></i>
-                        <p>
-                            Corporate
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>
+{{--                <li class="nav-header ">Schedule </li>--}}
+{{--                <li class="nav-item">--}}
+{{--                    <a href="#" class="nav-link">--}}
+{{--                        <i class="nav-icon fas fa-folder-open"></i>--}}
+{{--                        <p>--}}
+{{--                            Corporate--}}
+{{--                            <i class="right fas fa-angle-left"></i>--}}
+{{--                        </p>--}}
+{{--                    </a>--}}
 
-                    <ul class="nav nav-treeview">
+{{--                    <ul class="nav nav-treeview">--}}
 
-                        <li class="nav-item">
-                            <a href="{{route('schedule.group.index')}}"
-                               class="{{ Route::is('schedule.group.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Group</p>
-                            </a>
-                        </li>
+{{--                        <li class="nav-item">--}}
+{{--                            <a href="{{route('schedule.group.index')}}"--}}
+{{--                               class="{{ Route::is('schedule.group.index') ? 'active' : '' }} nav-link">--}}
+{{--                                <i class="far fa-circle nav-icon text-green"></i>--}}
+{{--                                <p>Group</p>--}}
+{{--                            </a>--}}
+{{--                        </li>--}}
 
-                        <li class="nav-item">
-                            <a href="{{route('schedule.sub-group.index')}}"
-                               class="{{ Route::is('schedule.sub-group.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Sub Group</p>
-                            </a>
-                        </li>
+{{--                        <li class="nav-item">--}}
+{{--                            <a href="{{route('schedule.sub-group.index')}}"--}}
+{{--                               class="{{ Route::is('schedule.sub-group.index') ? 'active' : '' }} nav-link">--}}
+{{--                                <i class="far fa-circle nav-icon text-green"></i>--}}
+{{--                                <p>Sub Group</p>--}}
+{{--                            </a>--}}
+{{--                        </li>--}}
 
-                        <li class="nav-item">
-                            <a href="{{route('schedule.class.index')}}"
-                               class="{{ Route::is('schedule.class.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Class</p>
-                            </a>
-                        </li>
+{{--                        <li class="nav-item">--}}
+{{--                            <a href="{{route('schedule.class.index')}}"--}}
+{{--                               class="{{ Route::is('schedule.class.index') ? 'active' : '' }} nav-link">--}}
+{{--                                <i class="far fa-circle nav-icon text-green"></i>--}}
+{{--                                <p>Class</p>--}}
+{{--                            </a>--}}
+{{--                        </li>--}}
 
-                        <li class="nav-item">
-                            <a href="{{route('schedule.article.index')}}"
-                               class="{{ Route::is('schedule.article.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Article</p>
-                            </a>
-                        </li>
+{{--                        <li class="nav-item">--}}
+{{--                            <a href="{{route('schedule.article.index')}}"--}}
+{{--                               class="{{ Route::is('schedule.article.index') ? 'active' : '' }} nav-link">--}}
+{{--                                <i class="far fa-circle nav-icon text-green"></i>--}}
+{{--                                <p>Article</p>--}}
+{{--                            </a>--}}
+{{--                        </li>--}}
 
 {{--                        <li class="nav-item">--}}
 {{--                            <a href="{{route('schedule.item.index')}}"--}}
@@ -313,8 +313,8 @@
 {{--                            </a>--}}
 {{--                        </li>--}}
 
-                    </ul>
-                </li>
+{{--                    </ul>--}}
+{{--                </li>--}}
 
             </ul>
         </nav>
