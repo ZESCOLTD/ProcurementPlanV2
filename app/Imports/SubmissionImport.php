@@ -233,7 +233,7 @@ class SubmissionImport implements ToModel,
         return [
             '*.procurement_description' => ['required', 'string'],
 //            '*.procurement_description' => ['required','string','unique:procurement_plans,procurement_description'],
-            '*.article_code' => ['nullable', 'string', 'exists:oracle_phris.articles_view,code_article'],
+            '*.article_code' => ['required', 'string', 'exists:oracle_phris.articles_view,code_article'],
 //            '*.source_of_funds' => ['required','string','exists:fund_source,name'],
             '*.source_of_funds' => ['required', 'string'],
             '*.location' => ['nullable', 'string'],
