@@ -25,7 +25,7 @@ class ArticleForm extends Component
             'submission.procurement_description' => ['nullable', 'string', 'min:3', 'max:900'],
             'submission.article_code' => ['required', 'string', 'min:3', 'max:191'],
             'submission.article_description' => ['required', 'string', 'min:3', 'max:191'],
-            'submission.code_group' => ['nullable', 'string',  'max:191'],
+            'submission.code_group' => ['nullable', 'string', 'max:191'],
             'submission.code_group_description' => ['nullable', 'string', 'min:3', 'max:191'],
             'submission.code_subgroup' => ['nullable', 'string', 'max:191'],
             'submission.code_sub_group_description' => ['nullable', 'string', 'min:3', 'max:191'],
@@ -36,17 +36,17 @@ class ArticleForm extends Component
             'submission.funding_source' => ['nullable', 'string', 'min:3', 'max:191'],
             'submission.currency' => ['nullable', 'string', 'min:3', 'max:191'],
             'submission.quantity' => ['required', 'integer',],
-            'submission.unit_cost' => ['required','numeric'],
-            'submission.budget_amount' => ['required','numeric'],
+            'submission.unit_cost' => ['required', 'numeric'],
+            'submission.budget_amount' => ['required', 'numeric'],
             'submission.tender_advertised_at' => ['required',],
             'submission.contract_execution_at' => ['required',],
             'submission.contract_duration' => ['nullable',],
             'submission.contract_completion_at' => ['required',],
 
             'submission.unit_name' => ['nullable',],
-            'submission.bu_code' => ['required','numeric'],
+            'submission.bu_code' => ['required', 'numeric'],
             'submission.bu_name' => ['required',],
-            'submission.cc_code' => ['required','numeric'],
+            'submission.cc_code' => ['required', 'numeric'],
             'submission.cc_name' => ['required',],
             'submission.directorate' => ['nullable',],
             'submission.directorateOrganoGram' => ['nullable',],
@@ -111,7 +111,7 @@ class ArticleForm extends Component
 
     public function calculateBudgetAmount()
     {
-        if($this->submission->quantity && $this->submission->unit_cost){
+        if ($this->submission->quantity && $this->submission->unit_cost) {
             $this->submission->budget_amount = $this->submission->quantity * $this->submission->unit_cost;
         }
     }
@@ -176,6 +176,16 @@ class ArticleForm extends Component
     public function submit()
     {
         $this->validate();
+
+        $previousQuery = Submission::where('bu_code', $this->submission->bu_code)
+            ->where('cc_code', $this->submission->cc_code)
+            ->where('article_code', $this->submission->article_code);
+
+        if ($previousQuery->exists()) {
+            $this->addError('duplicate', 'An acting record already exists for the selected position and functional section during this period. Please choose a different period.');
+
+            return true;
+        }
 
         $this->submission->save();
 
