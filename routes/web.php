@@ -132,7 +132,7 @@ Route::middleware(['auth','needs.budget'])->prefix('submission')->group(function
 
 
     Route::get('/submission/upload/show', [\App\Http\Controllers\SubmissionController::class, 'importView'])->name('submission.upload.show');
-    Route::get('/submission/upload/import', [\App\Http\Controllers\SubmissionController::class, 'import'])->name('submission.upload.import');
+    Route::post('/submission/upload/import', [\App\Http\Controllers\SubmissionController::class, 'import'])->name('submission.upload.import');
 });
 
 
