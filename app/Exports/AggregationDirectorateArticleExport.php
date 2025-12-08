@@ -26,7 +26,8 @@ class AggregationDirectorateArticleExport implements FromCollection, WithMapping
     }
 
     public $searchTerm;
-    public $searchTermDirectorate;
+    public $searchTermDirectorate;#
+
     public $codeGroup;
     public $codeSubGroup;
     public $codeClass;

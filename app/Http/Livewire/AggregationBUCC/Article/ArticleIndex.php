@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\AggregationBUCC\Article;
 
+use App\Exports\AggregationBUCCArticleExport;
 use App\Exports\AggregationDirectorateArticleExport;
 use App\Models\AggregationBUCCArticle;
 use App\Models\AggregationDirectorateArticle;
@@ -95,6 +96,6 @@ class ArticleIndex extends Component
         $now = now()->format('M-Y');
 
         ini_set('memory_limit', '-1');
-        return (new AggregationDirectorateArticleExport($this->searchTerm, $this->searchTermDirectorate, $this->codeGroup, $this->codeSubGroup, $this->codeClass))->download("AggregationDirectorateArticle-{$now}.xlsx");
+        return (new AggregationBUCCArticleExport($this->searchTerm, $this->searchTermBusinessUnit,$this->searchTermCostUnit, $this->codeGroup, $this->codeSubGroup, $this->codeClass))->download("AggregationBUCCArticle-{$now}.xlsx");
     }
 }
