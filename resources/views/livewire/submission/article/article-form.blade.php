@@ -368,7 +368,7 @@
                                             wire:model.live="submission.contract_completion_at"
                                             type="date"
                                             class="form-control"
-                                            min="{{\Carbon\Carbon::parse($submission->contract_completion_at)->toDateString()}}"
+                                            min="{{\Carbon\Carbon::parse($submission->contract_execution_at)->toDateString()}}"
                                             {{--                                            readonly--}}
                                         />
 

@@ -144,7 +144,7 @@
                         <th>article description</th>
 
                         <th>quantity</th>
-                        <th>currency</th>
+                        <th>unit cost</th>
                         <th>budget amount</th>
 
                         <th class="text-center">Action</th>
@@ -177,8 +177,8 @@
                             </td>
 
                             <td>{{$item->quantity ?? "----" }}</td>
-                            <td>{{$item->currency ?? "ZMW" }}</td>
-                            <td>{{number_format($item->budget_amount,2) ?? "----" }}</td>
+                            <td class="text-nowrap"> ZMW {{number_format($item->unit_cost,2) ?? "----" }}</td>
+                            <td class="text-nowrap"> ZMW{{number_format($item->budget_amount,2) ?? "----" }}</td>
 
 
                             <td class="text-center">
@@ -192,7 +192,7 @@
                                         <a class="dropdown-item"
                                            href="{{route('submission.article.edit',$item)}}">
                                             {{--                                           href="{{route('corporate.article.codeArticle.item.index',[$item->article_code])}}">--}}
-                                            View Items
+                                            Edit
                                         </a>
 
                                     </div>
