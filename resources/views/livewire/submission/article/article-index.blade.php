@@ -194,7 +194,7 @@
                                             {{--                                           href="{{route('corporate.article.codeArticle.item.index',[$item->article_code])}}">--}}
                                             Edit
                                         </a>
-
+                                        UNIT_COST
                                     </div>
                                 </div>
                             </td>
