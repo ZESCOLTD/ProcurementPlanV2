@@ -177,15 +177,19 @@ class ArticleForm extends Component
     {
         $this->validate();
 
-        $previousQuery = Submission::where('bu_code', $this->submission->bu_code)
-            ->where('cc_code', $this->submission->cc_code)
-            ->where('article_code', $this->submission->article_code);
+        if (!$this->submission->exists){
+            $previousQuery = Submission::query()
+                ->where('bu_code', $this->submission->bu_code)
+                ->where('cc_code', $this->submission->cc_code)
+                ->where('article_code', $this->submission->article_code);
 
-        if ($previousQuery->exists()) {
-            $this->addError('duplicate', 'An acting record already exists for the selected position and functional section during this period. Please choose a different period.');
+            if ($previousQuery->exists()) {
+                $this->addError('duplicate', 'A article record already exists for the bu code and cc code. Please check your entry.');
 
-            return true;
+                return true;
+            }
         }
+
 
         $this->submission->save();
 

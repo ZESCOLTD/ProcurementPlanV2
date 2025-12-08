@@ -446,6 +446,10 @@
                         </div>
 
                         <div class="modal-footer">
+
+                            @error('duplicate') <span class="error text-danger">{{ $message }}</span> @enderror
+                            <br/>
+
                             <a href="{{ route('submission.article.index') }}"
                                class="btn btn-outline-secondary">
                                 Cancel
