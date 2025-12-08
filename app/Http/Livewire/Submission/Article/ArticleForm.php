@@ -35,6 +35,7 @@ class ArticleForm extends Component
             'submission.funding_source' => ['nullable', 'string', 'min:3', 'max:191'],
             'submission.currency' => ['nullable', 'string', 'min:3', 'max:191'],
             'submission.quantity' => ['required', 'integer',],
+            'submission.unit_cost' => ['required','numeric'],
             'submission.budget_amount' => ['required','numeric'],
             'submission.tender_advertised_at' => ['required',],
             'submission.contract_execution_at' => ['required',],
@@ -93,6 +94,23 @@ class ArticleForm extends Component
         $this->submission->cc_code = $this->submission->cc_code ?? Auth::user()->cc_code ?? null;
 
         $this->fundsSources = FundSource::get();
+    }
+
+    public function updatedSubmissionQuantity()
+    {
+        $this->calculateBudgetAmount();
+    }
+
+    public function updatedSubmissionUnitCost()
+    {
+        $this->calculateBudgetAmount();
+    }
+
+    public function calculateBudgetAmount()
+    {
+        if($this->submission->quantity && $this->submission->unit_cost){
+            $this->submission->budget_amount = $this->submission->quantity * $this->submission->unit_cost;
+        }
     }
 
     public function updatedSelectedArticleCode()

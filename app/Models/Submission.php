@@ -9,4 +9,10 @@ class Submission extends Model
 {
     use SoftDeletes;
     protected $guarded = [];
+
+    protected $casts = [
+        'tender_advertised_at' => 'date:Y-m-d',
+        'contract_execution_at' => 'date:Y-m-d',
+        'contract_completion_at' => 'date:Y-m-d',
+    ];
 }

@@ -27,7 +27,6 @@
     </div>
 
 
-
     <div class="row">
 
         <div class="col-md-6">
@@ -122,12 +121,12 @@
                                             <div class="form-group">
                                                 <label>Price MAP</label>
                                                 <div class="input-group">
-                                                <input
-                                                    wire:model="submission.price_map"
-                                                    type="text"
-                                                    class="form-control"
-                                                    readonly
-                                                />
+                                                    <input
+                                                        wire:model="submission.price_map"
+                                                        type="text"
+                                                        class="form-control"
+                                                        readonly
+                                                    />
                                                     <div class="input-group-append">
                                                         <span class="input-group-text">ZMW</span>
                                                     </div>
@@ -169,7 +168,7 @@
                                     <div class="form-group">
                                         <label>Quantity</label>
                                         <input
-                                            wire:model="submission.quantity"
+                                            wire:model.live="submission.quantity"
                                             type="number"
                                             class="form-control"
                                             min="1"
@@ -183,20 +182,50 @@
 
                                 <div class="col-md-6">
                                     <div class="form-group">
+                                        <label>Unit Cost</label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text">ZMW</span>
+                                            </div>
+                                            <input
+                                                wire:model.live="submission.unit_cost"
+                                                type="number"
+                                                class="form-control"
+                                                min="1"
+                                                step="0.01"
+                                            />
+
+                                        </div>
+
+                                        <span>ZMW {{!is_null($submission->unit_cost) ? number_format($submission->unit_cost,2): 0}}</span>
+                                        @error('submission.unit_cost')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
                                         <label>Budget Amount</label>
                                         <div class="input-group">
-                                        <input
-                                            wire:model="submission.budget_amount"
-                                            type="number"
-                                            class="form-control"
-                                            min="1"
-                                            step="0.01"
-                                        />
-                                        <div class="input-group-append">
-                                            <span class="input-group-text">ZMW</span>
-                                        </div>
-                                    </div>
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text">ZMW</span>
+                                            </div>
+                                            <input
+                                                wire:model="submission.budget_amount"
+                                                type="number"
+                                                class="form-control"
+                                                min="1"
+                                                readonly
+                                            />
 
+                                        </div>
+
+                                        <span>ZMW {{!is_null($submission->budget_amount) ? number_format($submission->budget_amount,2): 0}}</span>
                                         @error('submission.budget_amount')
                                         <span class="error text-red">{{ $message }}</span>
                                         @enderror
@@ -210,12 +239,12 @@
                                 <div class="col-md-6">
                                     <div class="form-group">
                                         <label>Business Unit</label>
-                                            <input
-                                                wire:model="submission.bu_code"
-                                                type="text"
-                                                class="form-control"
+                                        <input
+                                            wire:model="submission.bu_code"
+                                            type="text"
+                                            class="form-control"
 
-                                            />
+                                        />
 
 
                                         @error('submission.bu_code')
@@ -290,21 +319,21 @@
                                     </div>
                                 </div>
 
-{{--                                <div class="col-md-6">--}}
-{{--                                    <div class="form-group">--}}
-{{--                                        <label>Quarter</label>--}}
-{{--                                        <input--}}
-{{--                                            wire:model="procurementSchedule.quarter"--}}
-{{--                                            type="text"--}}
-{{--                                            class="form-control"--}}
-{{--                                            readonly--}}
-{{--                                        />--}}
+                                {{--                                <div class="col-md-6">--}}
+                                {{--                                    <div class="form-group">--}}
+                                {{--                                        <label>Quarter</label>--}}
+                                {{--                                        <input--}}
+                                {{--                                            wire:model="procurementSchedule.quarter"--}}
+                                {{--                                            type="text"--}}
+                                {{--                                            class="form-control"--}}
+                                {{--                                            readonly--}}
+                                {{--                                        />--}}
 
-{{--                                        @error('procurementSchedule.quarter')--}}
-{{--                                        <span class="error text-red">{{ $message }}</span>--}}
-{{--                                        @enderror--}}
-{{--                                    </div>--}}
-{{--                                </div>--}}
+                                {{--                                        @error('procurementSchedule.quarter')--}}
+                                {{--                                        <span class="error text-red">{{ $message }}</span>--}}
+                                {{--                                        @enderror--}}
+                                {{--                                    </div>--}}
+                                {{--                                </div>--}}
 
                             </div>
 
@@ -328,8 +357,6 @@
                                 </div>
 
                             </div>
-
-
 
 
                             <div class="row">
@@ -451,7 +478,6 @@
                 @this.
                 set('selectedArticleCode', el.select2("val"));
             });
-
 
 
             // Initialize Select2 on load

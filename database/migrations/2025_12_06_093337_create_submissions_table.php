@@ -31,6 +31,7 @@ return new class extends Migration {
             $table->string('funding_source')->nullable();
             $table->string('currency')->nullable();
             $table->integer('quantity')->default(0);
+            $table->decimal('unit_cost',20,2)->default(0);
             $table->decimal('budget_amount',20,2)->default(0);
 
             $table->dateTime('tender_advertised_at')->nullable();
