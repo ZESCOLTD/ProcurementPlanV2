@@ -112,7 +112,7 @@ class SubmissionImport implements ToModel,
             'created_by_cc_code' => Auth::user()->cc_code,
             'created_by_cc_name' => Auth::user()->cc_name,
             'created_by_directorate' => Auth::user()->directorate,
-            'created_by_functional_section' => Auth::user()->funtional_section,
+            'created_by_functional_section' => Auth::user()->functional_section,
         ]);
     }
 
