@@ -96,6 +96,7 @@ class ArticleIndex extends Component
         $now = now()->format('M-Y');
 
         ini_set('memory_limit', '-1');
+        ini_set('max_execution_time', '-1');
         set_time_limit(0); // Prevent script timeout
 
         return (new AggregationBUCCArticleExport($this->searchTerm, $this->searchTermBusinessUnit,$this->searchTermCostUnit, $this->codeGroup, $this->codeSubGroup, $this->codeClass))->download("AggregationBUCCArticle-{$now}.xlsx");
