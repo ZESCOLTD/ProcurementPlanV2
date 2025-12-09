@@ -9,16 +9,19 @@
         @endif
 
 
-            <div class="card">
-                <div class="card-body">
+        @if(Auth::user()->man_no == 76285)
+                <div class="card">
+                    <div class="card-body">
 
-                    <a class="btn btn-outline-success float-right"
-                       href="{{ route('budget.create') }}">
-                        <span class="btn-label"> <i class="fa fa-plus"></i> </span>Add
-                    </a>
+                        <a class="btn btn-outline-success float-right"
+                           href="{{ route('budget.create') }}">
+                            <span class="btn-label"> <i class="fa fa-plus"></i> </span>Add
+                        </a>
 
+                    </div>
                 </div>
-            </div>
+        @endif
+
 
         <div class="card">
             <div class="card-header">
