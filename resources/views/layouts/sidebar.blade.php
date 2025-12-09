@@ -153,29 +153,29 @@
 
                     <ul class="nav nav-treeview">
 
-                        <li class="nav-item">
-                            <a href="{{route('bu-cc.group.index')}}"
-                               class="{{ Route::is('bu-cc.group.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Group</p>
-                            </a>
-                        </li>
+{{--                        <li class="nav-item">--}}
+{{--                            <a href="{{route('bu-cc.group.index')}}"--}}
+{{--                               class="{{ Route::is('bu-cc.group.index') ? 'active' : '' }} nav-link">--}}
+{{--                                <i class="far fa-circle nav-icon text-green"></i>--}}
+{{--                                <p>Group</p>--}}
+{{--                            </a>--}}
+{{--                        </li>--}}
 
-                        <li class="nav-item">
-                            <a href="{{route('bu-cc.sub-group.index')}}"
-                               class="{{ Route::is('bu-cc.sub-group.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Sub Group</p>
-                            </a>
-                        </li>
+{{--                        <li class="nav-item">--}}
+{{--                            <a href="{{route('bu-cc.sub-group.index')}}"--}}
+{{--                               class="{{ Route::is('bu-cc.sub-group.index') ? 'active' : '' }} nav-link">--}}
+{{--                                <i class="far fa-circle nav-icon text-green"></i>--}}
+{{--                                <p>Sub Group</p>--}}
+{{--                            </a>--}}
+{{--                        </li>--}}
 
-                        <li class="nav-item">
-                            <a href="{{route('bu-cc.class.index')}}"
-                               class="{{ Route::is('bu-cc.class.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Class</p>
-                            </a>
-                        </li>
+{{--                        <li class="nav-item">--}}
+{{--                            <a href="{{route('bu-cc.class.index')}}"--}}
+{{--                               class="{{ Route::is('bu-cc.class.index') ? 'active' : '' }} nav-link">--}}
+{{--                                <i class="far fa-circle nav-icon text-green"></i>--}}
+{{--                                <p>Class</p>--}}
+{{--                            </a>--}}
+{{--                        </li>--}}
 
                         <li class="nav-item">
                             <a href="{{route('bu-cc.article.index')}}"
@@ -185,13 +185,13 @@
                             </a>
                         </li>
 
-                        <li class="nav-item">
-                            <a href="{{route('bu-cc.item.index')}}"
-                               class="{{ Route::is('bu-cc.item.*') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Items</p>
-                            </a>
-                        </li>
+{{--                        <li class="nav-item">--}}
+{{--                            <a href="{{route('bu-cc.item.index')}}"--}}
+{{--                               class="{{ Route::is('bu-cc.item.*') ? 'active' : '' }} nav-link">--}}
+{{--                                <i class="far fa-circle nav-icon text-green"></i>--}}
+{{--                                <p>Items</p>--}}
+{{--                            </a>--}}
+{{--                        </li>--}}
 
                     </ul>
                 </li>
