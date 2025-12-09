@@ -58,7 +58,7 @@ class BudgetIndex extends Component
 
 
         // Redirect properly
-        return Redirect::route('corporate.group.index')
+        return Redirect::route('submission.article.index')
             ->with('message', 'Saved successfully');
     }
 }
