@@ -33,112 +33,115 @@
                 </li>
 
                 <li class="nav-header ">Aggregation </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="nav-icon fas fa-folder-open"></i>
-                        <p>
-                            Corporate
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>
+                @if(Auth::user()->hasRole('Super Admin'))
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-folder-open"></i>
+                            <p>
+                                Corporate
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
+                        </a>
 
-                    <ul class="nav nav-treeview">
+                        <ul class="nav nav-treeview">
 
-                        <li class="nav-item">
-                            <a href="{{route('corporate.group.index')}}"
-                               class="{{ Route::is('corporate.group.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Group</p>
-                            </a>
-                        </li>
+                            <li class="nav-item">
+                                <a href="{{route('corporate.group.index')}}"
+                                   class="{{ Route::is('corporate.group.index') ? 'active' : '' }} nav-link">
+                                    <i class="far fa-circle nav-icon text-green"></i>
+                                    <p>Group</p>
+                                </a>
+                            </li>
 
-                        <li class="nav-item">
-                            <a href="{{route('corporate.sub-group.index')}}"
-                               class="{{ Route::is('corporate.sub-group.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Sub Group</p>
-                            </a>
-                        </li>
+                            <li class="nav-item">
+                                <a href="{{route('corporate.sub-group.index')}}"
+                                   class="{{ Route::is('corporate.sub-group.index') ? 'active' : '' }} nav-link">
+                                    <i class="far fa-circle nav-icon text-green"></i>
+                                    <p>Sub Group</p>
+                                </a>
+                            </li>
 
-                        <li class="nav-item">
-                            <a href="{{route('corporate.class.index')}}"
-                               class="{{ Route::is('corporate.class.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Class</p>
-                            </a>
-                        </li>
+                            <li class="nav-item">
+                                <a href="{{route('corporate.class.index')}}"
+                                   class="{{ Route::is('corporate.class.index') ? 'active' : '' }} nav-link">
+                                    <i class="far fa-circle nav-icon text-green"></i>
+                                    <p>Class</p>
+                                </a>
+                            </li>
 
-                        <li class="nav-item">
-                            <a href="{{route('corporate.article.index')}}"
-                               class="{{ Route::is('corporate.article.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Article</p>
-                            </a>
-                        </li>
+                            <li class="nav-item">
+                                <a href="{{route('corporate.article.index')}}"
+                                   class="{{ Route::is('corporate.article.index') ? 'active' : '' }} nav-link">
+                                    <i class="far fa-circle nav-icon text-green"></i>
+                                    <p>Article</p>
+                                </a>
+                            </li>
 
-                        <li class="nav-item">
-                            <a href="{{route('corporate.item.index')}}"
-                               class="{{ Route::is('corporate.item.*') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Items</p>
-                            </a>
-                        </li>
+                            <li class="nav-item">
+                                <a href="{{route('corporate.item.index')}}"
+                                   class="{{ Route::is('corporate.item.*') ? 'active' : '' }} nav-link">
+                                    <i class="far fa-circle nav-icon text-green"></i>
+                                    <p>Items</p>
+                                </a>
+                            </li>
 
-                    </ul>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="nav-icon fas fa-folder-open"></i>
-                        <p>
-                            Directorate
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>
+                        </ul>
+                    </li>
+                    <li class="nav-item">
+                        <a href="#" class="nav-link">
+                            <i class="nav-icon fas fa-folder-open"></i>
+                            <p>
+                                Directorate
+                                <i class="right fas fa-angle-left"></i>
+                            </p>
+                        </a>
 
-                    <ul class="nav nav-treeview">
+                        <ul class="nav nav-treeview">
 
-                        <li class="nav-item">
-                            <a href="{{route('directorate.group.index')}}"
-                               class="{{ Route::is('directorate.group.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Group</p>
-                            </a>
-                        </li>
+                            <li class="nav-item">
+                                <a href="{{route('directorate.group.index')}}"
+                                   class="{{ Route::is('directorate.group.index') ? 'active' : '' }} nav-link">
+                                    <i class="far fa-circle nav-icon text-green"></i>
+                                    <p>Group</p>
+                                </a>
+                            </li>
 
-                        <li class="nav-item">
-                            <a href="{{route('directorate.sub-group.index')}}"
-                               class="{{ Route::is('directorate.sub-group.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Sub Group</p>
-                            </a>
-                        </li>
+                            <li class="nav-item">
+                                <a href="{{route('directorate.sub-group.index')}}"
+                                   class="{{ Route::is('directorate.sub-group.index') ? 'active' : '' }} nav-link">
+                                    <i class="far fa-circle nav-icon text-green"></i>
+                                    <p>Sub Group</p>
+                                </a>
+                            </li>
 
-                        <li class="nav-item">
-                            <a href="{{route('directorate.class.index')}}"
-                               class="{{ Route::is('directorate.class.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Class</p>
-                            </a>
-                        </li>
+                            <li class="nav-item">
+                                <a href="{{route('directorate.class.index')}}"
+                                   class="{{ Route::is('directorate.class.index') ? 'active' : '' }} nav-link">
+                                    <i class="far fa-circle nav-icon text-green"></i>
+                                    <p>Class</p>
+                                </a>
+                            </li>
 
-                        <li class="nav-item">
-                            <a href="{{route('directorate.article.index')}}"
-                               class="{{ Route::is('directorate.article.index') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Article</p>
-                            </a>
-                        </li>
+                            <li class="nav-item">
+                                <a href="{{route('directorate.article.index')}}"
+                                   class="{{ Route::is('directorate.article.index') ? 'active' : '' }} nav-link">
+                                    <i class="far fa-circle nav-icon text-green"></i>
+                                    <p>Article</p>
+                                </a>
+                            </li>
 
-                        <li class="nav-item">
-                            <a href="{{route('directorate.item.index')}}"
-                               class="{{ Route::is('directorate.item.*') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Items</p>
-                            </a>
-                        </li>
+                            <li class="nav-item">
+                                <a href="{{route('directorate.item.index')}}"
+                                   class="{{ Route::is('directorate.item.*') ? 'active' : '' }} nav-link">
+                                    <i class="far fa-circle nav-icon text-green"></i>
+                                    <p>Items</p>
+                                </a>
+                            </li>
 
-                    </ul>
-                </li>
+                        </ul>
+                    </li>
+                @endif
+
                 <li class="nav-item">
                     <a href="#" class="nav-link">
                         <i class="nav-icon fas fa-folder-open"></i>
