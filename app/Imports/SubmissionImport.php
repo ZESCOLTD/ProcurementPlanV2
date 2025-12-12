@@ -163,52 +163,50 @@ class SubmissionImport implements ToModel,
             $data['user_department'] = trim($data['user_department']);
         }
 
-if (isset($data['tender_advertised_at'])) {
+        if (isset($data['tender_advertised_at'])) {
 
-    $value = trim($data['tender_advertised_at']);
+            $value = trim($data['tender_advertised_at']);
 
-    try {
-        $date = \DateTime::createFromFormat('d M Y', $value);
-        if ($date === false) {
-            throw new \Exception('Invalid date format or misspelled month.');
+            try {
+                $date = \DateTime::createFromFormat('d M Y', $value);
+                if ($date === false) {
+                    throw new \Exception('Invalid date format or misspelled month.');
+                }
+                $data['tender_advertised_at'] = $date->format('Y-m-d');
+            } catch (\Exception $e) {
+                $converted_date = date('Y-m-d', strtotime($value));
+                $default_date_1 = date('Y-m-d', strtotime('1900-01-01'));
+                $default_date_2 = date('Y-m-d', strtotime('1970-01-01'));
+
+                if ($converted_date == $default_date_1 || $converted_date == $default_date_2) {
+                    $data['tender_advertised_at'] = false;
+                } else {
+                    $data['tender_advertised_at'] = $converted_date;
+                }
+            }
         }
-        $data['tender_advertised_at'] = $date->format('Y-m-d');
-    } catch (\Exception $e) {
-        $converted_date = date('Y-m-d', strtotime($value));
-        $default_date_1 = date('Y-m-d', strtotime('1900-01-01'));
-        $default_date_2 = date('Y-m-d', strtotime('1970-01-01'));
-
-        if ($converted_date == $default_date_1 || $converted_date == $default_date_2) {
-            $data['tender_advertised_at'] = false;
-        } else {
-            $data['tender_advertised_at'] = $converted_date;
-        }
-    }
-}
 
         if (isset($data['contract_execution_at'])) {
 
             $value = trim($data['contract_execution_at']);
 
             try {
-                $data['contract_execution_at'] = Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
-            } catch (\ErrorException $e) {
-                //throw ValidationException::withMessages(['floatation_date' => 'The Floatation Date must be a date']);
-
+                $date = \DateTime::createFromFormat('d M Y', $value);
+                if ($date === false) {
+                    throw new \Exception('Invalid date format or misspelled month.');
+                }
+                $data['contract_execution_at'] = $date->format('Y-m-d');
+            } catch (\Exception $e) {
                 $converted_date = date('Y-m-d', strtotime($value));
                 $default_date_1 = date('Y-m-d', strtotime('1900-01-01'));
                 $default_date_2 = date('Y-m-d', strtotime('1970-01-01'));
 
-                if ($converted_date == $default_date_1) {
-                    $data['contract_execution_at'] = false;
-                } elseif ($converted_date == $default_date_2) {
+                if ($converted_date == $default_date_1 || $converted_date == $default_date_2) {
                     $data['contract_execution_at'] = false;
                 } else {
                     $data['contract_execution_at'] = $converted_date;
                 }
             }
-
-
         }
 
         if (isset($data['contract_completion_at'])) {
@@ -216,25 +214,24 @@ if (isset($data['tender_advertised_at'])) {
             $value = trim($data['contract_completion_at']);
 
             try {
-                $data['contract_completion_at'] = Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
-            } catch (\ErrorException $e) {
-                //throw ValidationException::withMessages(['floatation_date' => 'The Floatation Date must be a date']);
-
+                $date = \DateTime::createFromFormat('d M Y', $value);
+                if ($date === false) {
+                    throw new \Exception('Invalid date format or misspelled month.');
+                }
+                $data['contract_completion_at'] = $date->format('Y-m-d');
+            } catch (\Exception $e) {
                 $converted_date = date('Y-m-d', strtotime($value));
                 $default_date_1 = date('Y-m-d', strtotime('1900-01-01'));
                 $default_date_2 = date('Y-m-d', strtotime('1970-01-01'));
 
-                if ($converted_date == $default_date_1) {
-                    $data['contract_completion_at'] = false;
-                } elseif ($converted_date == $default_date_2) {
+                if ($converted_date == $default_date_1 || $converted_date == $default_date_2) {
                     $data['contract_completion_at'] = false;
                 } else {
                     $data['contract_completion_at'] = $converted_date;
                 }
             }
-
-
         }
+
 
 
         return $data;
