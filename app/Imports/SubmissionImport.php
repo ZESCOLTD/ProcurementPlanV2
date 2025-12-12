@@ -123,6 +123,7 @@ class SubmissionImport implements ToModel,
                 'created_by_cc_name' => Auth::user()->cc_name,
                 'created_by_directorate' => Auth::user()->directorate,
                 'created_by_functional_section' => Auth::user()->functional_section,
+                'user_department' => trim($row['user_department']),
             ]);
     }
 
@@ -156,6 +157,10 @@ class SubmissionImport implements ToModel,
 
         if (isset($data['duration'])) {
             $data['duration'] = trim($data['duration']);
+        }
+
+        if (isset($data['user_department'])) {
+            $data['user_department'] = trim($data['user_department']);
         }
 
         if (isset($data['tender_advertised_at'])) {
@@ -259,6 +264,7 @@ class SubmissionImport implements ToModel,
             '*.bu_name' => ['nullable', 'string',],
             '*.cc_code' => ['required', 'numeric', 'exists:budget_system.organogram_mapping_view,cc_code'],
             '*.cc_name' => ['nullable', 'string'],
+            '*.user_department' => ['nullable', 'string'],
 //                Rule::unique('users')->ignore($user->id)->where(function ($query) {
 //                    $query->where('account_id', 1);
 //                })]
