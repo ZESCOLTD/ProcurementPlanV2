@@ -33,6 +33,7 @@ Breadcrumbs::for('budget.edit', function ($trail, \App\Models\Budget $budget) {
 });
 
 
+//CORPORATE
 Breadcrumbs::for('corporate.group.index', function ($trail) {
     $trail->push('Corporate Group', route('corporate.group.index'));
 });
@@ -68,7 +69,45 @@ Breadcrumbs::for('corporate.group.codeGroup.sub-group.codeSubGroup.class.codeCla
 Breadcrumbs::for('corporate.item.index', function ($trail) {
     $trail->push('Corporate Items', route('corporate.item.index'));
 });
+//END OF CORPORATE
 
+//SUBMISSION CORPORATE
+Breadcrumbs::for('submission.corporate.group.index', function ($trail) {
+    $trail->push('Submissions Corporate Group', route('submission.corporate.group.index'));
+});
+Breadcrumbs::for('submission.corporate.group.codeGroup.sub-group.index', function ($trail,$codeGroup) {
+    $trail->push('Submissions Corporate Group Drilldown', route('submission.corporate.group.codeGroup.sub-group.index',$codeGroup));
+});
+
+
+Breadcrumbs::for('submission.corporate.sub-group.index', function ($trail) {
+    $trail->push('Submissions Corporate Sub-Group', route('submission.corporate.sub-group.index'));
+});
+Breadcrumbs::for('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.index', function ($trail,$codeGroup, $codeSubGroup) {
+    $trail->push('Submissions Corporate Sub-Group Drilldown', route('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.index',[$codeGroup,$codeSubGroup]));
+});
+
+
+Breadcrumbs::for('submission.corporate.class.index', function ($trail) {
+    $trail->push('Submissions Corporate Class', route('submission.corporate.class.index'));
+});
+Breadcrumbs::for('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index', function ($trail,$codeGroup, $codeSubGroup,$codeClass) {
+    $trail->push('Submissions Corporate Class Drilldown', route('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index',[$codeGroup, $codeSubGroup,$codeClass]));
+});
+
+
+Breadcrumbs::for('submission.corporate.article.index', function ($trail) {
+    $trail->push('Submissions Corporate Article', route('submission.corporate.article.index'));
+});
+Breadcrumbs::for('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index', function ($trail, $codeGroup, $codeSubGroup,$codeClass,$codeArticle) {
+    $trail->push('Submissions Corporate Article Drilldown', route('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index', [$codeGroup, $codeSubGroup,$codeClass,$codeArticle]));
+});
+
+
+Breadcrumbs::for('submission.corporate.item.index', function ($trail) {
+    $trail->push('Corporate Items', route('submission.corporate.item.index'));
+});
+//END OF SUBMISSION CORPORATE
 
 //DIRECTORATE
 Breadcrumbs::for('directorate.group.index', function ($trail) {
@@ -204,8 +243,6 @@ Breadcrumbs::for('schedule.article.edit', function ($trail, \App\Models\Schedule
     $trail->push('Schedule Article', route('schedule.article.index'));
     $trail->push('Edit', route('schedule.article.edit', $scheduleArticle));
 });
-
-
 Breadcrumbs::for('submission.article.index', function ($trail) {
     $trail->push('Submission Article', route('submission.article.index'));
 });

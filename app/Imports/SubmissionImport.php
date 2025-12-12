@@ -163,74 +163,54 @@ class SubmissionImport implements ToModel,
             $data['user_department'] = trim($data['user_department']);
         }
 
-        if (isset($data['tender_advertised_at'])) {
 
+
+        if (isset($data['tender_advertised_at'])) {
             $value = trim($data['tender_advertised_at']);
 
-            try {
-                $date = \DateTime::createFromFormat('d M Y', $value);
-                if ($date === false) {
-                    throw new \Exception('Invalid date format or misspelled month.');
-                }
-                $data['tender_advertised_at'] = $date->format('Y-m-d');
-            } catch (\Exception $e) {
-                $converted_date = date('Y-m-d', strtotime($value));
-                $default_date_1 = date('Y-m-d', strtotime('1900-01-01'));
-                $default_date_2 = date('Y-m-d', strtotime('1970-01-01'));
-
-                if ($converted_date == $default_date_1 || $converted_date == $default_date_2) {
-                    $data['tender_advertised_at'] = false;
-                } else {
-                    $data['tender_advertised_at'] = $converted_date;
-                }
+            // Check if the value is numeric (Excel serial date)
+            if (is_numeric($value)) {
+                $parsed = Carbon::createFromFormat('Y-m-d', Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value))->format('Y-m-d'));
+            } else {
+                $parsed = $this->parseStrictDate($value);
             }
+
+
+            // keep false so Laravel validator can catch it
+            $data['tender_advertised_at'] = $parsed ?? false;
         }
 
         if (isset($data['contract_execution_at'])) {
-
             $value = trim($data['contract_execution_at']);
 
-            try {
-                $date = \DateTime::createFromFormat('d M Y', $value);
-                if ($date === false) {
-                    throw new \Exception('Invalid date format or misspelled month.');
-                }
-                $data['contract_execution_at'] = $date->format('Y-m-d');
-            } catch (\Exception $e) {
-                $converted_date = date('Y-m-d', strtotime($value));
-                $default_date_1 = date('Y-m-d', strtotime('1900-01-01'));
-                $default_date_2 = date('Y-m-d', strtotime('1970-01-01'));
-
-                if ($converted_date == $default_date_1 || $converted_date == $default_date_2) {
-                    $data['contract_execution_at'] = false;
-                } else {
-                    $data['contract_execution_at'] = $converted_date;
-                }
+            // Check if the value is numeric (Excel serial date)
+            if (is_numeric($value)) {
+                $parsed = Carbon::createFromFormat('Y-m-d', Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value))->format('Y-m-d'));
+            } else {
+                $parsed = $this->parseStrictDate($value);
             }
+
+
+            // keep false so Laravel validator can catch it
+            $data['contract_execution_at'] = $parsed ?? false;
         }
+
 
         if (isset($data['contract_completion_at'])) {
-
             $value = trim($data['contract_completion_at']);
 
-            try {
-                $date = \DateTime::createFromFormat('d M Y', $value);
-                if ($date === false) {
-                    throw new \Exception('Invalid date format or misspelled month.');
-                }
-                $data['contract_completion_at'] = $date->format('Y-m-d');
-            } catch (\Exception $e) {
-                $converted_date = date('Y-m-d', strtotime($value));
-                $default_date_1 = date('Y-m-d', strtotime('1900-01-01'));
-                $default_date_2 = date('Y-m-d', strtotime('1970-01-01'));
-
-                if ($converted_date == $default_date_1 || $converted_date == $default_date_2) {
-                    $data['contract_completion_at'] = false;
-                } else {
-                    $data['contract_completion_at'] = $converted_date;
-                }
+            // Check if the value is numeric (Excel serial date)
+            if (is_numeric($value)) {
+                $parsed = Carbon::createFromFormat('Y-m-d', Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value))->format('Y-m-d'));
+            } else {
+                $parsed = $this->parseStrictDate($value);
             }
+
+
+            // keep false so Laravel validator can catch it
+            $data['contract_completion_at'] = $parsed ?? false;
         }
+
 
 
 
@@ -251,7 +231,7 @@ class SubmissionImport implements ToModel,
             '*.quantity' => ['required', 'numeric'],
             '*.unit_cost' => ['required', 'numeric'],
             '*.budget_amount' => ['required', 'numeric'],
-            '*.tender_advertised_at' => ['required', 'date'],
+            '*.tender_advertised_at' => ['required', 'date:Y-m-d',],
             '*.contract_execution_at' => ['required', 'date',],
             '*.contract_completion_at' => ['required', 'date',],
             '*.duration' => ['required', 'numeric'],
@@ -286,19 +266,49 @@ class SubmissionImport implements ToModel,
             'budget_amount.required' => 'The Budget Amount is required.',
             'budget_amount.numeric' => 'The Budget Amount must be numeric.',
 
-            'tender_advertised_at.required' => 'The tender advertised Date is required.',
-            'tender_advertised_at.date' => 'The tender advertised Date must be a date. The format is: Day Month Year e.g. 10 Feb 2022',
+            'tender_advertised_at.required' => 'The Tender Advertised Date is required.',
+            'tender_advertised_at.date' => 'The Tender Advertised Date must be a date. Date must be in format DD/MM/YYYY or D Month YYYY (e.g. 01/01/2026 or 1 January 2026)',
             //'floatation_date.date_format' => 'The Floatation Date does not match the format Day Month Year i.e 4 April 2004.',
 
-            'contract_execution_at.required' => 'The contract execution Date is required.',
-            'contract_execution_at.date' => 'The contract execution Date must be a date. The format is: Day Month Year e.g. 10 Feb 2022',
+            'contract_execution_at.required' => 'The Contract Execution Date is required.',
+            'contract_execution_at.date' => 'The Contract Execution Date must be a date. Date must be in format DD/MM/YYYY or D Month YYYY (e.g. 01/01/2026 or 1 January 2026)',
 
-            'contract_completion_at.required' => 'The contract completion Date is required.',
-            'contract_completion_at.date' => 'The contract completion Date must be a date. The format is: Day Month Year e.g. 10 Feb 2022',
+            'contract_completion_at.required' => 'The Contract Completion Date is required.',
+            'contract_completion_at.date' => 'The Contract Completion Date must be a date. Date must be in format DD/MM/YYYY or D Month YYYY (e.g. 01/01/2026 or 1 January 2026)',
 
             'duration.required' => 'The Contract Duration is required.',
             'duration.numeric' => 'The Contract Duration must be numeric.',
         ];
+    }
+
+    private function parseStrictDate(?string $value): ?string
+    {
+        if (!$value) {
+            return null;
+        }
+
+        $value = trim($value);
+
+
+        $formats = [
+            'd/m/Y',     // 01/01/2026
+            'j F Y',     // 1 January 2026
+        ];
+
+        foreach ($formats as $format) {
+            $date = \DateTime::createFromFormat($format, $value);
+
+            if ($date !== false) {
+                $errors = \DateTime::getLastErrors();
+
+                // Ensure strict match (no partial parsing)
+                if ($errors['warning_count'] === 0 && $errors['error_count'] === 0) {
+                    return $date->format('Y-m-d'); // normalize
+                }
+            }
+        }
+
+        return null; // invalid date
     }
 
     public function batchSize(): int
@@ -311,12 +321,4 @@ class SubmissionImport implements ToModel,
         return 500;
     }
 
-    public function transformDate($value, $format = 'Y-m-d')
-    {
-        try {
-            return Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
-        } catch (\ErrorException $e) {
-            throw ValidationException::withMessages(['floatation_date' => 'The Floatation Date must be a date. The date format is Day Month Year ie 10 February 2022']);
-        }
-    }
 }

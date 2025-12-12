@@ -50,6 +50,25 @@ Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(functio
     Route::get('/corporate/item/index', App\Http\Livewire\AggregationCorporate\Item\ItemIndex::class)->name('corporate.item.index');
 });
 
+Route::middleware(['auth','needs.budget'])->prefix('submission-aggregation')->group(function () {
+    Route::get('/corporate/group/index', App\Http\Livewire\SubmissionAggregationCorporate\Group\GroupIndex::class)->name('submission.corporate.group.index');
+    Route::get('/corporate/group/{codeGroup}/sub-group/index', App\Http\Livewire\SubmissionAggregationCorporate\SubGroup\SubGroupIndex::class)->name('submission.corporate.group.codeGroup.sub-group.index');
+    Route::get('/corporate/group/{codeGroup}/sub-group/{codeSubGroup}/class/index', App\Http\Livewire\SubmissionAggregationCorporate\Class\ClassIndex::class)
+        ->name('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.index');
+
+    Route::get('/corporate/sub-group/index', App\Http\Livewire\SubmissionAggregationCorporate\SubGroup\SubGroupIndex::class)->name('submission.corporate.sub-group.index');
+
+    Route::get('/corporate/class/index', App\Http\Livewire\SubmissionAggregationCorporate\Class\ClassIndex::class)->name('submission.corporate.class.index');
+    Route::get('/corporate/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/index', App\Http\Livewire\SubmissionAggregationCorporate\Article\ArticleIndex::class)
+        ->name('corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index');
+
+    Route::get('/corporate/article/index', App\Http\Livewire\SubmissionAggregationCorporate\Article\ArticleIndex::class)->name('submission.corporate.article.index');
+//    Route::get('/corporate/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/{codeArticle}/item/index', App\Http\Livewire\AggregationCorporate\Item\ItemIndex::class)
+//        ->name('corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index');
+
+//    Route::get('/corporate/item/index', App\Http\Livewire\AggregationCorporate\Item\ItemIndex::class)->name('corporate.item.index');
+});
+
 Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(function () {
     Route::get('/directorate/group/index', App\Http\Livewire\AggregationDirectorate\Group\GroupIndex::class)->name('directorate.group.index');
     Route::get('/directorate/group/{codeGroup}/sub-group/index', App\Http\Livewire\AggregationDirectorate\SubGroup\SubGroupIndex::class)->name('directorate.group.codeGroup.sub-group.index');
