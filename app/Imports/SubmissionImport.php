@@ -167,8 +167,11 @@ class SubmissionImport implements ToModel,
 
             $value = trim($data['tender_advertised_at']);
 
+
+
             try {
-                $data['tender_advertised_at'] = Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
+//                $data['tender_advertised_at'] = Carbon::instance(\PhpOffice\PhpSpreadsheet\Shared\Date::excelToDateTimeObject($value));
+                $date = Carbon::parse($value);
             } catch (\ErrorException $e) {
                 //throw ValidationException::withMessages(['floatation_date' => 'The Floatation Date must be a date']);
 
