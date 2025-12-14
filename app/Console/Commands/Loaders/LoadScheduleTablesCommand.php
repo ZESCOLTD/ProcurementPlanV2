@@ -22,43 +22,6 @@ class LoadScheduleTablesCommand extends Command
     public function handle()
     {
 
-//        ProcurementPlanArticleBUCCView::orderBy('article_code')
-//            ->chunk(500, function ($rows) {
-//
-//                \DB::transaction(function () use ($rows) {
-//                    foreach ($rows as $item) {
-//                        $test = ProcurementPlanArticleBUCC::updateOrCreate(
-//                            [
-//                                'article_code' => $item->article_code,
-//                                'annual_tag' => $item->annual_tag
-//                            ],
-//                            $item->toArray()
-//                        );
-//
-//                        Log::info($test);
-//                    }
-//                });
-//
-//            });
-
-
-//        ProcurementPlanArticleDirectorateView::orderBy('article_code')
-//            ->chunk(500, function ($rows) {
-//                \DB::transaction(function () use ($rows) {
-//                    foreach ($rows as $item) {
-//                        ProcurementPlanArticleDirectorate::updateOrCreate(
-//                            [
-//                                'article_code' => $item->article_code,
-//                                'annual_tag' => $item->annual_tag
-//                            ],
-//                            $item->toArray()
-//                        );
-//                    }
-//                });
-//
-//            });
-
-
         AggregationCorporateArticle::orderBy('article_code')
             ->chunk(500, function ($rows) {
                 \DB::transaction(function () use ($rows) {

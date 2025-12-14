@@ -14,6 +14,10 @@ return new class extends Migration {
             $table->integer('annual_tag')->index();
             $table->integer('version')->nullable()->index();
             $table->integer('expense_type_id')->nullable();
+
+            $table->string('procurement_description')->nullable();
+            $table->string('schedule_level')->nullable();
+
             $table->string('article_code')->index();
             $table->string('article_description')->nullable();
             $table->string('unit_of_measure')->nullable();
@@ -29,6 +33,7 @@ return new class extends Migration {
 
             $table->decimal('quantity',20,2)->default(0);
             $table->string('currency')->nullable();
+            $table->decimal('unit_cost',20,2)->default(0);
             $table->decimal('budget_amount',20,2)->default(0);
 
             $table->string('procurement_method')->nullable();

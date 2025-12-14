@@ -2,8 +2,8 @@
 
 namespace App\Console\Commands;
 
+use App\Models\BudgetSystem\BudgetSystemJVLocal;
 use App\Models\BudgetSystemJV;
-use App\Models\BudgetSystemJVLocal;
 use App\Models\JVitem;
 use App\Models\OrganogramMappingView;
 use Illuminate\Console\Command;
@@ -43,14 +43,14 @@ class LoadAccountBased extends Command
     public function handle()
     {
        $rows = BudgetSystemJVLocal::whereNotNull('account_code')
-           ->where('budget_id', 105)
+           ->where('budget_id', 205)
            ->count();
 
         $bar = $this->output->createProgressBar($rows);
         $bar->start();
 
         BudgetSystemJVLocal::orderBy('account_code')
-            ->where('budget_id', 105)
+            ->where('budget_id', 205)
             ->chunk(500, function ($rows) use ($bar) {
 
                 \DB::transaction(function () use ($bar, $rows) {
