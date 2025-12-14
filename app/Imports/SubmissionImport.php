@@ -62,7 +62,7 @@ class SubmissionImport implements ToModel,
             //->where('name',$row['SOURCE OF FUNDS'])
             ->first();
 
-        return Submission::create(
+        return new Submission(
 //            [
 ////                'annual_tag' => now()->format('Y'),
 ////                'version' => 1,
