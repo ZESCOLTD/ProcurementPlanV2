@@ -8,8 +8,10 @@ use App\Models\FundSource;
 use App\Models\Submission;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
+use Illuminate\Validation\Validator;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\SkipsErrors;
 use Maatwebsite\Excel\Concerns\SkipsFailures;
@@ -93,7 +95,7 @@ class SubmissionImport implements ToModel,
 
                 'quantity' => (int)$this->trimText($row['quantity']),
                 'unit_cost' => (double)$this->trimText($row['unit_cost']),
-                'budget_amount' => (double)$this->trimText($row['budget_amount']),
+                'budget_amount' => number_format((float)$this->trimText($row['budget_amount']), 2, '.', ''),
 
                 'tender_advertised_at' => $this->trimText($row['tender_advertised_at']),
                 'contract_execution_at' => $this->trimText($row['contract_execution_at']),
@@ -117,13 +119,18 @@ class SubmissionImport implements ToModel,
             ]);
     }
 
+
+    /**
+     * We store normalized rows here so the closure rule can see the full composite values.
+     */
+    protected array $rows = [];
+
     public function prepareForValidation($data, $index)
     {
 
         if (isset($data['procurement_description'])) {
             $data['procurement_description'] = trim($data['procurement_description']);
         }
-
 
         if (isset($data['capex_budget_id'])) {
             $data['capex_budget_id'] = trim($data['capex_budget_id']);
@@ -142,7 +149,8 @@ class SubmissionImport implements ToModel,
         }
 
         if (isset($data['budget_amount'])) {
-            $data['budget_amount'] = trim($data['budget_amount']);
+//            $data['budget_amount'] = trim($data['budget_amount']);
+            $data['budget_amount'] = number_format((float)trim($data['budget_amount']), 2, '.', '');
         }
 
         if (isset($data['duration'])) {
@@ -200,8 +208,20 @@ class SubmissionImport implements ToModel,
             $data['contract_completion_at'] = $parsed ?? false;
         }
 
+        $row = [
+            'bu_code' => $this->trimText($data['bu_code'] ?? ''),
+            'cc_code' => $this->trimText($data['cc_code'] ?? ''),
+            'article_code' => $this->trimText($data['article_code'] ?? ''),
+            'budget_amount' => (double)$this->trimText($data['budget_amount'] ?? 0),
+        ];
 
-        return $data;
+        $this->rows[(int)$index] = $row;
+
+        // Return normalized data so validation + model() see consistent values
+        return array_merge($data, $row);
+
+
+//        return $data;
     }
 
     public function rules(): array
@@ -210,7 +230,31 @@ class SubmissionImport implements ToModel,
         return [
             '*.procurement_description' => ['required', 'string'],
 //            '*.procurement_description' => ['required','string','unique:procurement_plans,procurement_description'],
-            '*.article_code' => ['required', 'string', 'exists:oracle_phris.articles_view,code_article'],
+            '*.article_code' => ['required', 'string', 'exists:oracle_phris.articles_view,code_article',
+                function ($attribute, $value, $fail) {
+                    // $attribute looks like "3.article_code"
+                    $index = (int)explode('.', $attribute)[0];
+
+                    // We can't access all rows here directly, BUT we can still query DB
+                    // using values from the current row IF we store them during prepareForValidation.
+                    $row = $this->rows[$index] ?? null;
+
+                    if (!$row) {
+                        return; // can't validate this row
+                    }
+
+                    $exists = DB::table('submissions')
+                        ->where('bu_code', $row['bu_code'])
+                        ->where('cc_code', $row['cc_code'])
+                        ->where('article_code', $row['article_code'])
+                        ->where('budget_amount', $row['budget_amount'])
+                        ->exists();
+
+                    if ($exists) {
+                        $fail('Duplicate entry detected for BU, CC, Article Code and Budget Amount.');
+                    }
+                }
+            ],
 //            '*.source_of_funds' => ['required','string','exists:fund_source,name'],
             '*.source_of_funds' => ['required', 'string'],
 //            '*.location' => ['nullable', 'string'],
@@ -234,6 +278,34 @@ class SubmissionImport implements ToModel,
         ];
     }
 
+
+    public function withValidator(Validator $validator)
+    {
+        $validator->after(function ($validator) {
+
+            $seen = [];
+
+            foreach ($this->rows as $index => $row) {
+                $key = implode('|', [
+                    $this->trimText($row['bu_code']),
+                    $this->trimText($row['cc_code']),
+                    $this->trimText($row['article_code']),
+                    (double)$this->trimText($row['budget_amount']),
+                ]);
+
+//                if (isset($seen[$key])) {
+//                    $validator->errors()->add(
+//                        "{$index}.article_code",
+//                        "Duplicate entry found within the uploaded file."
+//                    );
+//                }
+
+                $seen[$key] = true;
+            }
+        });
+    }
+
+
     public function customValidationMessages()
     {
         return [
@@ -246,11 +318,9 @@ class SubmissionImport implements ToModel,
             'article_code.string' => 'The Article Code is invalid.',
             'article_code.exists' => 'The Article Code does not exist.',
 
-
             'source_of_funds.required' => 'The Source of Funds is required.',
             'source_of_funds.string' => 'The Source of Funds must be alphanumeric.',
             'source_of_funds.exists' => 'The Source of Funds must be either ZESCO or LOAN.',
-
 
             'budget_amount.required' => 'The Budget Amount is required.',
             'budget_amount.numeric' => 'The Budget Amount must be numeric.',
