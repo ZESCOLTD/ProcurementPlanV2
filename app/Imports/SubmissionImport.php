@@ -62,68 +62,58 @@ class SubmissionImport implements ToModel,
             //->where('name',$row['SOURCE OF FUNDS'])
             ->first();
 
-        return Submission::updateOrCreate(
+        return Submission::create(
+//            [
+////                'annual_tag' => now()->format('Y'),
+////                'version' => 1,
+//                'bu_code' => $this->trimText($row['bu_code']),
+//                'cc_code' => $this->trimText($row['cc_code']),
+//
+//                'article_code' => $this->trimText($row['article_code']),
+//                'budget_amount' => (double)trim($row['budget_amount']),
+//            ],
             [
                 'annual_tag' => now()->format('Y'),
                 'version' => 1,
-                'bu_code' => trim($row['bu_code']),
-                'cc_code' => trim($row['cc_code']),
+                'procurement_description' => $this->sanitizeText($row['procurement_description']),
 
-                'article_code' => trim($row['article_code']),
-                'budget_amount' => (double)trim($row['budget_amount']),
-            ],
-            [
-                'annual_tag' => now()->format('Y'),
-                'version' => 1,
-                'procurement_description' => isset($row['procurement_description']) ? str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['procurement_description'])))) ?? null : null,
-//            'expense_type_id' => $foundExpenseType->id ?? null,
-//            'asset_category' => isset($row['asset_category']) ? str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['asset_category'])))) ?? null: null,
-//            'asset_segment' => isset($row['asset_segment']) ? str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['asset_segment'])))) ?? null: null,
-//            'capex_budget_id' => isset($row['capex_budget_id']) ? str_replace('"', '``', str_replace("'", "`", trim($row['capex_budget_id']))) ?? null: null,
-
-//            'project_status' => isset($row['asset_category']) ? str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['project_status'])))) ?? null: null,
-//            'project_code' => isset($row['asset_category']) ? str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['project_code'])))) ?? null: null,
-
-                'article_code' => trim($row['article_code']),
-                'article_description' => trim($row['article_code']) != null ? $foundArticle->description ?? null : null,
-                'code_group' => trim($foundArticle->code_group ?? null),
-                'code_group_description' => trim($foundArticle->code_group_description ?? null),
-                'code_subgroup' => trim($foundArticle->code_subgroup ?? null),
-                'code_sub_group_description' => trim($foundArticle->code_sub_group_description ?? null),
-                'code_class' => trim($foundArticle->code_class ?? null),
-                'code_class_description' => trim($foundArticle->code_class_description ?? null),
+                'article_code' => $this->sanitizeText($row['article_code']),
+                'article_description' => $this->trimText($row['article_code']) != null ? $this->sanitizeText(strtoupper($foundArticle->description)) : null,
+                'code_group' => $this->trimText($foundArticle->code_group ?? null),
+                'code_group_description' => $this->sanitizeText($foundArticle->code_group_description ?? null),
+                'code_subgroup' => $this->trimText($foundArticle->code_subgroup ?? null),
+                'code_sub_group_description' => $this->sanitizeText($foundArticle->code_sub_group_description ?? null),
+                'code_class' => $this->trimText($foundArticle->code_class ?? null),
+                'code_class_description' => $this->sanitizeText($foundArticle->code_class_description ?? null),
 
                 'price_map' => trim($foundArticle->price_map ?? 0),
                 'unit_of_measure' => trim($foundArticle->unit_of_measure ?? null),
 
-                'funding_source' => $foundFundSource->name ?? null,
+                'funding_source' => $this->trimText($row['source_of_funds']),
 
-                'quantity' => (int)trim($row['quantity']),
-                'unit_cost' => (double)trim($row['unit_cost']),
-                'budget_amount' => (double)trim($row['budget_amount']),
-                //'floatation_date' =>  $this->transformDate($row['floatation_date']) ?? null,
-                'tender_advertised_at' => trim($row['tender_advertised_at']),
-                'contract_execution_at' => trim($row['contract_execution_at']),
-                'contract_duration' => (int)trim($row['duration']),
-                'contract_completion_at' => trim($row['contract_completion_at']),
+                'quantity' => (int)$this->trimText($row['quantity']),
+                'unit_cost' => (double)$this->trimText($row['unit_cost']),
+                'budget_amount' => (double)$this->trimText($row['budget_amount']),
 
-                'bu_code' => trim($row['bu_code']),
+                'tender_advertised_at' => $this->trimText($row['tender_advertised_at']),
+                'contract_execution_at' => $this->trimText($row['contract_execution_at']),
+                'contract_duration' => (int)$this->trimText($row['duration']),
+                'contract_completion_at' => $this->trimText($row['contract_completion_at']),
+
+                'bu_code' => $this->trimText($row['bu_code']),
                 'bu_name' => OrganogramMappingView::where('bu_code', trim($row['bu_code']))->value('bu_description') ?? null,
-                'cc_code' => trim($row['cc_code']),
+                'cc_code' => $this->trimText($row['cc_code']),
                 'cc_name' => OrganogramMappingView::where('cc_code', trim($row['cc_code']))->value('cc_description') ?? null,
-                'directorate' => Auth::user()->directorate,
-                'location' => str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['location'] ?? Auth::user()->location)))),
-                'functional_section' => str_replace('"', '``', str_replace("'", "`", trim(strtoupper($row['functional_section'] ?? Auth::user()->functional_section)))),
+                'user_department' => $this->sanitizeText($row['user_department']),
 
-                'created_by_man_no' => Auth::user()->man_no,
-                'created_by_name' => Auth::user()->name,
-                'created_by_bu_code' => Auth::user()->bu_code,
-                'created_by_bu_name' => Auth::user()->bu_name,
-                'created_by_cc_code' => Auth::user()->cc_code,
-                'created_by_cc_name' => Auth::user()->cc_name,
-                'created_by_directorate' => Auth::user()->directorate,
-                'created_by_functional_section' => Auth::user()->functional_section,
-                'user_department' => trim($row['user_department']),
+                'created_by_man_no' => Auth::user()->man_no ?? null,
+                'created_by_name' => Auth::user()->name ?? null,
+                'created_by_bu_code' => Auth::user()->bu_code ?? null,
+                'created_by_bu_name' => Auth::user()->bu_name ?? null,
+                'created_by_cc_code' => Auth::user()->cc_code ?? null,
+                'created_by_cc_name' => Auth::user()->cc_name ?? null,
+                'created_by_directorate' => Auth::user()->directorate ?? null,
+                'created_by_functional_section' => Auth::user()->functional_section ?? null,
             ]);
     }
 
@@ -162,7 +152,6 @@ class SubmissionImport implements ToModel,
         if (isset($data['user_department'])) {
             $data['user_department'] = trim($data['user_department']);
         }
-
 
 
         if (isset($data['tender_advertised_at'])) {
@@ -212,8 +201,6 @@ class SubmissionImport implements ToModel,
         }
 
 
-
-
         return $data;
     }
 
@@ -226,8 +213,8 @@ class SubmissionImport implements ToModel,
             '*.article_code' => ['required', 'string', 'exists:oracle_phris.articles_view,code_article'],
 //            '*.source_of_funds' => ['required','string','exists:fund_source,name'],
             '*.source_of_funds' => ['required', 'string'],
-            '*.location' => ['nullable', 'string'],
-            '*.functional_section' => ['nullable', 'string'],
+//            '*.location' => ['nullable', 'string'],
+//            '*.functional_section' => ['nullable', 'string'],
             '*.quantity' => ['required', 'numeric'],
             '*.unit_cost' => ['required', 'numeric'],
             '*.budget_amount' => ['required', 'numeric'],
@@ -236,9 +223,9 @@ class SubmissionImport implements ToModel,
             '*.contract_completion_at' => ['required', 'date',],
             '*.duration' => ['required', 'numeric'],
             '*.bu_code' => ['required', 'numeric', 'exists:budget_system.organogram_mapping_view,bu_code'],
-            '*.bu_name' => ['nullable', 'string',],
+//            '*.bu_name' => ['nullable', 'string',],
             '*.cc_code' => ['required', 'numeric', 'exists:budget_system.organogram_mapping_view,cc_code'],
-            '*.cc_name' => ['nullable', 'string'],
+//            '*.cc_name' => ['nullable', 'string'],
             '*.user_department' => ['nullable', 'string'],
 //                Rule::unique('users')->ignore($user->id)->where(function ($query) {
 //                    $query->where('account_id', 1);
@@ -253,6 +240,8 @@ class SubmissionImport implements ToModel,
             'procurement_description.required' => 'The Procurement Description is required.',
             'procurement_description.string' => 'The Procurement Description must be alphanumeric.',
             'procurement_description.unique' => 'The Procurement Description has already been taken.',
+            'bu_code.required' => 'The BU Code is required.',
+            'cc_code.required' => 'The CC Code is required.',
             'article_code.required' => 'The Article Code is required.',
             'article_code.string' => 'The Article Code is invalid.',
             'article_code.exists' => 'The Article Code does not exist.',
@@ -309,6 +298,28 @@ class SubmissionImport implements ToModel,
         }
 
         return null; // invalid date
+    }
+
+    private function trimText($value): ?string
+    {
+        if ($value === null) return null;
+        $value = trim((string)$value);
+        return $value === '' ? null : $value;
+    }
+
+    private function sanitizeText(?string $value): ?string
+    {
+        if ($value === null) {
+            return null;
+        }
+
+        $value = strtoupper(trim($value));
+
+        return str_replace(
+            ["'", "`", "/", "\\", '"', "&"],
+            ["`", "", "", "", "``", ""],
+            $value
+        );
     }
 
     public function batchSize(): int

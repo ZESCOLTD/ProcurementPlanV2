@@ -15,4 +15,9 @@ class Submission extends Model
         'contract_execution_at' => 'date:Y-m-d',
         'contract_completion_at' => 'date:Y-m-d',
     ];
+
+    public $incrementing = true;
+
+    protected $primaryKey = 'id';
+    protected $keyType = 'int';
 }

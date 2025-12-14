@@ -8,7 +8,7 @@ return new class extends Migration {
     public function up(): void
     {
         Schema::create('submissions', function (Blueprint $table) {
-            $table->id();
+            $table->id()->autoIncrement()->startingValue(1);
             $table->string('annual_tag')->index();
             $table->string('version')->index()->default(1);
 
@@ -40,6 +40,7 @@ return new class extends Migration {
             $table->dateTime('contract_completion_at')->nullable();
 
             $table->string('unit_name')->nullable();
+            $table->string('user_department')->nullable();
             $table->string('bu_code')->nullable();
             $table->string('bu_name')->nullable();
             $table->string('cc_code')->nullable();
