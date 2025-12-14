@@ -60,7 +60,7 @@ Route::middleware(['auth','needs.budget'])->prefix('submission-aggregation')->gr
 
     Route::get('/corporate/class/index', App\Http\Livewire\SubmissionAggregationCorporate\Class\ClassIndex::class)->name('submission.corporate.class.index');
     Route::get('/corporate/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/index', App\Http\Livewire\SubmissionAggregationCorporate\Article\ArticleIndex::class)
-        ->name('corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index');
+        ->name('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index');
 
     Route::get('/corporate/article/index', App\Http\Livewire\SubmissionAggregationCorporate\Article\ArticleIndex::class)->name('submission.corporate.article.index');
 //    Route::get('/corporate/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/{codeArticle}/item/index', App\Http\Livewire\AggregationCorporate\Item\ItemIndex::class)

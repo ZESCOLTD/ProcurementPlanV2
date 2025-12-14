@@ -95,7 +95,7 @@
                         <th>currency</th>
                         <th>budget amount</th>
 
-                        <th class="text-center">Action</th>
+{{--                        <th class="text-center">Action</th>--}}
                     </tr>
                     </thead>
                     <tbody>
@@ -117,33 +117,30 @@
 
                             <td>{{$item->article_code ?? "----" }}</td>
                             <td>
-                                <a href="{{route('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index',[$item->code_group,$item->code_subgroup,$item->code_class,$item->article_code])}}">
-                                    {{--                                <a href="{{route('corporate.article.codeArticle.item.index',[$item->article_code])}}">--}}
-                                    {{$item->article_description ?? "----" }}
-                                </a>
+                                {{$item->article_description ?? "----" }}
                             </td>
                             <td>{{$item->quantity ?? "----" }}</td>
                             <td>{{$item->currency ?? "ZMW" }}</td>
                             <td>{{number_format($item->budget_amount,2) ?? "----" }}</td>
 
 
-                            <td class="text-center">
-                                <div class="input-group-prepend">
-                                    <button type="button"
-                                            class="btn btn-outline-success dropdown-toggle"
-                                            data-toggle="dropdown">Action <span class="caret"></span>
-                                    </button>
-                                    <div class="dropdown-menu">
+{{--                            <td class="text-center">--}}
+{{--                                <div class="input-group-prepend">--}}
+{{--                                    <button type="button"--}}
+{{--                                            class="btn btn-outline-success dropdown-toggle"--}}
+{{--                                            data-toggle="dropdown">Action <span class="caret"></span>--}}
+{{--                                    </button>--}}
+{{--                                    <div class="dropdown-menu">--}}
 
-                                        <a class="dropdown-item"
-                                           href="{{route('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index',[$item->code_group,$item->code_subgroup,$item->code_class,$item->article_code])}}">
-                                            {{--                                           href="{{route('corporate.article.codeArticle.item.index',[$item->article_code])}}">--}}
-                                            View Items
-                                        </a>
+{{--                                        <a class="dropdown-item"--}}
+{{--                                           href="{{route('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index',[$item->code_group,$item->code_subgroup,$item->code_class,$item->article_code])}}">--}}
+{{--                                            --}}{{--                                           href="{{route('corporate.article.codeArticle.item.index',[$item->article_code])}}">--}}
+{{--                                            View Items--}}
+{{--                                        </a>--}}
 
-                                    </div>
-                                </div>
-                            </td>
+{{--                                    </div>--}}
+{{--                                </div>--}}
+{{--                            </td>--}}
                         </tr>
                     @empty
                         <tr>

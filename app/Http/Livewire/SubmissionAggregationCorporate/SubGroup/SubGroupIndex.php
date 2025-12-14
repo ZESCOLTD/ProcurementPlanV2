@@ -34,8 +34,8 @@ class SubGroupIndex extends Component
     public function render()
     {
         $dataset = SubmissionAggregationCorporateSubGroup::query()
-            ->where('annual_tag', session()->get('current_budget'))
-            ->where('version', session()->get('version'))
+//            ->where('annual_tag', session()->get('current_budget'))
+//            ->where('version', session()->get('version'))
             ->when($this->codeGroup, function ($query) {
                 return $query
                     ->where('code_group', trim($this->codeGroup));

@@ -7,5 +7,5 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class SubmissionAggregationCorporateGroup extends Model
 {
-    use SoftDeletes;
+    protected $table = 'submission_aggregation_corporate_groups';
 }

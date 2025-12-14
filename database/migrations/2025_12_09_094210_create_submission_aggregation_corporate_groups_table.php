@@ -22,7 +22,7 @@ return new class extends Migration {
             SUM(budget_amount) AS budget_amount
 
             FROM
-                aggregation_corporate_items
+                submissions
             GROUP BY
                 annual_tag,
                 version,

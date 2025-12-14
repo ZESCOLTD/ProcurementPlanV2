@@ -31,7 +31,7 @@ class GroupIndex extends Component
     public function render()
     {
         $dataset = SubmissionAggregationCorporateGroup::query()
-            ->where('annual_tag', session()->get('current_budget'))
+//            ->where('annual_tag', session()->get('current_budget'))
 //            ->where('version', session()->get('version'))
             ->when($this->searchTerm, function ($query) {
                 return $query

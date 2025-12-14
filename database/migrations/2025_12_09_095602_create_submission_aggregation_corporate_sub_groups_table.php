@@ -5,13 +5,38 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration {
-    public function up(): void
+    public function up()
     {
-        Schema::create('submission_aggregation_corporate_sub_groups', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-            $table->softDeletes();
-        });
+        DB::statement("
+        CREATE OR REPLACE VIEW submission_aggregation_corporate_sub_groups
+        AS
+        (
+        SELECT
+            annual_tag,
+            version,
+
+            code_subgroup,
+            code_sub_group_description,
+
+            code_group,
+            code_group_description,
+
+            SUM(quantity) AS quantity,
+            SUM(budget_amount) AS budget_amount
+
+            FROM
+                submissions
+            GROUP BY
+                annual_tag,
+                version,
+
+                code_subgroup,
+                code_sub_group_description,
+
+                code_group,
+                code_group_description
+
+        )");
     }
 
     public function down(): void
