@@ -52,14 +52,14 @@ class ClassIndex extends Component
     public function render()
     {
         $this->groups = ScheduleGroup::select(['code_group', 'code_group_description'])
-            ->where('annual_tag', session()->get('current_budget'))
-            ->where('version', session()->get('version'))
+//            ->where('annual_tag', session()->get('current_budget'))
+//            ->where('version', session()->get('version'))
             ->orderBy('code_group')
             ->get();
 
         $this->subgroups = ScheduleSubGroup::select(['code_subgroup', 'code_sub_group_description'])
-            ->where('annual_tag', session()->get('current_budget'))
-            ->where('version', session()->get('version'))
+//            ->where('annual_tag', session()->get('current_budget'))
+//            ->where('version', session()->get('version'))
             ->when($this->searchTermGroup, function ($query) {
                 return $query
                     ->where('code_group', $this->searchTermGroup);
@@ -74,8 +74,8 @@ class ClassIndex extends Component
                 return $query
                     ->whereNull('updated_by_name');
             })
-            ->where('annual_tag', session()->get('current_budget'))
-            ->where('version', session()->get('version'))
+//            ->where('annual_tag', session()->get('current_budget'))
+//            ->where('version', session()->get('version'))
             ->when($this->searchTermGroup, function ($query) {
                 return $query
                     ->where('code_group', $this->searchTermGroup);

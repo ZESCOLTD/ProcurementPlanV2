@@ -56,14 +56,14 @@ class ArticleIndex extends Component
     {
 
         $this->groups = ScheduleGroup::select(['code_group','code_group_description'])
-            ->where('annual_tag', session()->get('current_budget'))
-            ->where('version', session()->get('version'))
+//            ->where('annual_tag', session()->get('current_budget'))
+//            ->where('version', session()->get('version'))
             ->orderBy('code_group')
             ->get();
 
         $this->subgroups = ScheduleSubGroup::select(['code_subgroup','code_sub_group_description'])
-            ->where('annual_tag', session()->get('current_budget'))
-            ->where('version', session()->get('version'))
+//            ->where('annual_tag', session()->get('current_budget'))
+//            ->where('version', session()->get('version'))
             ->when($this->searchTermGroup, function ($query) {
                 return $query
                     ->where('code_group', $this->searchTermGroup);
@@ -73,8 +73,8 @@ class ArticleIndex extends Component
             ->get();
 
         $this->classes = ScheduleClass::select(['code_class','code_class_description'])
-            ->where('annual_tag', session()->get('current_budget'))
-            ->where('version', session()->get('version'))
+//            ->where('annual_tag', session()->get('current_budget'))
+//            ->where('version', session()->get('version'))
             ->when($this->searchTermGroup, function ($query) {
                 return $query
                     ->where('code_group', $this->searchTermGroup);
@@ -89,8 +89,8 @@ class ArticleIndex extends Component
 
 
         $dataset = ScheduleArticle::query()
-            ->where('annual_tag', session()->get('current_budget'))
-            ->where('version', session()->get('version'))
+//            ->where('annual_tag', session()->get('current_budget'))
+//            ->where('version', session()->get('version'))
             ->when($this->searchTermRefined, function ($query) {
                 return $query
                     ->whereNull('updated_by_name')

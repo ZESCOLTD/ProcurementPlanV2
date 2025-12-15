@@ -5,6 +5,7 @@ namespace App\Http\Livewire\Schedules\SubGroup;
 use App\Exports\ScheduleSubGroupExport;
 use App\Models\AggregationCorporateSubGroup;
 use App\Models\ScheduleSubGroup;
+use App\Models\SubmissionAggregationCorporateSubGroup;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
 use Livewire\WithPagination;
@@ -39,16 +40,16 @@ class SubGroupIndex extends Component
 
     public function render()
     {
-        $groups = AggregationCorporateSubGroup::select(['code_group', 'code_group_description'])
-            ->where('annual_tag', session()->get('current_budget'))
-            ->where('version', session()->get('version'))
+        $groups = SubmissionAggregationCorporateSubGroup::select(['code_group', 'code_group_description'])
+//            ->where('annual_tag', session()->get('current_budget'))
+//            ->where('version', session()->get('version'))
             ->orderBy('code_group')
             ->get();
 
 
         $dataset = ScheduleSubGroup::query()
-            ->where('annual_tag', session()->get('current_budget'))
-            ->where('version', session()->get('version'))
+//            ->where('annual_tag', session()->get('current_budget'))
+//            ->where('version', session()->get('version'))
             ->when($this->searchTermRefined, function ($query) {
                 return $query
                     ->whereNull('updated_by_name');
