@@ -207,6 +207,7 @@
                         <th>currency</th>
                         <th>budget amount</th>
 
+                        <th>schedule level</th>
                         <th>procurement method</th>
                         <th>quarter</th>
                         <th>advertising</th>
@@ -240,7 +241,7 @@
                             <td>{{$item->currency ?? "ZMW" }}</td>
                             <td>{{number_format($item->budget_amount,2) ?? "----" }}</td>
 
-
+                            <td>{{$item->schedule_level ?? "----" }}</td>
                             <td>
                                 {{ $item->procurementMethod->name ?? "----"}}
                             </td>
