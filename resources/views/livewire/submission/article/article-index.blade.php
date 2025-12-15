@@ -134,6 +134,7 @@
 
                         <th>article code</th>
                         <th>article description</th>
+                        <th>procurement description</th>
 
                         <th>quantity</th>
                         <th>unit cost</th>
@@ -171,6 +172,9 @@
                             <td>{{$item->article_code ?? "----" }}</td>
                             <td>
                                 {{$item->article_description ?? "----" }}
+                            </td>
+                            <td>
+                                {{$item->procurement_description ?? "----" }}
                             </td>
 
                             <td>{{$item->quantity ?? "----" }}</td>
