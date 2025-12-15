@@ -139,6 +139,11 @@
                         <th>unit cost</th>
                         <th>budget amount</th>
 
+                        <th>tender advertised at</th>
+                        <th>contract execution at</th>
+                        <th>contract completion at</th>
+                        <th>contract duration</th>
+
                         <th class="text-center">Action</th>
                     </tr>
                     </thead>
@@ -172,6 +177,10 @@
                             <td class="text-nowrap"> ZMW {{number_format($item->unit_cost,2) ?? "----" }}</td>
                             <td class="text-nowrap"> ZMW{{number_format($item->budget_amount,2) ?? "----" }}</td>
 
+                            <td class="text-nowrap">{{!is_null($item->tender_advertised_at) ?  date("d M Y", strtotime($item->tender_advertised_at)) : " "}}</td>
+                            <td class="text-nowrap">{{!is_null($item->contract_execution_at) ?  date("d M Y", strtotime($item->contract_execution_at)) : " "}}</td>
+                            <td class="text-nowrap">{{!is_null($item->contract_completion_at) ?  date("d M Y", strtotime($item->contract_completion_at)) : " "}}</td>
+                            <td>{{$item->contract_duration ?? "----" }}</td>
 
                             <td class="text-center">
                                 <div class="input-group-prepend">

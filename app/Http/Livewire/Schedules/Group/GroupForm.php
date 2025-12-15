@@ -22,6 +22,7 @@ class GroupForm extends Component
     protected function rules()
     {
         return [
+            'procurementSchedule.schedule_level' => ['nullable'],
             'procurementSchedule.code_group' => ['nullable'],
 
             'procurementSchedule.procurement_method' => ['nullable'],
@@ -150,14 +151,16 @@ class GroupForm extends Component
 
         $this->procurementSchedule = $scheduleGroup ?? new ScheduleGroup();
 
-        $this->procurementSchedule->created_by_man_no = Auth::user()->man_no ?? null;
-        $this->procurementSchedule->created_by_name = Auth::user()->name;
-        $this->procurementSchedule->created_by_position = Auth::user()->job_title ?? null;
+        $this->procurementSchedule->schedule_level = "GROUP";
 
         if ($this->procurementSchedule->exists) {
             $this->procurementSchedule->updated_by_man_no = Auth::user()->man_no ?? null;
             $this->procurementSchedule->updated_by_name = Auth::user()->name;
             $this->procurementSchedule->updated_by_position = Auth::user()->job_title ?? null;
+        }else{
+            $this->procurementSchedule->created_by_man_no = Auth::user()->man_no ?? null;
+            $this->procurementSchedule->created_by_name = Auth::user()->name;
+            $this->procurementSchedule->created_by_position = Auth::user()->job_title ?? null;
         }
 
         $this->procurementMethods = ProcurementMethod::orderBy('name')->get();
@@ -181,6 +184,7 @@ class GroupForm extends Component
         ScheduleSubGroup::where('code_group',$this->procurementSchedule->code_group)
             ->where('annual_tag', session()->get('current_budget'))
             ->update([
+                'schedule_level' => "GROUP",
                 'procurement_method' => $this->procurementSchedule->procurement_method,
                 'quarter' => $this->procurementSchedule->quarter,
                 'funds_source' => $this->procurementSchedule->funds_source,
@@ -200,6 +204,7 @@ class GroupForm extends Component
         ScheduleClass::where('code_group',$this->procurementSchedule->code_group)
             ->where('annual_tag', session()->get('current_budget'))
             ->update([
+                'schedule_level' => "GROUP",
                 'procurement_method' => $this->procurementSchedule->procurement_method,
                 'quarter' => $this->procurementSchedule->quarter,
                 'funds_source' => $this->procurementSchedule->funds_source,
@@ -219,6 +224,7 @@ class GroupForm extends Component
         ScheduleArticle::where('code_group',$this->procurementSchedule->code_group)
             ->where('annual_tag', session()->get('current_budget'))
             ->update([
+                'schedule_level' => "GROUP",
                 'procurement_method' => $this->procurementSchedule->procurement_method,
                 'quarter' => $this->procurementSchedule->quarter,
                 'funds_source' => $this->procurementSchedule->funds_source,

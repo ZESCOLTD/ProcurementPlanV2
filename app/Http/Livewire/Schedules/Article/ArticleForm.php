@@ -23,6 +23,7 @@ class ArticleForm extends Component
     protected function rules()
     {
         return [
+            'procurementSchedule.schedule_level' => ['nullable'],
             'procurementSchedule.code_group' => ['nullable'],
 
             'procurementSchedule.procurement_method' => ['nullable'],
@@ -163,6 +164,8 @@ class ArticleForm extends Component
     {
 
         $this->procurementSchedule = $scheduleArticle ?? new ScheduleArticle();
+
+        $this->procurementSchedule->schedule_level = "ARTICLE";
 
         if ($this->procurementSchedule->exists) {
             $this->procurementSchedule->updated_by_man_no = Auth::user()->man_no ?? null;

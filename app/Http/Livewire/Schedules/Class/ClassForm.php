@@ -24,6 +24,7 @@ class ClassForm extends Component
     protected function rules()
     {
         return [
+            'procurementSchedule.schedule_level' => ['nullable'],
             'procurementSchedule.code_group' => ['nullable'],
 
             'procurementSchedule.procurement_method' => ['nullable'],
@@ -166,15 +167,16 @@ class ClassForm extends Component
 
         $this->procurementSchedule = $scheduleClass ?? new ScheduleClass();
 
-        $this->procurementSchedule->created_by_man_no = Auth::user()->man_no ?? null;
-        $this->procurementSchedule->created_by_name = Auth::user()->name;
-        $this->procurementSchedule->created_by_position = Auth::user()->job_title ?? null;
+        $this->procurementSchedule->schedule_level = "CLASS";
 
         if ($this->procurementSchedule->exists) {
-
             $this->procurementSchedule->updated_by_man_no = Auth::user()->man_no ?? null;
             $this->procurementSchedule->updated_by_name = Auth::user()->name;
             $this->procurementSchedule->updated_by_position = Auth::user()->job_title ?? null;
+        }else{
+            $this->procurementSchedule->created_by_man_no = Auth::user()->man_no ?? null;
+            $this->procurementSchedule->created_by_name = Auth::user()->name;
+            $this->procurementSchedule->created_by_position = Auth::user()->job_title ?? null;
         }
 
         $this->procurementMethods = ProcurementMethod::orderBy('name')->get();
@@ -198,6 +200,7 @@ class ClassForm extends Component
         ScheduleArticle::where('code_class',$this->procurementSchedule->code_class)
             ->where('annual_tag', session()->get('current_budget'))
             ->update([
+                'schedule_level' => "CLASS",
                 'procurement_method' => $this->procurementSchedule->procurement_method,
                 'quarter' => $this->procurementSchedule->quarter,
                 'funds_source' => $this->procurementSchedule->funds_source,
