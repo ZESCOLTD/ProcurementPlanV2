@@ -130,7 +130,7 @@
                                     <div class="dropdown-menu">
 
                                         <a class="dropdown-item"
-                                           href="{{route('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index',[$item->code_group,$item->code_subgroup,$item->code_class])}}">
+                                           href="{{route('corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index',[$item->code_group,$item->code_subgroup,$item->code_class])}}">
                                             {{--                                           href="{{route('corporate.class.codeClass.article.index',[$item->code_class])}}">--}}
                                             View Articles
                                         </a>
