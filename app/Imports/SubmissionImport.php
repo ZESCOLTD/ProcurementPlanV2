@@ -44,12 +44,10 @@ class SubmissionImport implements ToModel,
     {
 
         $foundArticle = ArticleCombined::
-        //select('code_article', 'description')
         //->whereRaw("LOWER(code_article) LIKE '%{$row['article_code']}%'")
         when(trim($row['article_code']), function ($query, $value) {
             return $query->where('code_article', trim($value));
         })
-            //->where('code_article', $row['ARTICLE CODE'])
             ->first();
 
 //        $expense = trim($row['expense_type']);

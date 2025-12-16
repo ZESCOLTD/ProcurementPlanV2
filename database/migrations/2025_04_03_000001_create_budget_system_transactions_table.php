@@ -18,6 +18,14 @@ return new class extends Migration {
             $table->string('project_status')->nullable();
             $table->string('project_code')->nullable();
 
+            $table->string('reporting_line_category_id')->nullable();
+            $table->string('reporting_line_category')->nullable();
+            $table->string('reporting_line_id')->nullable();
+            $table->string('reporting_line')->nullable();
+            $table->string('account_id')->nullable();
+            $table->string('account_code')->nullable();
+            $table->string('account_name')->nullable();
+
             $table->integer('quantity')->default(1);
             $table->string('article_code')->nullable();
             $table->string('article_description',1000)->nullable();

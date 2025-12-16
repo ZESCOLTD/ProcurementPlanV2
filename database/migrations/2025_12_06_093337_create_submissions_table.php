@@ -12,6 +12,14 @@ return new class extends Migration {
             $table->string('annual_tag')->index();
             $table->string('version')->index()->default(1);
 
+            $table->string('reporting_line_category_id')->nullable();
+            $table->string('reporting_line_category')->nullable();
+            $table->string('reporting_line_id')->nullable();
+            $table->string('reporting_line')->nullable();
+            $table->string('account_id')->nullable();
+            $table->string('account_code')->nullable();
+            $table->string('account_name')->nullable();
+
             $table->string('procurement_description',900)->nullable();
             $table->string('article_code')->index()->nullable();
             $table->string('article_description',1000)->nullable();

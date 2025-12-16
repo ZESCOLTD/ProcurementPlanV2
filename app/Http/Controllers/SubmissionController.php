@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Imports\SubmissionAccountBasedImport;
 use App\Imports\SubmissionImport;
 use App\Models\Submission;
 use Illuminate\Http\Request;
@@ -38,12 +39,12 @@ class SubmissionController extends Controller
     {
     }
 
-    public function importView()
+    public function ArticleImportView()
     {
-        return view('submission.upload.show');
+        return view('submission.article.upload.show');
     }
 
-    public function import()
+    public function ArticleImport()
     {
         ini_set('max_execution_time', 0); // 0 = Unlimited
         ini_set('upload_max_filesize', 0); // 0 = Unlimited
@@ -63,7 +64,36 @@ class SubmissionController extends Controller
         }
 
         //return back()
-        return Redirect::route('submission.upload.show')
-            ->with('message', 'Procurement Plan excel uploaded successfully');
+        return Redirect::route('submission.article.upload.show')
+            ->with('message', 'Procurement Plan Article excel uploaded successfully');
+    }
+
+    public function AccountImportView()
+    {
+        return view('submission.account.upload.show');
+    }
+
+    public function AccountImport()
+    {
+        ini_set('max_execution_time', 0); // 0 = Unlimited
+        ini_set('upload_max_filesize', 0); // 0 = Unlimited
+        ini_set('post_max_size', 0); // 0 = Unlimited
+        ini_set('xdebug.max_nesting_level', 1000);
+
+        $file = request()->file('file');
+
+        $import = new SubmissionAccountBasedImport();
+        $import->import($file);
+
+//        dd($import->errors());
+//        dd($import->failures());
+
+        if ($import->failures()->isNotEmpty()) {
+            return back()->withFailures($import->failures());
+        }
+
+        //return back()
+        return Redirect::route('submission.account.upload.show')
+            ->with('message', 'Procurement Plan Account excel uploaded successfully');
     }
 }

@@ -18,7 +18,7 @@
                     <a class="btn btn-outline-success float-right" href="{{ route('submission.article.index') }}">
                         <i class="fa fa-backward"></i> Back
                     </a>
-                    <h4 class="title">Upload Procurement Plan</h4>
+                    <h4 class="title">Upload Article Procurement Plan</h4>
 
                 </div>
                 <!-- /.card-header -->
@@ -66,7 +66,7 @@
 
                     @endif
 
-                    <form id="form" action="{{ route('submission.upload.import') }}"
+                    <form id="form" action="{{ route('submission.article.upload.import') }}"
                           method="POST"
                           enctype="multipart/form-data"
                           data-parsley-validate="">

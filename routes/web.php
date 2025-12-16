@@ -150,8 +150,11 @@ Route::middleware(['auth','needs.budget'])->prefix('submission')->group(function
     Route::get('/submission/article/{submission}/edit', App\Http\Livewire\Submission\Article\ArticleForm::class)->name('submission.article.edit');
 
 
-    Route::get('/submission/upload/show', [\App\Http\Controllers\SubmissionController::class, 'importView'])->name('submission.upload.show');
-    Route::post('/submission/upload/import', [\App\Http\Controllers\SubmissionController::class, 'import'])->name('submission.upload.import');
+    Route::get('/submission/article/upload/show', [\App\Http\Controllers\SubmissionController::class, 'ArticleImportView'])->name('submission.article.upload.show');
+    Route::post('/submission/article/upload/import', [\App\Http\Controllers\SubmissionController::class, 'ArticleImport'])->name('submission.article.upload.import');
+
+    Route::get('/submission/account/upload/show', [\App\Http\Controllers\SubmissionController::class, 'AccountImportView'])->name('submission.account.upload.show');
+    Route::post('/submission/account/upload/import', [\App\Http\Controllers\SubmissionController::class, 'AccountImport'])->name('submission.account.upload.import');
 });
 
 

@@ -18,6 +18,4 @@ class Submission extends Model
 
     public $incrementing = true;
 
-//    protected $primaryKey = 'id';
-//    protected $keyType = 'int';
 }

@@ -254,7 +254,11 @@ Breadcrumbs::for('submission.article.edit', function ($trail, \App\Models\Submis
     $trail->push('Submission Article', route('submission.article.index'));
     $trail->push('Edit', route('submission.article.edit',$submission));
 });
-Breadcrumbs::for('submission.upload.show', function ($trail) {
+Breadcrumbs::for('submission.article.upload.show', function ($trail) {
     $trail->push('Submission Article', route('submission.article.index'));
-    $trail->push('Upload', route('submission.upload.show'));
+    $trail->push('Upload', route('submission.article.upload.show'));
+});
+Breadcrumbs::for('submission.account.upload.show', function ($trail) {
+    $trail->push('Submission Account', route('submission.article.index'));
+    $trail->push('Upload', route('submission.account.upload.show'));
 });
