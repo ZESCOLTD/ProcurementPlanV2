@@ -222,7 +222,7 @@ class GroupForm extends Component
             ]);
 
         ScheduleArticle::where('code_group',$this->procurementSchedule->code_group)
-            ->where('annual_tag', session()->get('current_budget'))
+//            ->where('annual_tag', session()->get('current_budget'))
             ->update([
                 'schedule_level' => "GROUP",
                 'procurement_method' => $this->procurementSchedule->procurement_method,
