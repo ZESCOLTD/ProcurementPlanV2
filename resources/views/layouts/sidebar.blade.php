@@ -298,7 +298,7 @@
 
                         <li class="nav-item">
                             <a href="{{route('submission.article.index')}}"
-                               class="{{ Route::is('submission.article.index') ? 'active' : '' }} nav-link">
+                               class="{{ Route::is('submission.article.*') ? 'active' : '' }} nav-link">
                                 <i class="far fa-circle nav-icon text-green"></i>
                                 <p>Article</p>
                             </a>
@@ -306,7 +306,7 @@
 
                         <li class="nav-item">
                             <a href="{{route('submission.account.index')}}"
-                               class="{{ Route::is('submission.account.index') ? 'active' : '' }} nav-link">
+                               class="{{ Route::is('submission.account.*') ? 'active' : '' }} nav-link">
                                 <i class="far fa-circle nav-icon text-green"></i>
                                 <p>Account</p>
                             </a>

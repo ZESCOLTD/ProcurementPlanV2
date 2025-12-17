@@ -198,4 +198,12 @@ class ArticleForm extends Component
             ->with('message', 'Saved successfully');
 
     }
+
+    public function delete()
+    {
+        $this->submission->delete();
+
+        return Redirect::route('submission.article.index')
+            ->with('message', 'Deleted successfully');
+    }
 }

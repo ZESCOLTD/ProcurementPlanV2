@@ -458,6 +458,13 @@
                             <div wire:loading>
                                 Loading, please wait...
                             </div>
+                            @if($submission->exists)
+                                <button wire:loading.remove
+                                        wire:click="delete"
+                                        type="submit" class="btn btn-outline-danger">
+                                    Delete
+                                </button>
+                            @endif
                             <button wire:loading.remove type="submit" class="btn btn-outline-success">Submit</button>
 
                         </div>
