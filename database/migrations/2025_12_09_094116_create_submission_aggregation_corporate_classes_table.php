@@ -29,6 +29,8 @@ return new class extends Migration {
 
             FROM
                 submissions
+            WHERE
+                ARTICLE IS NOT NULL
             GROUP BY
                 annual_tag,
                 version,

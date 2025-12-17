@@ -26,7 +26,6 @@ class LoadScheduleTableBySubmissionCommand extends Command
     public function handle(): void
     {
         SubmissionAggregationCorporateArticle::query()
-            ->whereNotNull('article_code')
             ->orderBy('article_code')
             ->chunk(500, function ($rows) {
                 \DB::transaction(function () use ($rows) {
@@ -51,7 +50,6 @@ class LoadScheduleTableBySubmissionCommand extends Command
 
 
         SubmissionAggregationCorporateClass::query()
-            ->whereNotNull('article_code')
             ->orderBy('code_class')
             ->orderBy('code_subgroup')
             ->orderBy('code_group')
@@ -74,7 +72,6 @@ class LoadScheduleTableBySubmissionCommand extends Command
 
 
         SubmissionAggregationCorporateSubGroup::query()
-            ->whereNotNull('article_code')
             ->orderBy('code_subgroup')
             ->chunk(500, function ($rows) {
 
@@ -95,7 +92,6 @@ class LoadScheduleTableBySubmissionCommand extends Command
 
 
         SubmissionAggregationCorporateGroup::query()
-            ->whereNotNull('article_code')
             ->orderBy('code_group')
             ->chunk(100, function ($rows) {
                 \DB::transaction(function () use ($rows) {

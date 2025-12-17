@@ -44,6 +44,7 @@ class ArticleIndex extends Component
     public function render()
     {
         $dataset = Submission::query()
+            ->whereNotNull('article_code')
 //            ->where('annual_tag', session()->get('current_budget'))
 //            ->where('version', session()->get('version'))
             ->when($this->codeGroup, function ($query) {

@@ -304,6 +304,14 @@
                             </a>
                         </li>
 
+                        <li class="nav-item">
+                            <a href="{{route('submission.account.index')}}"
+                               class="{{ Route::is('submission.account.index') ? 'active' : '' }} nav-link">
+                                <i class="far fa-circle nav-icon text-green"></i>
+                                <p>Account</p>
+                            </a>
+                        </li>
+
                         {{--                        <li class="nav-item">--}}
                         {{--                            <a href="{{route('schedule.item.index')}}"--}}
                         {{--                               class="{{ Route::is('schedule.item.*') ? 'active' : '' }} nav-link">--}}

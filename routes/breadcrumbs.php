@@ -243,6 +243,8 @@ Breadcrumbs::for('schedule.article.edit', function ($trail, \App\Models\Schedule
     $trail->push('Schedule Article', route('schedule.article.index'));
     $trail->push('Edit', route('schedule.article.edit', $scheduleArticle));
 });
+
+
 Breadcrumbs::for('submission.article.index', function ($trail) {
     $trail->push('Submission Article', route('submission.article.index'));
 });
@@ -254,6 +256,22 @@ Breadcrumbs::for('submission.article.edit', function ($trail, \App\Models\Submis
     $trail->push('Submission Article', route('submission.article.index'));
     $trail->push('Edit', route('submission.article.edit',$submission));
 });
+
+Breadcrumbs::for('submission.account.index', function ($trail) {
+    $trail->push('Submission Account', route('submission.account.index'));
+});
+Breadcrumbs::for('submission.account.create', function ($trail) {
+    $trail->push('Submission Account', route('submission.account.index'));
+    $trail->push('Create', route('submission.account.create'));
+});
+Breadcrumbs::for('submission.account.edit', function ($trail, \App\Models\Submission $submission) {
+    $trail->push('Submission Account', route('submission.account.index'));
+    $trail->push('Edit', route('submission.account.edit',$submission));
+});
+
+
+
+
 Breadcrumbs::for('submission.article.upload.show', function ($trail) {
     $trail->push('Submission Article', route('submission.article.index'));
     $trail->push('Upload', route('submission.article.upload.show'));
