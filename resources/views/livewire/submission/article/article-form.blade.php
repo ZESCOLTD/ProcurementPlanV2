@@ -220,7 +220,6 @@
                                                 type="number"
                                                 class="form-control"
                                                 min="1"
-                                                readonly
                                             />
 
                                         </div>
