@@ -110,12 +110,12 @@ class ArticleForm extends Component
 
     public function updatedSubmissionQuantity()
     {
-        $this->calculateBudgetAmount();
+//        $this->calculateBudgetAmount();
     }
 
     public function updatedSubmissionUnitCost()
     {
-        $this->calculateBudgetAmount();
+//        $this->calculateBudgetAmount();
     }
 
     public function calculateBudgetAmount()
