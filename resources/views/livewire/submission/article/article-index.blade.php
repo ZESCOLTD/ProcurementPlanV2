@@ -8,58 +8,58 @@
             </div>
         @endif
 
-            <div class="col-md-12">
-                <div class="row">
-                    <div class="col-md-3 col-sm-6 col-12">
-                        <div class="info-box shadow-none">
-                            <span class="info-box-icon bg-info"><i class="fas fa-money-bill"></i></span>
+        <div class="col-md-12">
+            <div class="row">
+                <div class="col-md-3 col-sm-6 col-12">
+                    <div class="info-box shadow-none">
+                        <span class="info-box-icon bg-info"><i class="fas fa-money-bill"></i></span>
 
-                            <div class="info-box-content">
-                                <span class="info-box-text">Total Amount </span>
-                                <span class="info-box-number">{{ number_format($datasetStats->sum('budget_amount'))}}</span>
-                            </div>
-                            <!-- /.info-box-content -->
+                        <div class="info-box-content">
+                            <span class="info-box-text">Total Amount </span>
+                            <span class="info-box-number">{{ number_format($datasetStats->sum('budget_amount'))}}</span>
                         </div>
-                        <!-- /.info-box -->
+                        <!-- /.info-box-content -->
                     </div>
-                    <!-- /.col -->
-                    <div class="col-md-3 col-sm-6 col-12">
-                        <div class="info-box shadow-sm">
-                            <span class="info-box-icon bg-success"><i class="fas fa-calculator"></i></span>
-
-                            <div class="info-box-content">
-                                <span class="info-box-text">Number of items</span>
-                                <span class="info-box-number">{{ number_format($datasetStats->count())}}</span>
-                            </div>
-                            <!-- /.info-box-content -->
-                        </div>
-                        <!-- /.info-box -->
-                    </div>
-                    <!-- /.col -->
-
+                    <!-- /.info-box -->
                 </div>
+                <!-- /.col -->
+                <div class="col-md-3 col-sm-6 col-12">
+                    <div class="info-box shadow-sm">
+                        <span class="info-box-icon bg-success"><i class="fas fa-calculator"></i></span>
+
+                        <div class="info-box-content">
+                            <span class="info-box-text">Number of items</span>
+                            <span class="info-box-number">{{ number_format($datasetStats->count())}}</span>
+                        </div>
+                        <!-- /.info-box-content -->
+                    </div>
+                    <!-- /.info-box -->
+                </div>
+                <!-- /.col -->
+
             </div>
+        </div>
 
         <div class="card">
             <!-- /.card-header -->
             <div class="card-body">
 
-{{--                <div class="float-left">--}}
-{{--                    <a class="btn btn-outline-success"--}}
-{{--                       wire:click="download"--}}
-{{--                    >--}}
-{{--                    <span class="btn-label">--}}
-{{--                        <i class="fa fa-file-export"></i>--}}
-{{--                    </span> Excel Download--}}
+                {{--                <div class="float-left">--}}
+                {{--                    <a class="btn btn-outline-success"--}}
+                {{--                       wire:click="download"--}}
+                {{--                    >--}}
+                {{--                    <span class="btn-label">--}}
+                {{--                        <i class="fa fa-file-export"></i>--}}
+                {{--                    </span> Excel Download--}}
 
-{{--                        <span--}}
-{{--                            wire:loading--}}
-{{--                            wire:target="download"--}}
-{{--                        >--}}
-{{--                        <i class="fas fa-1x fa-sync-alt fa-spin"></i>--}}
-{{--                    </span>--}}
-{{--                    </a>--}}
-{{--                </div>--}}
+                {{--                        <span--}}
+                {{--                            wire:loading--}}
+                {{--                            wire:target="download"--}}
+                {{--                        >--}}
+                {{--                        <i class="fas fa-1x fa-sync-alt fa-spin"></i>--}}
+                {{--                    </span>--}}
+                {{--                    </a>--}}
+                {{--                </div>--}}
 
 
                 <div class="input-group-prepend float-right">

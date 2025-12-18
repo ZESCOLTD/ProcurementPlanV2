@@ -40,7 +40,7 @@ class AccountIndex extends Component
     }
     public function render()
     {
-        $dataset = Submission::query()
+        $query = Submission::query()
             ->whereNotNull('account_code')
 //            ->where('annual_tag', session()->get('current_budget'))
 //            ->where('version', session()->get('version'))
@@ -73,9 +73,11 @@ class AccountIndex extends Component
                     ->where(DB::raw("LOWER(cc_code)"), "LIKE", "%" . strtolower(trim($this->searchTermCostUnit)) . "%")
 //                    ->orWhere(DB::raw("LOWER(cc_name)"), "LIKE", "%" . strtolower(trim($this->searchTermCostUnit)) . "%")
                     ;
-            })
-            ->paginate();
+            });
 
-        return view('livewire.submission.account.account-index',compact('dataset'));
+        $dataset = $query->clone()->paginate();
+        $datasetStats = $query->clone();
+
+        return view('livewire.submission.account.account-index',compact('dataset','datasetStats'));
     }
 }
