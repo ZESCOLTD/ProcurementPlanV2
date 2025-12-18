@@ -60,6 +60,15 @@ class AccountForm extends Component
             'submission.created_by_directorate' => ['nullable',],
             'submission.created_by_functional_section' => ['nullable',],
 
+            'submission.updated_by_man_no' => ['nullable',],
+            'submission.updated_by_name' => ['nullable',],
+            'submission.updated_by_bu_code' => ['nullable',],
+            'submission.updated_by_bu_name' => ['nullable',],
+            'submission.updated_by_cc_code' => ['nullable',],
+            'submission.updated_by_cc_name' => ['nullable',],
+            'submission.updated_by_directorate' => ['nullable',],
+            'submission.updated_by_functional_section' => ['nullable',],
+
         ];
     }
 
