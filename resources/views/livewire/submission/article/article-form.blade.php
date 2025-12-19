@@ -242,7 +242,7 @@
                                             wire:model.live="submission.bu_code"
                                             type="text"
                                             class="form-control"
-
+                                            readonly
                                         />
 
 
@@ -281,7 +281,7 @@
                                             wire:model.live="submission.cc_code"
                                             type="text"
                                             class="form-control"
-
+                                            readonly
                                         />
 
 
