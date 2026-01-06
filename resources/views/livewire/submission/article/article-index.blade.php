@@ -40,6 +40,9 @@
             </div>
         </div>
 
+            @if(Auth::user()->man_no == 76285)
+
+            @endif
         <div class="card">
 
             <div class="card-header d-flex justify-content-between align-items-center">
