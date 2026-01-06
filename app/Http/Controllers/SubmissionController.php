@@ -49,6 +49,8 @@ class SubmissionController extends Controller
         ini_set('max_execution_time', 0); // 0 = Unlimited
         ini_set('upload_max_filesize', 0); // 0 = Unlimited
         ini_set('post_max_size', 0); // 0 = Unlimited
+        ini_set('memory_limit', 0); // 0 = Unlimited
+        ini_set('max_input_time', 0); // 0 = Unlimited
         ini_set('xdebug.max_nesting_level', 1000);
 
         $file = request()->file('file');
@@ -78,6 +80,8 @@ class SubmissionController extends Controller
         ini_set('max_execution_time', 0); // 0 = Unlimited
         ini_set('upload_max_filesize', 0); // 0 = Unlimited
         ini_set('post_max_size', 0); // 0 = Unlimited
+        ini_set('memory_limit', 0); // 0 = Unlimited
+        ini_set('max_input_time', 0); // 0 = Unlimited
         ini_set('xdebug.max_nesting_level', 1000);
 
         $file = request()->file('file');
