@@ -392,12 +392,12 @@ class SubmissionImport implements ToModel,
 
     public function batchSize(): int
     {
-        return 1000;
+        return 500;
     }
 
     public function chunkSize(): int
     {
-        return 1000;
+        return 500;
     }
 
 }
