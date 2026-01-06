@@ -40,10 +40,23 @@
             </div>
         </div>
 
-            @if(Auth::user()->man_no == 76285)
 
-            @endif
         <div class="card">
+
+            <div class="card-header d-flex justify-content-between align-items-center">
+                @if (session()->has('error'))
+                    <div class="alert alert-danger">
+                        {{ session('error') }}
+                    </div>
+                @endif
+
+                @if ($errors->has('importFile'))
+                    <div class="alert alert-danger">
+                        {{ $errors->first('importFile') }}
+                    </div>
+                @endif
+
+            </div>
 
             <div class="card-header d-flex justify-content-between align-items-center">
 

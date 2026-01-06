@@ -98,17 +98,22 @@ class ArticleIndex extends Component
     public function import()
     {
         $this->validate([
-            'importFile' => 'required',
+            'importFile' => 'required|file|mimes:csv,txt|max:2048', // Validate file type and size
         ]);
 
-        $this->importing = true;//change status
-        $this->importFilePath = $this->importFile->store('imports');
+        try {
+            $this->importing = true; // Change status
+            $this->importFilePath = $this->importFile->store('imports');
 
-        $batch = Bus::batch([new ImportJob($this->importFilePath),])
-            ->name('submission-article-import')
-            ->dispatch();
+            $batch = Bus::batch([new ImportJob($this->importFilePath),])
+                ->name('submission-article-import')
+                ->dispatch();
 
-        $this->batchId = $batch->id;
+            $this->batchId = $batch->id;
+        } catch (\Exception $e) {
+            session()->flash('error', 'An error occurred during the upload: ' . $e->getMessage());
+            $this->importing = false;
+        }
     }
 
     public function getImportBatchProperty()
