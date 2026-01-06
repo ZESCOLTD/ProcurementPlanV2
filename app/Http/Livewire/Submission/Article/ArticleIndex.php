@@ -98,7 +98,7 @@ class ArticleIndex extends Component
     public function import()
     {
         $this->validate([
-            'importFile' => 'required|file|mimes:csv,txt|max:2048', // Validate file type and size
+            'importFile' => ['required','file','max:2048'], // Validate file type and size
         ]);
 
         try {
