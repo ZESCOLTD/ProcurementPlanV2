@@ -278,7 +278,7 @@
                                             wire:model="submission.tender_advertised_at"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+                                            min="{{now()->startOfYear()->toDateString()}}"
                                         />
 
                                         <span>{{!is_null($submission->tender_advertised_at) ? date("l jS F Y", strtotime($submission->tender_advertised_at)): ""}}</span>
