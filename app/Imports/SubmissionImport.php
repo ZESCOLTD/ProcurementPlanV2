@@ -33,7 +33,7 @@ class SubmissionImport implements ToModel,
 {
 
 
-//    use Importable, SkipsErrors, SkipsFailures;
+    use Importable, SkipsErrors, SkipsFailures;
 
     /**
      * @param array $row
