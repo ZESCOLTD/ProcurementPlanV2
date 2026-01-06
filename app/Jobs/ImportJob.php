@@ -32,7 +32,7 @@ class ImportJob implements ShouldQueue
     public function handle(): void
     {
         try {
-            Excel::import(new SubmissionImport, $this->uploadFile);
+            Excel::import(new SubmissionImport, $this->uploadFile,null, \Maatwebsite\Excel\Excel::XLSX);
         } catch (\Exception $e) {
             \Log::error('ImportJob failed: ' . $e->getMessage(), [
                 'trace' => $e->getTraceAsString(),
