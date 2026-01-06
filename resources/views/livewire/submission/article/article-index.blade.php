@@ -41,6 +41,33 @@
         </div>
 
         <div class="card">
+
+            <div class="card-header d-flex justify-content-between align-items-center">
+
+                <form wire:submit.prevent="import" enctype="multipart/form-data">
+                    @csrf
+                    <input type="file" wire:model="importFile" class="@error('import_file') is-invalid @enderror">
+                    <button class="btn btn-outline-secondary">Import</button>
+                    @error('import_file')
+                    <span class="invalid-feedback" role="alert">{{ $message }}</span>
+                    @enderror
+                </form>
+
+            </div>
+
+            <div class="card-body">
+                @if($importing && !$importFinished)
+                    <div wire:poll="updateImportProgress">Importing...please wait.</div>
+                @endif
+
+                @if($importFinished)
+                    Finished importing.
+                @endif
+            </div>
+
+        </div>
+
+        <div class="card">
             <!-- /.card-header -->
             <div class="card-body">
 

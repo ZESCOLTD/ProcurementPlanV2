@@ -2,14 +2,25 @@
 
 namespace App\Http\Livewire\Submission\Article;
 
+use App\Jobs\ImportJob;
 use App\Models\Submission;
+use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
+use Livewire\WithFileUploads;
 use Livewire\WithPagination;
 
 class ArticleIndex extends Component
 {
     use WithPagination;
+    use WithFileUploads;
+
+    public $batchId;
+    public $importFile;
+    public $importFilePath;
+    public $importing = false;//status variables
+    public $importFinished = false;//status variables
 
     public $searchTerm;
     public $directorates = [];
@@ -82,5 +93,38 @@ class ArticleIndex extends Component
         $datasetStats = $query->clone();
 
         return view('livewire.submission.article.article-index',compact('dataset','datasetStats') );
+    }
+
+    public function import()
+    {
+        $this->validate([
+            'importFile' => 'required',
+        ]);
+
+        $this->importing = true;//change status
+        $this->importFilePath = $this->importFile->store('imports');
+
+        $batch = Bus::batch([new ImportJob($this->importFilePath),])->dispatch();
+
+        $this->batchId = $batch->id;
+    }
+
+    public function getImportBatchProperty()
+    {
+        if (!$this->batchId) {
+            return null;
+        }
+
+        return Bus::findBatch($this->batchId);
+    }
+
+    public function updateImportProgress()
+    {
+        $this->importFinished = $this->importBatch->finished();//get status
+
+        if ($this->importFinished) {
+            Storage::delete($this->importFilePath);
+            $this->importing = false;//change status
+        }
     }
 }
