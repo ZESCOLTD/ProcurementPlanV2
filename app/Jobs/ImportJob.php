@@ -44,7 +44,7 @@ class ImportJob implements ShouldQueue
 
     public function handle()
     {
-//        try {
+        try {
             $import = new SubmissionImport();
 
         // Use the Excel facade to import the file
@@ -56,9 +56,9 @@ class ImportJob implements ShouldQueue
             if ($import->failures()->isNotEmpty()) {
                 session()->put('failures', $import->failures());
             }
-//        } catch (\Exception $e) {
-//            Log::error('ImportJob failed: ' . $e->getMessage());
-//            throw $e;
-//        }
+        } catch (\Exception $e) {
+            Log::error('ImportJob failed: ' . $e->getMessage());
+            throw $e;
+        }
     }
 }
