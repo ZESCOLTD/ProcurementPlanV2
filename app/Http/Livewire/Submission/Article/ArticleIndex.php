@@ -139,7 +139,7 @@ class ArticleIndex extends Component
 
                 Log::error('ImportJob failed: ' . json_encode($failures));
 
-                session()->forget('failures'); // Clear failures from session
+//                session()->forget('failures'); // Clear failures from session
 
                 return back()->withFailures($failures);
             }
