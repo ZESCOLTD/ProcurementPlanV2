@@ -6,6 +6,7 @@ use App\Jobs\ImportJob;
 use App\Models\Submission;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
@@ -133,9 +134,12 @@ class ArticleIndex extends Component
             $this->batchId = $batch->id;
 
             // Check for failures after the batch finishes
-            if (session()->has('import_failures')) {
-                $failures = session()->get('import_failures');
-                session()->forget('import_failures'); // Clear failures from session
+            if (session()->has('failures')) {
+                $failures = session()->get('failures');
+
+                Log::error('ImportJob failed: ' . json_encode($failures));
+
+                session()->forget('failures'); // Clear failures from session
 
                 return back()->withFailures($failures);
             }
