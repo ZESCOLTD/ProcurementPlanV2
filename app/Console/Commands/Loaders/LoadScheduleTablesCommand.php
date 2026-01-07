@@ -22,7 +22,9 @@ class LoadScheduleTablesCommand extends Command
     public function handle()
     {
 
-        AggregationCorporateArticle::orderBy('article_code')
+        AggregationCorporateArticle::query()
+            ->whereNotNull('article_code')
+            ->orderBy('article_code')
             ->chunk(500, function ($rows) {
                 \DB::transaction(function () use ($rows) {
                     foreach ($rows as $item) {
@@ -45,7 +47,9 @@ class LoadScheduleTablesCommand extends Command
             });
 
 
-        AggregationCorporateClass::orderBy('code_class')
+        AggregationCorporateClass::query()
+            ->whereNotNull('article_code')
+            ->orderBy('code_class')
             ->orderBy('code_subgroup')
             ->orderBy('code_group')
             ->chunk(500, function ($rows) {
@@ -66,7 +70,9 @@ class LoadScheduleTablesCommand extends Command
             });
 
 
-        AggregationCorporateSubGroup::orderBy('code_subgroup')
+        AggregationCorporateSubGroup::query()
+            ->whereNotNull('article_code')
+            ->orderBy('code_subgroup')
             ->chunk(500, function ($rows) {
 
                 \DB::transaction(function () use ($rows) {
@@ -85,7 +91,9 @@ class LoadScheduleTablesCommand extends Command
             });
 
 
-        AggregationCorporateGroup::orderBy('code_group')
+        AggregationCorporateGroup::query()
+            ->whereNotNull('article_code')
+            ->orderBy('code_group')
             ->chunk(100, function ($rows) {
                 \DB::transaction(function () use ($rows) {
                     foreach ($rows as $item) {
