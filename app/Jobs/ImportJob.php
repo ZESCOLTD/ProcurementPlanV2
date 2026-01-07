@@ -46,9 +46,11 @@ class ImportJob implements ShouldQueue
     {
 //        try {
             $import = new SubmissionImport();
-//            Excel::import($import, $this->uploadFile, null, \Maatwebsite\Excel\Excel::XLSX);
 
-            $import->$import($this->uploadFile, null, \Maatwebsite\Excel\Excel::XLSX);
+        // Use the Excel facade to import the file
+            Excel::import($import, $this->uploadFile, null, \Maatwebsite\Excel\Excel::XLSX);
+
+//            $import->$import($this->uploadFile, null, \Maatwebsite\Excel\Excel::XLSX);
 
             // Store failures in the cache or session
             if ($import->failures()->isNotEmpty()) {
