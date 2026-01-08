@@ -169,7 +169,7 @@
                                 {{ $item->quarter . ' QTR' ?? "----"}}
                             </td>
                             <td>
-                                {{ $item->advertising }}
+                                {{ !is_null($item->advertising) ? date("d M Y", strtotime($item->advertising)) : "----"}}
                             </td>
                             <td>
                                 {{ !is_null($item->tender_close_open) ? date("d M Y", strtotime($item->tender_close_open)) : "----"}}
