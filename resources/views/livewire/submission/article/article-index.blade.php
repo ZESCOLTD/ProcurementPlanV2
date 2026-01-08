@@ -261,18 +261,18 @@
                 {{--                </div>--}}
 
 
-                <div class="input-group-prepend float-right">
-                    <button type="button"
-                            class="btn btn-outline-success dropdown-toggle"
-                            data-toggle="dropdown">Add <span class="caret"></span>
-                    </button>
-                    <div class="dropdown-menu">
-                        <a class="dropdown-item" href="{{ route('submission.article.upload.show') }}">Article Excel Upload</a>
-                        <a class="dropdown-item" href="{{ route('submission.account.upload.show') }}">Account Excel Upload</a>
-                        <a class="dropdown-item" href="{{ route('submission.article.create') }}">Add Article Item</a>
+{{--                <div class="input-group-prepend float-right">--}}
+{{--                    <button type="button"--}}
+{{--                            class="btn btn-outline-success dropdown-toggle"--}}
+{{--                            data-toggle="dropdown">Add <span class="caret"></span>--}}
+{{--                    </button>--}}
+{{--                    <div class="dropdown-menu">--}}
+{{--                        <a class="dropdown-item" href="{{ route('submission.article.upload.show') }}">Article Excel Upload</a>--}}
+{{--                        <a class="dropdown-item" href="{{ route('submission.account.upload.show') }}">Account Excel Upload</a>--}}
+{{--                        <a class="dropdown-item" href="{{ route('submission.article.create') }}">Add Article Item</a>--}}
 
-                    </div>
-                </div>
+{{--                    </div>--}}
+{{--                </div>--}}
 
             </div>
             <!-- /.card-body -->
