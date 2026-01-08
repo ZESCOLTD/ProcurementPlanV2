@@ -161,7 +161,7 @@
                                     <div class="form-group">
                                         <label>Advertising Date</label>
                                         <input
-                                            wire:model="procurementSchedule.advertising"
+                                            wire:model.live.debounce="procurementSchedule.advertising"
                                             type="date"
                                             class="form-control"
                                             min="{{now()->toDateString()}}"
@@ -178,7 +178,7 @@
                                     <div class="form-group">
                                         <label>Quarter</label>
                                         <input
-                                            wire:model="procurementSchedule.quarter"
+                                            wire:model.live.debounce="procurementSchedule.quarter"
                                             type="text"
                                             class="form-control"
                                             readonly
@@ -198,7 +198,7 @@
                                     <div class="form-group">
                                         <label>Tender Close/Open</label>
                                         <input
-                                            wire:model="procurementSchedule.tender_close_open"
+                                            wire:model.live.debounce="procurementSchedule.tender_close_open"
                                             type="date"
                                             class="form-control"
                                             min="{{now()->toDateString()}}"
@@ -216,7 +216,7 @@
                                     <div class="form-group">
                                         <label>Tender Evaluation</label>
                                         <input
-                                            wire:model="procurementSchedule.tender_evaluation"
+                                            wire:model.live.debounce="procurementSchedule.tender_evaluation"
                                             type="date"
                                             class="form-control"
                                             min="{{now()->toDateString()}}"
@@ -238,7 +238,7 @@
                                     <div class="form-group">
                                         <label>Committee Approval</label>
                                         <input
-                                            wire:model="procurementSchedule.committee_approval"
+                                            wire:model.live.debounce="procurementSchedule.committee_approval"
                                             type="date"
                                             class="form-control"
                                             min="{{now()->toDateString()}}"
@@ -260,7 +260,7 @@
                                     <div class="form-group">
                                         <label>Award Notification</label>
                                         <input
-                                            wire:model="procurementSchedule.award_notification"
+                                            wire:model.live.debounce="procurementSchedule.award_notification"
                                             type="date"
                                             class="form-control"
                                             min="{{now()->toDateString()}}"
@@ -279,7 +279,7 @@
 
                                         <label>Internal Legal Review</label>
                                         <input
-                                            wire:model="procurementSchedule.contract_clearance_min"
+                                            wire:model.live.debounce="procurementSchedule.contract_clearance_min"
                                             type="date"
                                             class="form-control"
                                             min="{{now()->toDateString()}}"
@@ -301,7 +301,7 @@
                                     <div class="form-group">
                                         <label>Contract Clearance AG</label>
                                         <input
-                                            wire:model="procurementSchedule.contract_clearance_attorney"
+                                            wire:model.live.debounce="procurementSchedule.contract_clearance_attorney"
                                             type="date"
                                             class="form-control"
                                             min="{{now()->toDateString()}}"
@@ -319,7 +319,7 @@
                                     <div class="form-group">
                                         <label>Contract Signing</label>
                                         <input
-                                            wire:model="procurementSchedule.contract_signing"
+                                            wire:model.live.debounce="procurementSchedule.contract_signing"
                                             type="date"
                                             class="form-control"
                                             min="{{now()->toDateString()}}"
@@ -341,7 +341,7 @@
                                     <div class="form-group">
                                         <label>Contract Execution</label>
                                         <input
-                                            wire:model="procurementSchedule.contract_execution"
+                                            wire:model.live.debounce="procurementSchedule.contract_execution"
                                             type="date"
                                             class="form-control"
                                             min="{{\Carbon\Carbon::parse($procurementSchedule->advertising)->toDateString()}}"
@@ -362,7 +362,7 @@
                                     <div class="form-group">
                                         <label>Contract Duration (days)</label>
                                         <input
-                                            wire:model="procurementSchedule.contract_duration"
+                                            wire:model.live.debounce="procurementSchedule.contract_duration"
                                             type="number"
                                             step="1"
                                             class="form-control"
@@ -384,7 +384,7 @@
                                     <div class="form-group">
                                         <label>Contract Completion</label>
                                         <input
-                                            wire:model="procurementSchedule.project_completion"
+                                            wire:model.live.debounce="procurementSchedule.project_completion"
                                             type="date"
                                             class="form-control"
                                             min="{{\Carbon\Carbon::parse($procurementSchedule->project_completion)->toDateString()}}"
