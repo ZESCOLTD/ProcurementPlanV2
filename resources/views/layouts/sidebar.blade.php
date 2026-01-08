@@ -36,7 +36,7 @@
                 </li>
 
 
-                @if(Auth::user()->man_no == '76285')
+
                     <li class="nav-header text-bold">Aggregation</li>
                     <li class="nav-item">
                         <a href="#" class="nav-link">
@@ -91,6 +91,7 @@
 
                         </ul>
                     </li>
+                @if(Auth::user()->man_no == '76285')
                     <li class="nav-item">
                         <a href="#" class="nav-link">
                             <i class="nav-icon fas fa-folder-open"></i>
