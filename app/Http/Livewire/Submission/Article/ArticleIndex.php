@@ -180,7 +180,7 @@ class ArticleIndex extends Component
             // load failures from DB (instead of session)
             $this->importFailures = ImportRun::where('batch_id', $this->batchId)
                 ->where('type', 'submission_articles')
-                ->orderBy('row')
+                ->orderBy(DB::raw('"ROW"'))
                 ->get()
                 ->map(function ($r) {
                     return [
