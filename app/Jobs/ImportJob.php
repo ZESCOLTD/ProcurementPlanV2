@@ -11,6 +11,7 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ImportJob implements ShouldQueue
@@ -21,12 +22,13 @@ class ImportJob implements ShouldQueue
     public $uploadFile;
     public $tries = 3;
     public $timeout = 120;
+//    public $timeout = 0; // imports can be long
     /**
      * Create a new job instance.
      */
     public function __construct($uploadFile)
     {
-        $this->uploadFile = $uploadFile;
+        $this->uploadFile = $uploadFile;// you store this as "imports/...."
     }
 
     /**
@@ -46,44 +48,56 @@ class ImportJob implements ShouldQueue
 
     public function handle()
     {
+        // IMPORTANT: build a stable full path (your $uploadFile is a relative storage path)
+        $fullPath = Storage::disk('local')->path($this->uploadFile);
+
+        // clear any previous failures for this batch (avoid showing old errors)
+        ImportRun::where('batch_id', $this->batchId)
+            ->where('type', 'submission_articles')
+            ->delete();
+
         try {
             $import = new SubmissionImport();
 
-        // Use the Excel facade to import the file
-//            Excel::import($import, $this->uploadFile, null, \Maatwebsite\Excel\Excel::XLSX);
+            // Import
+            $import->import($fullPath, null, \Maatwebsite\Excel\Excel::XLSX);
 
-            $import->import($this->uploadFile, null, \Maatwebsite\Excel\Excel::XLSX);
-
-            // Store failures in the cache or session
+            // Persist failures
             if ($import->failures()->isNotEmpty()) {
-                session()->put('failures', $import->failures());
-
-                foreach ($import->failures() as $failure) {
-                    Log::error('Import failure', [
-                        'row' => $failure->row(),
-                        'attribute' => $failure->attribute(),
-                        'errors' => $failure->errors(),
-                        'values' => $failure->values(),
-                    ]);
-                }
-
                 foreach ($import->failures() as $failure) {
                     ImportRun::create([
-                        'row' => $failure->row(),
+                        'batch_id'  => $this->batchId,
+                        'type'      => 'submission_articles',
+                        'row'       => $failure->row(),
                         'attribute' => $failure->attribute(),
-                        'errors' => json_encode($failure->errors()),
-                        'values' => json_encode($failure->values()),
-                        'created_at' => now(),
+                        'errors'    => json_encode($failure->errors()),
+                        'values'    => json_encode($failure->values()),
+                        'created_at'=> now(),
                     ]);
                 }
-
             }
-        } catch (\Exception $e) {
+
+        } catch (\Throwable $e) {
             Log::error('ImportJob failed', [
                 'message' => $e->getMessage(),
-                'trace' => $e->getTraceAsString(),
-            ]);;
-            throw $e; // Re-throw the exception to mark the job as failed
+                'trace'   => $e->getTraceAsString(),
+                'batchId' => $this->batchId,
+                'file'    => $this->uploadFile,
+            ]);
+
+            // Optional: save the exception as a "row 0" failure so UI can show it
+            ImportRun::create([
+                'batch_id'  => $this->batchId,
+                'type'      => 'submission_articles',
+                'row'       => 0,
+                'attribute' => '__system__',
+                'errors'    => json_encode([$e->getMessage()]),
+                'values'    => json_encode(['file' => $this->uploadFile]),
+                'created_at'=> now(),
+            ]);
+
+            throw $e;
         }
     }
+
 }

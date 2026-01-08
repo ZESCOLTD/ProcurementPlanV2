@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Submission\Article;
 
 use App\Jobs\ImportJob;
+use App\Models\ImportRun;
 use App\Models\Submission;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
@@ -37,6 +38,9 @@ class ArticleIndex extends Component
     protected $queryString = [
         'searchTerm' => ['except' => '']
     ];
+
+    public $importFailures = [];
+
 
     public function updatingSearchTerm()
     {
@@ -158,13 +162,40 @@ class ArticleIndex extends Component
         return Bus::findBatch($this->batchId);
     }
 
+//    public function updateImportProgress()
+//    {
+//        $this->importFinished = $this->importBatch->finished();//get status
+//
+//        if ($this->importFinished) {
+//            Storage::delete($this->importFilePath);
+//            $this->importing = false;//change status
+//        }
+//    }
+
     public function updateImportProgress()
     {
-        $this->importFinished = $this->importBatch->finished();//get status
+        $this->importFinished = $this->importBatch->finished();
 
         if ($this->importFinished) {
+            // load failures from DB (instead of session)
+            $this->importFailures = ImportRun::where('batch_id', $this->batchId)
+                ->where('type', 'submission_articles')
+                ->orderBy('row')
+                ->get()
+                ->map(function ($r) {
+                    return [
+                        'row' => $r->row,
+                        'attribute' => $r->attribute,
+                        'errors' => json_decode($r->errors, true) ?: [],
+                        'value' => (json_decode($r->values, true) ?: [])[$r->attribute] ?? null,
+                        'values' => json_decode($r->values, true) ?: [],
+                    ];
+                })
+                ->toArray();
+
+            // cleanup + status
             Storage::delete($this->importFilePath);
-            $this->importing = false;//change status
+            $this->importing = false;
         }
     }
 }

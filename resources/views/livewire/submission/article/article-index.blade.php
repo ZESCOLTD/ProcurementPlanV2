@@ -102,6 +102,33 @@
 
                     @endif
 
+                    @if (!empty($importFailures))
+                        <table class="table table-danger">
+                            <tr>
+                                <th>Row</th>
+                                <th>Attribute</th>
+                                <th>Errors</th>
+                                <th>Value</th>
+                            </tr>
+
+                            @foreach ($importFailures as $v)
+                                <tr>
+                                    <td>{{ $v['row'] }}</td>
+                                    <td>{{ $v['attribute'] }}</td>
+                                    <td>
+                                        <ul>
+                                            @foreach ($v['errors'] as $e)
+                                                <li>{{ $e }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </td>
+                                    <td>{{ $v['value'] }}</td>
+                                </tr>
+                            @endforeach
+                        </table>
+                    @endif
+
+
                     <form id="form" action="{{ route('submission.article.upload.import') }}"
                           method="POST"
                           enctype="multipart/form-data"
