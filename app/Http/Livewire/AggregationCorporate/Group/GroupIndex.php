@@ -39,6 +39,7 @@ class GroupIndex extends Component
                 return $query
                     ->where(DB::raw("LOWER(code_group_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%");
             })
+            ->orderBy('code_group')
             ->paginate();
 
         return view('livewire.aggregation-corporate.group.group-index', compact('dataset'));

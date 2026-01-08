@@ -61,6 +61,10 @@ class ArticleIndex extends Component
                     ->orWhere(DB::raw("LOWER(article_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
                     ;
             })
+            ->orderBy('code_group')
+            ->orderBy('code_subgroup')
+            ->orderBy('code_class')
+            ->orderBy('article_code')
             ->paginate();
 
         return view('livewire.aggregation-corporate.article.article-index',compact('dataset'));

@@ -53,6 +53,9 @@ class ClassIndex extends Component
                 return $query
                     ->where(DB::raw("LOWER(code_class_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%");
             })
+            ->orderBy('code_group')
+            ->orderBy('code_subgroup')
+            ->orderBy('code_class')
             ->paginate();
 
         return view('livewire.aggregation-corporate.class.class-index',compact('dataset'));

@@ -47,6 +47,8 @@ class SubGroupIndex extends Component
                 return $query
                     ->where(DB::raw("LOWER(code_sub_group_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%");
             })
+            ->orderBy('code_group')
+            ->orderBy('code_subgroup')
             ->paginate();
 
         return view('livewire.aggregation-corporate.sub-group.sub-group-index',compact('dataset'));
