@@ -132,7 +132,7 @@ class ArticleIndex extends Component
             $this->importFilePath = $this->importFile->store('imports');
 
             $batch = Bus::batch([new ImportJob($this->importFilePath),])
-                ->name('submission-article-import')
+                ->name('submission_articles')
                 ->dispatch();
 
             $this->batchId = $batch->id;
