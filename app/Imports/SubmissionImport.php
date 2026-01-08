@@ -389,7 +389,7 @@ class SubmissionImport implements ToModel,
         $value = strtoupper(trim($value));
 
         return str_replace(
-            ["'", "`", "/", "\\", '"', "&"],
+            ["'", "`", "/", "\\", '"'],
             ["`", "", "", "", "``", ""],
             $value
         );

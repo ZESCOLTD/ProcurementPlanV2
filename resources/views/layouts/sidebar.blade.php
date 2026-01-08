@@ -285,8 +285,9 @@
                     </li>
                 @endif
 
+                @if(Auth::user()->man_no == 76285 || Auth::user()->man_no == 'C72793')
                 <li class="nav-header text-bold">Submissions</li>
-                @if(Auth::user()->man_no == 76285)
+
                     <li class="nav-item">
                         <a href="#" class="nav-link">
                             <i class="nav-icon fas fa-folder-open"></i>

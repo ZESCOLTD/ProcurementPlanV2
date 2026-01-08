@@ -40,204 +40,204 @@
             </div>
         </div>
 
+        @if(Auth::user()->man_no == 76285 )
+            <div class="card">
 
-        <div class="card">
-
-            <div class="card-header d-flex justify-content-between align-items-center">
-                @if (session()->has('error'))
-                    <div class="alert alert-danger">
-                        {{ session('error') }}
-                    </div>
-                @endif
-
-                @if ($errors->has('importFile'))
-                    <div class="alert alert-danger">
-                        {{ $errors->first('importFile') }}
-                    </div>
-                @endif
-
-            </div>
-
-            <div class="card-body p-0">
-
-                {{-- validation error  --}}
-                @if ($errors->any())
-                    <div class="alert alert-danger">
-                        <strong>Whoops!</strong> There were some problems with your input.<br><br>
-                        <ul>
-                            @foreach ($errors->all() as $error)
-                                <li>{{ $error }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endif
-
-                @if (session()->has('failures'))
-
-                    <table class="table table-danger">
-                        <tr>
-                            <th>Row</th>
-                            <th>Attribute</th>
-                            <th>Errors</th>
-                            <th>Value</th>
-                        </tr>
-
-                        @foreach (session()->get('failures') as $validation)
-                            <tr>
-                                <td>{{ $validation->row() }}</td>
-                                <td>{{ $validation->attribute() }}</td>
-                                <td>
-                                    <ul>
-                                        @foreach ($validation->errors() as $e)
-                                            <li>{{ $e }}</li>
-                                        @endforeach
-                                    </ul>
-                                </td>
-                                <td>
-                                    {{ $validation->values()[$validation->attribute()] }}
-                                </td>
-                            </tr>
-                        @endforeach
-                    </table>
-
-                @endif
-
-                <form id="form" action="{{ route('submission.article.upload.import') }}"
-                      method="POST"
-                      enctype="multipart/form-data"
-                      data-parsley-validate="">
-                    @csrf
-
-                    <div class="card-body">
-
-                        {{--                                        <div class="row">--}}
-
-                        {{--                                            <div class="col-md-6">--}}
-
-                        {{--                                                <div class="form-group">--}}
-                        {{--                                                    <label>Asset Category(If CAPEX)</label>--}}
-                        {{--                                                    <input type="text" class="form-control"--}}
-                        {{--                                                           name="assert_category"--}}
-                        {{--                                                           placeholder="If CAPEX, please enter assert category"--}}
-
-                        {{--                                                           data-parsley-required-message="You must enter assert category"--}}
-                        {{--                                                           data-parsley-pattern="/^[a-zA-Z0-9.,:;/()-\s]*$/"--}}
-                        {{--                                                           data-parsley-pattern-message="No special characters please"--}}
-                        {{--                                                           data-parsley-minlength="3"--}}
-                        {{--                                                           data-parsley-minlength-message="assert category is too short"--}}
-                        {{--                                                           data-parsley-maxlength="150"--}}
-                        {{--                                                           data-parsley-maxlength-message="assert category is too long"--}}
-                        {{--                                                    >--}}
-                        {{--                                                </div>--}}
-
-                        {{--                                            </div>--}}
-
-                        {{--                                            <div class="col-md-6">--}}
-
-                        {{--                                                <div class="form-group">--}}
-                        {{--                                                    <label>CAPEX Budget ID</label>--}}
-                        {{--                                                    <input type="text" class="form-control"--}}
-                        {{--                                                           name="capex_budget_id"--}}
-                        {{--                                                           placeholder="Please enter Budget ID for CAPEX"--}}
-
-                        {{--                                                           data-parsley-required-message="You must enter CAPEX Budget ID"--}}
-                        {{--                                                           data-parsley-pattern="/^[a-zA-Z0-9.,:;/()-\s]*$/"--}}
-                        {{--                                                           data-parsley-pattern-message="No special characters please"--}}
-                        {{--                                                           data-parsley-minlength="3"--}}
-                        {{--                                                           data-parsley-minlength-message="CAPEX Budget ID is too short"--}}
-                        {{--                                                           data-parsley-maxlength="50"--}}
-                        {{--                                                           data-parsley-maxlength-message="CAPEX Budget ID is too long"--}}
-                        {{--                                                    >--}}
-                        {{--                                                </div>--}}
-
-                        {{--                                            </div>--}}
-
-                        {{--                                        </div>--}}
-
-                        <p class="text-bold">To ensure a successfully upload;</p>
-                        <ul>
-                            <li>Please download the template</li>
-                            <li>Fill in the template</li>
-                            <li>Upload the filled template</li>
-                        </ul>
-
-                        <div class="row">
-
-                            <div class="col-md-6">
-                                <a href="{{asset('files/ProcurementPlan-Template.xlsx')}}"  class="btn btn-outline-success  float-left">Download Template</a>
-                            </div>
-
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    @if (session()->has('error'))
+                        <div class="alert alert-danger">
+                            {{ session('error') }}
                         </div>
+                    @endif
 
-                        <br/>
-                        <br/>
+                    @if ($errors->has('importFile'))
+                        <div class="alert alert-danger">
+                            {{ $errors->first('importFile') }}
+                        </div>
+                    @endif
 
-                        <div class="row">
+                </div>
 
-                            <div class="col-md-12">
+                <div class="card-body p-0">
 
-                                <div class="form-group">
-                                    <label>File</label>
-                                    <input type="file" class="form-control"
-                                           id="file"
-                                           name="file"
-                                           placeholder="Please select file"
+                    {{-- validation error  --}}
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <strong>Whoops!</strong> There were some problems with your input.<br><br>
+                            <ul>
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
 
-                                           data-parsley-required="true"
-                                           data-parsley-required-message="You must upload file"
-                                    >
+                    @if (session()->has('failures'))
+
+                        <table class="table table-danger">
+                            <tr>
+                                <th>Row</th>
+                                <th>Attribute</th>
+                                <th>Errors</th>
+                                <th>Value</th>
+                            </tr>
+
+                            @foreach (session()->get('failures') as $validation)
+                                <tr>
+                                    <td>{{ $validation->row() }}</td>
+                                    <td>{{ $validation->attribute() }}</td>
+                                    <td>
+                                        <ul>
+                                            @foreach ($validation->errors() as $e)
+                                                <li>{{ $e }}</li>
+                                            @endforeach
+                                        </ul>
+                                    </td>
+                                    <td>
+                                        {{ $validation->values()[$validation->attribute()] }}
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </table>
+
+                    @endif
+
+                    <form id="form" action="{{ route('submission.article.upload.import') }}"
+                          method="POST"
+                          enctype="multipart/form-data"
+                          data-parsley-validate="">
+                        @csrf
+
+                        <div class="card-body">
+
+                            {{--                                        <div class="row">--}}
+
+                            {{--                                            <div class="col-md-6">--}}
+
+                            {{--                                                <div class="form-group">--}}
+                            {{--                                                    <label>Asset Category(If CAPEX)</label>--}}
+                            {{--                                                    <input type="text" class="form-control"--}}
+                            {{--                                                           name="assert_category"--}}
+                            {{--                                                           placeholder="If CAPEX, please enter assert category"--}}
+
+                            {{--                                                           data-parsley-required-message="You must enter assert category"--}}
+                            {{--                                                           data-parsley-pattern="/^[a-zA-Z0-9.,:;/()-\s]*$/"--}}
+                            {{--                                                           data-parsley-pattern-message="No special characters please"--}}
+                            {{--                                                           data-parsley-minlength="3"--}}
+                            {{--                                                           data-parsley-minlength-message="assert category is too short"--}}
+                            {{--                                                           data-parsley-maxlength="150"--}}
+                            {{--                                                           data-parsley-maxlength-message="assert category is too long"--}}
+                            {{--                                                    >--}}
+                            {{--                                                </div>--}}
+
+                            {{--                                            </div>--}}
+
+                            {{--                                            <div class="col-md-6">--}}
+
+                            {{--                                                <div class="form-group">--}}
+                            {{--                                                    <label>CAPEX Budget ID</label>--}}
+                            {{--                                                    <input type="text" class="form-control"--}}
+                            {{--                                                           name="capex_budget_id"--}}
+                            {{--                                                           placeholder="Please enter Budget ID for CAPEX"--}}
+
+                            {{--                                                           data-parsley-required-message="You must enter CAPEX Budget ID"--}}
+                            {{--                                                           data-parsley-pattern="/^[a-zA-Z0-9.,:;/()-\s]*$/"--}}
+                            {{--                                                           data-parsley-pattern-message="No special characters please"--}}
+                            {{--                                                           data-parsley-minlength="3"--}}
+                            {{--                                                           data-parsley-minlength-message="CAPEX Budget ID is too short"--}}
+                            {{--                                                           data-parsley-maxlength="50"--}}
+                            {{--                                                           data-parsley-maxlength-message="CAPEX Budget ID is too long"--}}
+                            {{--                                                    >--}}
+                            {{--                                                </div>--}}
+
+                            {{--                                            </div>--}}
+
+                            {{--                                        </div>--}}
+
+                            <p class="text-bold">To ensure a successfully upload;</p>
+                            <ul>
+                                <li>Please download the template</li>
+                                <li>Fill in the template</li>
+                                <li>Upload the filled template</li>
+                            </ul>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <a href="{{asset('files/ProcurementPlan-Template.xlsx')}}" class="btn btn-outline-success  float-left">Download Template</a>
                                 </div>
 
                             </div>
 
+                            <br/>
+                            <br/>
+
+                            <div class="row">
+
+                                <div class="col-md-12">
+
+                                    <div class="form-group">
+                                        <label>File</label>
+                                        <input type="file" class="form-control"
+                                               id="file"
+                                               name="file"
+                                               placeholder="Please select file"
+
+                                               data-parsley-required="true"
+                                               data-parsley-required-message="You must upload file"
+                                        >
+                                    </div>
+
+                                </div>
+
+                            </div>
+
+
                         </div>
 
+                        <div class="modal-footer">
 
+                            <p id="message" style="display: none">Depending on the number of entries, this might take a while,please wait....</p>
 
-                    </div>
+                            <a href="{{ route('submission.article.index') }}" class="btn btn-outline-secondary">Cancel</a>
 
-                    <div class="modal-footer">
+                            <button type="submit" class="btn btn-outline-success">Submit</button>
 
-                        <p id="message" style="display: none">Depending on the number of entries, this might take a while,please wait....</p>
+                        </div>
+                    </form>
 
-                        <a href="{{ route('submission.article.index') }}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
 
-                        <button type="submit" class="btn btn-outline-success">Submit</button>
+                <div class="card-header d-flex justify-content-between align-items-center">
 
-                    </div>
-                </form>
+                    <form wire:submit.prevent="import" enctype="multipart/form-data">
+                        @csrf
+                        <input type="file" wire:model="importFile" class="@error('import_file') is-invalid @enderror">
+
+                        <div wire:loading>
+                            Loading, please wait...
+                        </div>
+
+                        <button wire:loading.remove class="btn btn-outline-secondary">Import</button>
+                        @error('import_file')
+                        <span class="invalid-feedback" role="alert">{{ $message }}</span>
+                        @enderror
+                    </form>
+
+                </div>
+
+                <div class="card-body">
+                    @if($importing && !$importFinished)
+                        <div wire:poll="updateImportProgress">Importing...please wait.</div>
+                    @endif
+
+                    @if($importFinished)
+                        Finished importing.
+                    @endif
+                </div>
 
             </div>
-
-            <div class="card-header d-flex justify-content-between align-items-center">
-
-                <form wire:submit.prevent="import" enctype="multipart/form-data">
-                    @csrf
-                    <input type="file" wire:model="importFile" class="@error('import_file') is-invalid @enderror">
-
-                    <div wire:loading>
-                        Loading, please wait...
-                    </div>
-
-                    <button wire:loading.remove class="btn btn-outline-secondary">Import</button>
-                    @error('import_file')
-                    <span class="invalid-feedback" role="alert">{{ $message }}</span>
-                    @enderror
-                </form>
-
-            </div>
-
-            <div class="card-body">
-                @if($importing && !$importFinished)
-                    <div wire:poll="updateImportProgress">Importing...please wait.</div>
-                @endif
-
-                @if($importFinished)
-                    Finished importing.
-                @endif
-            </div>
-
-        </div>
+        @endif
 
         <div class="card">
             <!-- /.card-header -->
@@ -293,11 +293,11 @@
                                    placeholder="Search by Article"
                             >
                             <div class="input-group-append">
-                                <span wire:loading
-                                      wire:target="searchTerm"
-                                      class="input-group-text">
-                                    <i class="fas fa-1x fa-sync-alt fa-spin"></i>
-                                </span>
+                               <span wire:loading
+                                     wire:target="searchTerm"
+                                     class="input-group-text">
+                                   <i class="fas fa-1x fa-sync-alt fa-spin"></i>
+                               </span>
                             </div>
                         </div>
 
@@ -312,11 +312,11 @@
                                    class="form-control"
                             >
                             <div class="input-group-append">
-                                <span wire:loading
-                                      wire:target="searchTermBusinessUnit"
-                                      class="input-group-text">
-                                    <i class="fas fa-1x fa-sync-alt fa-spin"></i>
-                                </span>
+                               <span wire:loading
+                                     wire:target="searchTermBusinessUnit"
+                                     class="input-group-text">
+                                   <i class="fas fa-1x fa-sync-alt fa-spin"></i>
+                               </span>
                             </div>
                         </div>
 
@@ -331,11 +331,11 @@
                                    class="form-control"
                             >
                             <div class="input-group-append">
-                                <span wire:loading
-                                      wire:target="searchTermCostUnit"
-                                      class="input-group-text">
-                                    <i class="fas fa-1x fa-sync-alt fa-spin"></i>
-                                </span>
+                               <span wire:loading
+                                     wire:target="searchTermCostUnit"
+                                     class="input-group-text">
+                                   <i class="fas fa-1x fa-sync-alt fa-spin"></i>
+                               </span>
                             </div>
                         </div>
 
