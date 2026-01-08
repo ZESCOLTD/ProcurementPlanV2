@@ -285,7 +285,7 @@
                     </li>
                 @endif
 
-                @if(Auth::user()->man_no == 76285 || Auth::user()->man_no == 'C72793')
+                @if(Auth::user()->man_no == 76285)
                 <li class="nav-header text-bold">Submissions</li>
 
                     <li class="nav-item">
