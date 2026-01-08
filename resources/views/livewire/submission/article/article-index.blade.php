@@ -418,21 +418,21 @@
                             <td class="text-nowrap">{{!is_null($item->contract_completion_at) ?  date("d M Y", strtotime($item->contract_completion_at)) : " "}}</td>
                             <td>{{$item->contract_duration ?? "----" }}</td>
 
-                            <td class="text-center">
-                                <div class="input-group-prepend">
-                                    <button type="button"
-                                            class="btn btn-outline-success dropdown-toggle"
-                                            data-toggle="dropdown">Action <span class="caret"></span>
-                                    </button>
-                                    <div class="dropdown-menu">
+{{--                            <td class="text-center">--}}
+{{--                                <div class="input-group-prepend">--}}
+{{--                                    <button type="button"--}}
+{{--                                            class="btn btn-outline-success dropdown-toggle"--}}
+{{--                                            data-toggle="dropdown">Action <span class="caret"></span>--}}
+{{--                                    </button>--}}
+{{--                                    <div class="dropdown-menu">--}}
 
-                                        <a class="dropdown-item"
-                                           href="{{route('submission.article.edit',$item)}}">
-                                            Edit
-                                        </a>
-                                    </div>
-                                </div>
-                            </td>
+{{--                                        <a class="dropdown-item"--}}
+{{--                                           href="{{route('submission.article.edit',$item)}}">--}}
+{{--                                            Edit--}}
+{{--                                        </a>--}}
+{{--                                    </div>--}}
+{{--                                </div>--}}
+{{--                            </td>--}}
                         </tr>
                     @empty
                         <tr>
