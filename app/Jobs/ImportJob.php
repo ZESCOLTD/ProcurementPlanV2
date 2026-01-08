@@ -3,6 +3,7 @@
 namespace App\Jobs;
 
 use App\Imports\SubmissionImport;
+use App\Models\ImportRun;
 use Illuminate\Bus\Batchable;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -18,7 +19,8 @@ class ImportJob implements ShouldQueue
 
 
     public $uploadFile;
-
+    public $tries = 3;
+    public $timeout = 120;
     /**
      * Create a new job instance.
      */
@@ -55,10 +57,33 @@ class ImportJob implements ShouldQueue
             // Store failures in the cache or session
             if ($import->failures()->isNotEmpty()) {
                 session()->put('failures', $import->failures());
+
+                foreach ($import->failures() as $failure) {
+                    Log::error('Import failure', [
+                        'row' => $failure->row(),
+                        'attribute' => $failure->attribute(),
+                        'errors' => $failure->errors(),
+                        'values' => $failure->values(),
+                    ]);
+                }
+
+                foreach ($import->failures() as $failure) {
+                    ImportRun::create([
+                        'row' => $failure->row(),
+                        'attribute' => $failure->attribute(),
+                        'errors' => json_encode($failure->errors()),
+                        'values' => json_encode($failure->values()),
+                        'created_at' => now(),
+                    ]);
+                }
+
             }
         } catch (\Exception $e) {
-            Log::error('ImportJob failed: ' . $e->getMessage());
-            throw $e;
+            Log::error('ImportJob failed', [
+                'message' => $e->getMessage(),
+                'trace' => $e->getTraceAsString(),
+            ]);;
+            throw $e; // Re-throw the exception to mark the job as failed
         }
     }
 }

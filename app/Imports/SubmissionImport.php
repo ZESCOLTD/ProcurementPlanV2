@@ -35,6 +35,8 @@ class SubmissionImport implements ToModel,
 
     use Importable, SkipsErrors, SkipsFailures;
 
+    public int $successRows = 0;
+
     /**
      * @param array $row
      *
@@ -61,6 +63,9 @@ class SubmissionImport implements ToModel,
             ->whereRaw("LOWER(name) LIKE LOWER('%{$funds}%')")
             //->where('name',$row['SOURCE OF FUNDS'])
             ->first();
+
+        $this->successRows++;
+
 
         return new Submission(
 //            [

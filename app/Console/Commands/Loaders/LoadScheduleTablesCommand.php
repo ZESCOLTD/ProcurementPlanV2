@@ -23,7 +23,7 @@ class LoadScheduleTablesCommand extends Command
     {
 
         AggregationCorporateArticle::query()
-            ->whereNotNull('article_code')
+//            ->whereNotNull('article_code')
             ->orderBy('article_code')
             ->chunk(500, function ($rows) {
                 \DB::transaction(function () use ($rows) {
@@ -32,13 +32,13 @@ class LoadScheduleTablesCommand extends Command
                         // Convert to array but exclude "RN"
                         $data = Arr::except($item->toArray(), ['RN']);
 
-                        ScheduleArticle::updateOrCreate(
-                            [
-                                'article_code' => $item->article_code,
-                                'annual_tag' => $item->annual_tag,
-                                'quantity' => $item->quantity,
-                                'budget_amount' => $item->budget_amount
-                            ],
+                        ScheduleArticle::create(
+//                            [
+//                                'article_code' => $item->article_code,
+//                                'annual_tag' => $item->annual_tag,
+//                                'quantity' => $item->quantity,
+//                                'budget_amount' => $item->budget_amount
+//                            ],
                             $data
                         );
                     }
@@ -48,20 +48,20 @@ class LoadScheduleTablesCommand extends Command
 
 
         AggregationCorporateClass::query()
-            ->whereNotNull('article_code')
+//            ->whereNotNull('article_code')
             ->orderBy('code_class')
             ->orderBy('code_subgroup')
             ->orderBy('code_group')
             ->chunk(500, function ($rows) {
                 \DB::transaction(function () use ($rows) {
                     foreach ($rows as $item) {
-                        ScheduleClass::updateOrCreate(
-                            [
-                                'code_class' => $item->code_class,
-                                'code_subgroup' => $item->code_subgroup,
-                                'code_group' => $item->code_group,
-                                'annual_tag' => $item->annual_tag
-                            ],
+                        ScheduleClass::create(
+//                            [
+//                                'code_class' => $item->code_class,
+//                                'code_subgroup' => $item->code_subgroup,
+//                                'code_group' => $item->code_group,
+//                                'annual_tag' => $item->annual_tag
+//                            ],
                             $item->toArray()
                         );
                     }
@@ -71,18 +71,18 @@ class LoadScheduleTablesCommand extends Command
 
 
         AggregationCorporateSubGroup::query()
-            ->whereNotNull('article_code')
+//            ->whereNotNull('article_code')
             ->orderBy('code_subgroup')
             ->chunk(500, function ($rows) {
 
                 \DB::transaction(function () use ($rows) {
                     foreach ($rows as $item) {
-                        ScheduleSubGroup::updateOrCreate(
-                            [
-                                'code_subgroup' => $item->code_subgroup,
-                                'code_group' => $item->code_group,
-                                'annual_tag' => $item->annual_tag
-                            ],
+                        ScheduleSubGroup::create(
+//                            [
+//                                'code_subgroup' => $item->code_subgroup,
+//                                'code_group' => $item->code_group,
+//                                'annual_tag' => $item->annual_tag
+//                            ],
                             $item->toArray()
                         );
                     }
@@ -92,16 +92,16 @@ class LoadScheduleTablesCommand extends Command
 
 
         AggregationCorporateGroup::query()
-            ->whereNotNull('article_code')
+//            ->whereNotNull('article_code')
             ->orderBy('code_group')
             ->chunk(100, function ($rows) {
                 \DB::transaction(function () use ($rows) {
                     foreach ($rows as $item) {
-                        ScheduleGroup::updateOrCreate(
-                            [
-                                'code_group' => $item->code_group,
-                                'annual_tag' => $item->annual_tag
-                            ],
+                        ScheduleGroup::create(
+//                            [
+//                                'code_group' => $item->code_group,
+//                                'annual_tag' => $item->annual_tag
+//                            ],
                             $item->toArray()
                         );
                     }

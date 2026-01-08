@@ -27,36 +27,14 @@ return new class extends Migration {
             article_code,
             article_description,
 
-            price_map,
+            unit_cost as price_map,
             unit_of_measure,
 
             currency,
 
-            (january +
-            february +
-            march +
-            april +
-            may +
-            june +
-            july +
-            august +
-            september +
-            october +
-            november +
-            december) as quantity,
+             quantity,
 
-           (january +
-            february +
-            march +
-            april +
-            may +
-            june +
-            july +
-            august +
-            september +
-            october +
-            november +
-            december) * COALESCE(price_map, 0) as budget_amount,
+          budget_amount,
 
             unit_name,
             bu_code,
@@ -66,7 +44,7 @@ return new class extends Migration {
             directorate
 
             FROM
-                budget_system_transactions
+                submissions
             WHERE
                 ARTICLE_CODE IS NOT NULL
         )

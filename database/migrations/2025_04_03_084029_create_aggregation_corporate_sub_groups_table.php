@@ -15,11 +15,12 @@ return new class extends Migration {
             annual_tag,
             version,
 
+            code_group,
+            code_group_description,
+
             code_subgroup,
             code_sub_group_description,
 
-            code_group,
-            code_group_description,
 
             SUM(quantity) AS quantity,
             SUM(budget_amount) AS budget_amount
@@ -30,11 +31,11 @@ return new class extends Migration {
                 annual_tag,
                 version,
 
-                code_subgroup,
-                code_sub_group_description,
-
                 code_group,
-                code_group_description
+                code_group_description,
+
+                code_subgroup,
+                code_sub_group_description
 
         )");
     }
