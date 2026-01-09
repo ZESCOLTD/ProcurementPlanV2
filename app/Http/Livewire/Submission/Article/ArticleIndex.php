@@ -24,6 +24,11 @@ class ArticleIndex extends Component
     public $importing = false;//status variables
     public $importFinished = false;//status variables
 
+    public $processedRows = 0;
+    public $totalRows = null;
+    public $percent = 0;
+
+
     public $searchTerm;
     public $directorates = [];
     public $searchTermBusinessUnit;
