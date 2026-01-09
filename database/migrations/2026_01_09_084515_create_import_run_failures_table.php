@@ -14,18 +14,14 @@ return new class extends Migration {
                 ->constrained('import_runs')
                 ->cascadeOnDelete();
 
-            // Excel row number (DO NOT call it ROW)
             $table->unsignedInteger('row_number')->index();
-
-            // Field and messages
             $table->string('attribute', 100)->nullable()->index();
 
-            // Store arrays/objects as JSON strings (Oracle-safe)
-            $table->longText('errors');          // JSON array: ["msg1","msg2"]
-            $table->longText('values')->nullable(); // JSON object: {"col":"val",...}
+            $table->string('kind', 20)->default('validation')->index(); // validation|business|runtime
 
-            // If you want to categorize
-            $table->string('kind', 20)->default('validation')->index(); // validation|runtime
+            $table->longText('message');          // raw message
+            $table->longText('display_message');  // formatted for UI
+            $table->longText('values')->nullable(); // JSON string for the whole row
 
             $table->timestamps();
             $table->softDeletes();

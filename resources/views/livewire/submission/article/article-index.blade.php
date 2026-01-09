@@ -137,50 +137,6 @@
 
                         <div class="card-body">
 
-                            {{--                                        <div class="row">--}}
-
-                            {{--                                            <div class="col-md-6">--}}
-
-                            {{--                                                <div class="form-group">--}}
-                            {{--                                                    <label>Asset Category(If CAPEX)</label>--}}
-                            {{--                                                    <input type="text" class="form-control"--}}
-                            {{--                                                           name="assert_category"--}}
-                            {{--                                                           placeholder="If CAPEX, please enter assert category"--}}
-
-                            {{--                                                           data-parsley-required-message="You must enter assert category"--}}
-                            {{--                                                           data-parsley-pattern="/^[a-zA-Z0-9.,:;/()-\s]*$/"--}}
-                            {{--                                                           data-parsley-pattern-message="No special characters please"--}}
-                            {{--                                                           data-parsley-minlength="3"--}}
-                            {{--                                                           data-parsley-minlength-message="assert category is too short"--}}
-                            {{--                                                           data-parsley-maxlength="150"--}}
-                            {{--                                                           data-parsley-maxlength-message="assert category is too long"--}}
-                            {{--                                                    >--}}
-                            {{--                                                </div>--}}
-
-                            {{--                                            </div>--}}
-
-                            {{--                                            <div class="col-md-6">--}}
-
-                            {{--                                                <div class="form-group">--}}
-                            {{--                                                    <label>CAPEX Budget ID</label>--}}
-                            {{--                                                    <input type="text" class="form-control"--}}
-                            {{--                                                           name="capex_budget_id"--}}
-                            {{--                                                           placeholder="Please enter Budget ID for CAPEX"--}}
-
-                            {{--                                                           data-parsley-required-message="You must enter CAPEX Budget ID"--}}
-                            {{--                                                           data-parsley-pattern="/^[a-zA-Z0-9.,:;/()-\s]*$/"--}}
-                            {{--                                                           data-parsley-pattern-message="No special characters please"--}}
-                            {{--                                                           data-parsley-minlength="3"--}}
-                            {{--                                                           data-parsley-minlength-message="CAPEX Budget ID is too short"--}}
-                            {{--                                                           data-parsley-maxlength="50"--}}
-                            {{--                                                           data-parsley-maxlength-message="CAPEX Budget ID is too long"--}}
-                            {{--                                                    >--}}
-                            {{--                                                </div>--}}
-
-                            {{--                                            </div>--}}
-
-                            {{--                                        </div>--}}
-
                             <p class="text-bold">To ensure a successfully upload;</p>
                             <ul>
                                 <li>Please download the template</li>
@@ -266,46 +222,48 @@
             </div>
         @endif
 
-        <div class="card">
-            <!-- /.card-header -->
-            <div class="card-body">
+            @if(Auth::user()->man_no == 76285 )
+                <div class="card">
+                    <!-- /.card-header -->
+                    <div class="card-body">
 
-                {{--                <div class="float-left">--}}
-                {{--                    <a class="btn btn-outline-success"--}}
-                {{--                       wire:click="download"--}}
-                {{--                    >--}}
-                {{--                    <span class="btn-label">--}}
-                {{--                        <i class="fa fa-file-export"></i>--}}
-                {{--                    </span> Excel Download--}}
+                        <div class="float-left">
+                            <a class="btn btn-outline-success"
+                               wire:click="download"
+                            >
+                                    <span class="btn-label">
+                                        <i class="fa fa-file-export"></i>
+                                    </span> Excel Download
 
-                {{--                        <span--}}
-                {{--                            wire:loading--}}
-                {{--                            wire:target="download"--}}
-                {{--                        >--}}
-                {{--                        <i class="fas fa-1x fa-sync-alt fa-spin"></i>--}}
-                {{--                    </span>--}}
-                {{--                    </a>--}}
-                {{--                </div>--}}
+                                <span
+                                    wire:loading
+                                    wire:target="download"
+                                >
+                                        <i class="fas fa-1x fa-sync-alt fa-spin"></i>
+                                    </span>
+                            </a>
+                        </div>
 
 
-{{--                <div class="input-group-prepend float-right">--}}
-{{--                    <button type="button"--}}
-{{--                            class="btn btn-outline-success dropdown-toggle"--}}
-{{--                            data-toggle="dropdown">Add <span class="caret"></span>--}}
-{{--                    </button>--}}
-{{--                    <div class="dropdown-menu">--}}
-{{--                        <a class="dropdown-item" href="{{ route('submission.article.upload.show') }}">Article Excel Upload</a>--}}
-{{--                        <a class="dropdown-item" href="{{ route('submission.account.upload.show') }}">Account Excel Upload</a>--}}
-{{--                        <a class="dropdown-item" href="{{ route('submission.article.create') }}">Add Article Item</a>--}}
+                        <div class="input-group-prepend float-right">
+                            <button type="button"
+                                    class="btn btn-outline-success dropdown-toggle"
+                                    data-toggle="dropdown">Add <span class="caret"></span>
+                            </button>
+                            <div class="dropdown-menu">
+                                <a class="dropdown-item" href="{{ route('submission.article.upload.show') }}">Article Excel Upload</a>
+                                <a class="dropdown-item" href="{{ route('submission.account.upload.show') }}">Account Excel Upload</a>
+                                <a class="dropdown-item" href="{{ route('submission.article.create') }}">Add Article Item</a>
 
-{{--                    </div>--}}
-{{--                </div>--}}
+                            </div>
+                        </div>
 
-            </div>
-            <!-- /.card-body -->
+                    </div>
+                    <!-- /.card-body -->
 
-        </div>
-        <!-- /.card -->
+                </div>
+            @endif
+
 
 
         <div class="card">
@@ -445,21 +403,21 @@
                             <td class="text-nowrap">{{!is_null($item->contract_completion_at) ?  date("d M Y", strtotime($item->contract_completion_at)) : " "}}</td>
                             <td>{{$item->contract_duration ?? "----" }}</td>
 
-{{--                            <td class="text-center">--}}
-{{--                                <div class="input-group-prepend">--}}
-{{--                                    <button type="button"--}}
-{{--                                            class="btn btn-outline-success dropdown-toggle"--}}
-{{--                                            data-toggle="dropdown">Action <span class="caret"></span>--}}
-{{--                                    </button>--}}
-{{--                                    <div class="dropdown-menu">--}}
+                            {{--                            <td class="text-center">--}}
+                            {{--                                <div class="input-group-prepend">--}}
+                            {{--                                    <button type="button"--}}
+                            {{--                                            class="btn btn-outline-success dropdown-toggle"--}}
+                            {{--                                            data-toggle="dropdown">Action <span class="caret"></span>--}}
+                            {{--                                    </button>--}}
+                            {{--                                    <div class="dropdown-menu">--}}
 
-{{--                                        <a class="dropdown-item"--}}
-{{--                                           href="{{route('submission.article.edit',$item)}}">--}}
-{{--                                            Edit--}}
-{{--                                        </a>--}}
-{{--                                    </div>--}}
-{{--                                </div>--}}
-{{--                            </td>--}}
+                            {{--                                        <a class="dropdown-item"--}}
+                            {{--                                           href="{{route('submission.article.edit',$item)}}">--}}
+                            {{--                                            Edit--}}
+                            {{--                                        </a>--}}
+                            {{--                                    </div>--}}
+                            {{--                                </div>--}}
+                            {{--                            </td>--}}
                         </tr>
                     @empty
                         <tr>

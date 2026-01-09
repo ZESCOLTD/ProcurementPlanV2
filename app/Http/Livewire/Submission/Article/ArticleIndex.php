@@ -162,15 +162,6 @@ class ArticleIndex extends Component
         return Bus::findBatch($this->batchId);
     }
 
-//    public function updateImportProgress()
-//    {
-//        $this->importFinished = $this->importBatch->finished();//get status
-//
-//        if ($this->importFinished) {
-//            Storage::delete($this->importFilePath);
-//            $this->importing = false;//change status
-//        }
-//    }
 
     public function updateImportProgress()
     {

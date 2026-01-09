@@ -80,15 +80,23 @@ class ImportJob implements ShouldQueue
 
             // Persist failures
             if ($import->failures()->isNotEmpty()) {
+
                 foreach ($import->failures() as $failure) {
-                    $run->failures()->create([
-                        'row_number' => $failure->row(),
-                        'attribute'  => $failure->attribute(),
-                        'errors'     => json_encode($failure->errors()),
-                        'values'     => json_encode($failure->values()),
-                        'kind'       => 'validation',
-                    ]);
+                    $row = (int) $failure->row();
+
+                    // Some failures can have multiple messages
+                    foreach ((array) $failure->errors() as $msg) {
+                        $this->storeFailure(
+                            $run,
+                            $row,
+                            $msg,
+                            (array) $failure->values(),
+                            $failure->attribute(),
+                            'validation'
+                        );
+                    }
                 }
+
             }
 
             $failedCount = $import->failures()->count();
@@ -117,6 +125,18 @@ class ImportJob implements ShouldQueue
 
             throw $e;
         }
+    }
+
+    private function storeFailure($run, int $rowNumber, string $message, array $values = [], ?string $attribute = null, string $kind = 'business'): void
+    {
+        $run->failures()->create([
+            'row_number'      => $rowNumber,
+            'attribute'       => $attribute,
+            'kind'            => $kind,
+            'message'         => $message,
+            'display_message' => "There was an error on row {$rowNumber}. {$message}",
+            'values'          => $values ? json_encode($values) : null,
+        ]);
     }
 
 }
