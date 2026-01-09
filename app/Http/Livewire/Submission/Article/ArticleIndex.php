@@ -25,7 +25,7 @@ class ArticleIndex extends Component
     public $importFinished = false;//status variables
 
     public $processedRows = 0;
-    public $totalRows = null;
+    public $totalRows = 0;
     public $percent = 0;
 
 
