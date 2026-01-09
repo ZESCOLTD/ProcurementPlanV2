@@ -89,6 +89,15 @@
                                 </a>
                             </li>
 
+
+                            <li class="nav-item">
+                                <a href="{{route('corporate.account-code.index')}}"
+                                   class="{{ Route::is('corporate.account-code.*') ? 'active' : '' }} nav-link">
+                                    <i class="far fa-circle nav-icon text-green"></i>
+                                    <p>Account Code</p>
+                                </a>
+                            </li>
+
                         </ul>
                     </li>
                 @if(Auth::user()->man_no == '76285')

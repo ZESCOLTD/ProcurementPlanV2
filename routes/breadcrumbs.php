@@ -69,6 +69,10 @@ Breadcrumbs::for('corporate.group.codeGroup.sub-group.codeSubGroup.class.codeCla
 Breadcrumbs::for('corporate.item.index', function ($trail) {
     $trail->push('Corporate Items', route('corporate.item.index'));
 });
+
+Breadcrumbs::for('corporate.account-code.index', function ($trail) {
+    $trail->push('Corporate Account Codes', route('corporate.account-code.index'));
+});
 //END OF CORPORATE
 
 //SUBMISSION CORPORATE
