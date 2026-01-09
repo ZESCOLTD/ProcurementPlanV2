@@ -96,10 +96,6 @@ class ImportJob implements ShouldQueue
                 'finished_at' => now(),
             ]);
 
-            // IMPORTANT:
-            // If you rethrow, the batch/job is marked as failed and may stop other jobs.
-            // Only throw if you *want* the import to be considered a hard failure.
-            return;
         }
     }
 
