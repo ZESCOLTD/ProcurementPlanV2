@@ -15,7 +15,9 @@ return new class extends Migration {
                 ->cascadeOnDelete();
 
             $table->unsignedInteger('row_number')->index();
-            $table->string('attribute', 100)->nullable()->index();
+            $table->string('attribute', 500)->nullable()->index();
+            $table->string('errors', 500)->nullable()->index();
+            $table->string('values', 500)->nullable()->index();
 
             $table->string('kind', 20)->default('validation')->index(); // validation|business|runtime
 
