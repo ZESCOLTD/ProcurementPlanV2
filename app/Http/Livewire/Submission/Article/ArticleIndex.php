@@ -173,18 +173,9 @@ class ArticleIndex extends Component
                 ->where('type', 'submission_articles')
                 ->first();
 
-            $this->importFailures = $run
-                ? $run->failures()
-                    ->orderBy('row_number')
-                    ->get()
-                    ->map(fn ($r) => [
-                        'row' => $r->row_number,
-                        'attribute' => $r->attribute,
-                        'errors' => json_decode($r->errors, true) ?: [],
-                        'value' => (json_decode($r->values, true) ?: [])[$r->attribute] ?? null,
-                        'values' => json_decode($r->values, true) ?: [],
-                    ])->toArray()
-                : [];
+            $this->importFailures = $run->failures()
+                ->orderBy('row_number')
+                ->get();
 
 
             // cleanup + status

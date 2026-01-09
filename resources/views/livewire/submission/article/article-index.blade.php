@@ -103,6 +103,7 @@
                     @endif
 
                     @if (!empty($importFailures))
+
                         <table class="table table-danger">
                             <tr>
                                 <th>Row</th>
@@ -111,22 +112,26 @@
                                 <th>Value</th>
                             </tr>
 
-                            @foreach ($importFailures as $v)
+                            @foreach ($importFailures as $validation)
                                 <tr>
-                                    <td>{{ $v['row'] }}</td>
-                                    <td>{{ $v['attribute'] }}</td>
+                                    <td>{{ $validation->row_number }}</td>
+                                    <td>{{ $validation->attribute }}</td>
                                     <td>
                                         <ul>
-                                            @foreach ($v['errors'] as $e)
+                                            @foreach ($validation->errors as $e)
                                                 <li>{{ $e }}</li>
                                             @endforeach
                                         </ul>
                                     </td>
-                                    <td>{{ $v['value'] }}</td>
+                                    <td>
+                                        {{ $validation->values[$validation->attribute] ?? '' }}
+                                    </td>
                                 </tr>
                             @endforeach
                         </table>
+
                     @endif
+
 
 
                     <form id="form" action="{{ route('submission.article.upload.import') }}"

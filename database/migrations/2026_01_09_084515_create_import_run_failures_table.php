@@ -15,22 +15,19 @@ return new class extends Migration {
                 ->cascadeOnDelete();
 
             $table->unsignedInteger('row_number')->index();
-            $table->string('attribute', 900)->nullable()->index();
-            $table->string('errors', 900)->nullable()->index();
-            $table->string('values', 900)->nullable()->index();
+            $table->string('attribute', 100)->nullable()->index();
 
-            $table->string('kind', 20)->default('validation')->index(); // validation|business|runtime
+            $table->longText('errors');   // JSON array
+            $table->longText('values');   // JSON object (entire row)
 
-            $table->longText('message');          // raw message
-            $table->longText('display_message');  // formatted for UI
-//            $table->longText('values')->nullable(); // JSON string for the whole row
+            $table->string('kind', 20)->default('validation')->index();
 
             $table->timestamps();
             $table->softDeletes();
 
-            // Query pattern: import_run_id + row_number sorting
             $table->index(['import_run_id', 'row_number']);
         });
+
 
     }
 

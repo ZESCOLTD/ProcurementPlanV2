@@ -81,31 +81,26 @@ class ImportJob implements ShouldQueue
             // Persist failures
             if ($import->failures()->isNotEmpty()) {
 
+//                foreach ($import->failures() as $failure) {
+//                    $run->failures()->create([
+//                        'row_number' => $failure->row(),
+//                        'attribute'  => $failure->attribute(),
+//                        'errors'     => $failure->errors(),
+//                        'values'     => $failure->values(),
+//                        'kind'       => 'validation',
+//                    ]);
+//                }
+
                 foreach ($import->failures() as $failure) {
                     $run->failures()->create([
-                        'row_number' => $failure->row(),
+                        'row_number' => (int) $failure->row(),
                         'attribute'  => $failure->attribute(),
-                        'errors'     => $failure->errors(),
-                        'values'     => $failure->values(),
+                        'errors'     => json_encode($failure->errors(), JSON_THROW_ON_ERROR),
+                        'values'     => json_encode($failure->values(), JSON_THROW_ON_ERROR),
                         'kind'       => 'validation',
                     ]);
                 }
 
-//                foreach ($import->failures() as $failure) {
-//                    $row = (int) $failure->row();
-//
-//                    // Some failures can have multiple messages
-//                    foreach ((array) $failure->errors() as $msg) {
-//                        $this->storeFailure(
-//                            $run,
-//                            $row,
-//                            $msg,
-//                            (array) $failure->values(),
-//                            $failure->attribute(),
-//                            'validation'
-//                        );
-//                    }
-//                }
 
             }
 
