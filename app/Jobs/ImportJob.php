@@ -112,15 +112,19 @@ class ImportJob implements ShouldQueue
                 'finished_at' => now(),
             ]);
 
-        } catch (\Throwable $e) {
+        } catch (\Maatwebsite\Excel\Validators\ValidationException $e) {
 
-            $run->failures()->create([
-                'row_number' => 0,
-                'attribute'  => '__system__',
-                'errors'     => json_encode([$e->getMessage()]),
-                'values'     => json_encode(['file' => $this->uploadFile]),
-                'kind'       => 'runtime',
-            ]);
+            $failures = $e->failures();
+
+            foreach ($failures as $failure) {
+                $run->failures()->create([
+                    'row_number' => (int) $failure->row(),
+                    'attribute'  => $failure->attribute(),
+                    'errors'     => json_encode($failure->errors(), JSON_THROW_ON_ERROR),
+                    'values'     => json_encode($failure->values(), JSON_THROW_ON_ERROR),
+                    'kind'       => 'validation',
+                ]);
+            }
 
             $run->update([
                 'status' => 'failed',
@@ -132,16 +136,5 @@ class ImportJob implements ShouldQueue
         }
     }
 
-    private function storeFailure($run, int $rowNumber, string $message, array $values = [], ?string $attribute = null, string $kind = 'business'): void
-    {
-        $run->failures()->create([
-            'row_number'      => $rowNumber,
-            'attribute'       => $attribute,
-            'kind'            => $kind,
-            'message'         => $message,
-            'display_message' => "There was an error on row {$rowNumber}. {$message}",
-            'values'          => $values ? json_encode($values) : null,
-        ]);
-    }
 
 }
