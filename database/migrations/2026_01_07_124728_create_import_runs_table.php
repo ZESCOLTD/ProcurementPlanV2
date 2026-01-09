@@ -11,7 +11,7 @@ return new class extends Migration {
             $table->id();
 
             // Identity
-            $table->string('batch_id', 64)->nullable()->index();
+            $table->string('batch_id', 64)->nullable()->index();// if you use Bus::batch
             $table->string('type', 50)->index();
 
             // File
@@ -19,26 +19,30 @@ return new class extends Migration {
             $table->string('path', 255);
             $table->string('original_name', 255)->nullable();
 
-            // Status
-            $table->string('status', 30)->index();
+            // Status + timestamps
+            $table->string('status', 30)->index(); // queued|running|completed|completed_with_errors|failed
             $table->timestamp('started_at')->nullable();
             $table->timestamp('finished_at')->nullable();
 
             // Counters
-            $table->integer('total_rows')->nullable();
-            $table->integer('processed_rows')->default(0);
-            $table->integer('success_rows')->default(0);
-            $table->integer('failed_rows')->default(0);
+            $table->unsignedInteger('total_rows')->nullable();
+            $table->unsignedInteger('processed_rows')->default(0);
+            $table->unsignedInteger('success_rows')->default(0);
+            $table->unsignedInteger('failed_rows')->default(0);
 
-            // Errors
-            $table->json('errors')->nullable();        // use CLOB on Oracle
-            $table->text('exception')->nullable();     // CLOB
+            // Errors (Oracle: json() becomes CLOB; keep it)
+            $table->longText('errors_summary')->nullable();     // <-- change json() to longText() for Oracle safety
+            $table->longText('exception')->nullable();
 
             // Audit
-            $table->unsignedBigInteger('created_by')->nullable();
+            $table->unsignedBigInteger('created_by')->nullable()->index();
 
             $table->timestamps();
+            $table->softDeletes(); // <-- add this ONLY if you query deleted_at
+
+            $table->index(['batch_id', 'type']);
         });
+
     }
 
     public function down(): void

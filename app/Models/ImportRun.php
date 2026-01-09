@@ -8,14 +8,16 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 class ImportRun extends Model
 {
     use SoftDeletes;
-    protected $fillable = [
-        'type','original_name','disk','path','status',
-        'processed_rows','success_rows','failed_rows',
-        'errors','exception',
-    ];
+    protected $guarded = [];
 
     protected $casts = [
         'errors' => 'array',
     ];
+
+    // ImportRun.php
+    public function failures()
+    {
+        return $this->hasMany(ImportRunFailure::class);
+    }
 
 }

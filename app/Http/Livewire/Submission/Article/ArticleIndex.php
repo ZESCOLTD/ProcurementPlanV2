@@ -178,20 +178,23 @@ class ArticleIndex extends Component
 
         if ($this->importFinished) {
             // load failures from DB (instead of session)
-            $this->importFailures = ImportRun::where('batch_id', $this->batchId)
+            $run = ImportRun::where('batch_id', $this->batchId)
                 ->where('type', 'submission_articles')
-                ->orderBy(DB::raw('"ROW"'))
-                ->get()
-                ->map(function ($r) {
-                    return [
-                        'row' => $r->row,
+                ->first();
+
+            $this->importFailures = $run
+                ? $run->failures()
+                    ->orderBy('row_number')
+                    ->get()
+                    ->map(fn ($r) => [
+                        'row' => $r->row_number,
                         'attribute' => $r->attribute,
                         'errors' => json_decode($r->errors, true) ?: [],
                         'value' => (json_decode($r->values, true) ?: [])[$r->attribute] ?? null,
                         'values' => json_decode($r->values, true) ?: [],
-                    ];
-                })
-                ->toArray();
+                    ])->toArray()
+                : [];
+
 
             // cleanup + status
             Storage::delete($this->importFilePath);

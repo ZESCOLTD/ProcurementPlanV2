@@ -52,11 +52,27 @@ class ImportJob implements ShouldQueue
         $fullPath = Storage::disk('local')->path($this->uploadFile);
 
         // clear any previous failures for this batch (avoid showing old errors)
-        ImportRun::where('batch_id', $this->batchId)
-            ->where('type', 'submission_articles')
-            ->delete();
+//        ImportRun::where('batch_id', $this->batchId)
+//            ->where('type', 'submission_articles')
+//            ->delete();
+
+        // Get/create one ImportRun row per batch+type
+        $run = ImportRun::firstOrCreate(
+            ['batch_id' => $this->batchId, 'type' => 'submission_articles'],
+            [
+                'disk' => 'local',
+                'path' => $this->uploadFile,
+                'original_name' => null,
+                'status' => 'queued',
+            ]
+        );
+
+        // Clear previous failures for this run
+        $run->failures()->delete();
 
         try {
+            $run->update(['status' => 'running', 'started_at' => now()]);
+
             $import = new SubmissionImport();
 
             // Import
@@ -65,35 +81,38 @@ class ImportJob implements ShouldQueue
             // Persist failures
             if ($import->failures()->isNotEmpty()) {
                 foreach ($import->failures() as $failure) {
-                    ImportRun::create([
-                        'batch_id'  => $this->batchId,
-                        'type'      => 'submission_articles',
-                        'row'       => $failure->row(),
-                        'attribute' => $failure->attribute(),
-                        'errors'    => json_encode($failure->errors()),
-                        'values'    => json_encode($failure->values()),
-                        'created_at'=> now(),
+                    $run->failures()->create([
+                        'row_number' => $failure->row(),
+                        'attribute'  => $failure->attribute(),
+                        'errors'     => json_encode($failure->errors()),
+                        'values'     => json_encode($failure->values()),
+                        'kind'       => 'validation',
                     ]);
                 }
             }
 
-        } catch (\Throwable $e) {
-            Log::error('ImportJob failed', [
-                'message' => $e->getMessage(),
-                'trace'   => $e->getTraceAsString(),
-                'batchId' => $this->batchId,
-                'file'    => $this->uploadFile,
+            $failedCount = $import->failures()->count();
+
+            $run->update([
+                'status' => $failedCount > 0 ? 'completed_with_errors' : 'completed',
+                'failed_rows' => $failedCount,
+                'finished_at' => now(),
             ]);
 
-            // Optional: save the exception as a "row 0" failure so UI can show it
-            ImportRun::create([
-                'batch_id'  => $this->batchId,
-                'type'      => 'submission_articles',
-                'row'       => 0,
-                'attribute' => '__system__',
-                'errors'    => json_encode([$e->getMessage()]),
-                'values'    => json_encode(['file' => $this->uploadFile]),
-                'created_at'=> now(),
+        } catch (\Throwable $e) {
+
+            $run->failures()->create([
+                'row_number' => 0,
+                'attribute'  => '__system__',
+                'errors'     => json_encode([$e->getMessage()]),
+                'values'     => json_encode(['file' => $this->uploadFile]),
+                'kind'       => 'runtime',
+            ]);
+
+            $run->update([
+                'status' => 'failed',
+                'exception' => $e->getMessage() . "\n" . $e->getTraceAsString(),
+                'finished_at' => now(),
             ]);
 
             throw $e;
