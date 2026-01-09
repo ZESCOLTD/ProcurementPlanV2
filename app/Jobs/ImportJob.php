@@ -20,9 +20,9 @@ class ImportJob implements ShouldQueue
 
 
     public $uploadFile;
-    public $tries = 3;
-    public $timeout = 120;
-//    public $timeout = 0; // imports can be long
+    public $tries = 0;
+//    public $timeout = 120;
+    public $timeout = 0; // imports can be long
     /**
      * Create a new job instance.
      */
@@ -82,20 +82,24 @@ class ImportJob implements ShouldQueue
             foreach ($failures as $failure) {
                 $run->failures()->create([
                     'row_number' => (int) $failure->row(),
-                    'attribute'  => $failure->attribute(),
-                    'errors'     => json_encode($failure->errors(), JSON_THROW_ON_ERROR),
-                    'values'     => json_encode($failure->values(), JSON_THROW_ON_ERROR),
+                    'attribute'  => (string) $failure->attribute(),
+                    'errors'     => $failure->errors(), // <-- array
+                    'values'     => $failure->values(), // <-- array
                     'kind'       => 'validation',
                 ]);
             }
 
             $run->update([
-                'status' => 'failed',
-                'exception' => $e->getMessage() . "\n" . $e->getTraceAsString(),
+                'status' => 'completed_with_errors', // I’d use this instead of "failed"
+                'failed_rows' => $run->failures()->count(),
+                'exception' => $e->getMessage(),
                 'finished_at' => now(),
             ]);
 
-            throw $e;
+            // IMPORTANT:
+            // If you rethrow, the batch/job is marked as failed and may stop other jobs.
+            // Only throw if you *want* the import to be considered a hard failure.
+            return;
         }
     }
 

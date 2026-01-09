@@ -197,7 +197,8 @@ class ArticleIndex extends Component
 
             $this->importFailures = $run->failures()
                 ->orderBy('row_number')
-                ->get();
+                ->get()
+                ->toArray();
 
 
             // cleanup + status

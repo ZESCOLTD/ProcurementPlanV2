@@ -82,6 +82,11 @@
 
                 </div>
 
+
+                @if($batchId)
+                    <div wire:poll.1500ms="updateImportProgress"></div>
+                @endif
+
                 <div class="card-body p-0">
 
                     {{-- validation error  --}}
@@ -127,7 +132,6 @@
                     @endif
 
                     @if (!empty($importFailures))
-
                         <table class="table table-danger">
                             <tr>
                                 <th>Row</th>
@@ -138,23 +142,23 @@
 
                             @foreach ($importFailures as $validation)
                                 <tr>
-                                    <td>{{ $validation->row_number }}</td>
-                                    <td>{{ $validation->attribute }}</td>
+                                    <td>{{ $validation['row_number'] }}</td>
+                                    <td>{{ $validation['attribute'] }}</td>
                                     <td>
                                         <ul>
-                                            @foreach ((array) $validation->errors as $e)
+                                            @foreach (($validation['errors'] ?? []) as $e)
                                                 <li>{{ $e }}</li>
                                             @endforeach
                                         </ul>
                                     </td>
                                     <td>
-                                        {{ $validation->values[$validation->attribute] ?? '' }}
+                                        {{ ($validation['values'][$validation['attribute']] ?? '') }}
                                     </td>
                                 </tr>
                             @endforeach
                         </table>
-
                     @endif
+
 
 
 
