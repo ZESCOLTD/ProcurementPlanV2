@@ -49,7 +49,7 @@ Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(functio
 
     Route::get('/corporate/item/index', App\Http\Livewire\AggregationCorporate\Item\ItemIndex::class)->name('corporate.item.index');
 
-    Route::get('/corporate/account-code/index', App\Http\Livewire\AggregationCorporate\Account\AccountIndex::class)->name('corporate.account-code.index');
+    Route::get('/corporate/account-code/index', App\Http\Livewire\AggregationCorporate\AccountCode\AccountIndex::class)->name('corporate.account-code.index');
 });
 
 Route::middleware(['auth','needs.budget'])->prefix('submission-aggregation')->group(function () {

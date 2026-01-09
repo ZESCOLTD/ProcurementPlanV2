@@ -47,12 +47,12 @@
             <div class="card-header">
                 <div class="row">
                     <div class="col-md-3">
-                        <label>Account</label>
+                        <label>AccountCode</label>
                         <div class="input-group">
                             <input wire:model.live.debounce.500ms="searchTerm"
                                    type="search"
                                    class="form-control"
-                                   placeholder="Search by Account Code"
+                                   placeholder="Search by AccountCode Code"
                             >
                             <div class="input-group-append">
                                 <span wire:loading

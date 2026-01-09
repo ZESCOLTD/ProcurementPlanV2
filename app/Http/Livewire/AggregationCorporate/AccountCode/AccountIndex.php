@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Livewire\AggregationCorporate\Account;
+namespace App\Http\Livewire\AggregationCorporate\AccountCode;
 
 use App\Models\Submission;
 use Illuminate\Support\Facades\DB;
@@ -66,6 +66,6 @@ class AccountIndex extends Component
 
         $datasetStats = $query->clone();
 
-        return view('livewire.aggregation-corporate.account.account-index',compact('dataset','datasetStats'));
+        return view('livewire.aggregation-corporate.account-code.account-index',compact('dataset','datasetStats'));
     }
 }
