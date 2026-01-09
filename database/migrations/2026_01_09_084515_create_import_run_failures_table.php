@@ -15,15 +15,15 @@ return new class extends Migration {
                 ->cascadeOnDelete();
 
             $table->unsignedInteger('row_number')->index();
-            $table->string('attribute', 500)->nullable()->index();
-            $table->string('errors', 500)->nullable()->index();
-            $table->string('values', 500)->nullable()->index();
+            $table->string('attribute', 900)->nullable()->index();
+            $table->string('errors', 900)->nullable()->index();
+            $table->string('values', 900)->nullable()->index();
 
             $table->string('kind', 20)->default('validation')->index(); // validation|business|runtime
 
             $table->longText('message');          // raw message
             $table->longText('display_message');  // formatted for UI
-            $table->longText('values')->nullable(); // JSON string for the whole row
+//            $table->longText('values')->nullable(); // JSON string for the whole row
 
             $table->timestamps();
             $table->softDeletes();
