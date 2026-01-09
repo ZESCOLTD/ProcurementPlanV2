@@ -44,12 +44,13 @@ class SubmissionImport implements
     public int $successRows = 0;
     private int $chunkAttempted = 0;
     private int $chunkSucceeded = 0;
+    private readonly int $importRunId;
+    private readonly int $headingRowOffset; // 1 if headings are row 1
 
-
-    public function __construct(
-        private readonly int $importRunId,
-        private readonly int $headingRowOffset = 1 // 1 if headings are row 1
-    ) {}
+    public function __construct()
+    {
+        $this->headingRowOffset = 1;
+    }
 
     /**
      * @param array $row
@@ -83,8 +84,6 @@ class SubmissionImport implements
             ->whereRaw("LOWER(name) LIKE LOWER('%{$funds}%')")
             //->where('name',$row['SOURCE OF FUNDS'])
             ->first();
-
-
 
 
         return new Submission(
@@ -284,7 +283,7 @@ class SubmissionImport implements
 //            '*.functional_section' => ['nullable', 'string'],
             '*.quantity' => ['required', 'numeric'],
             '*.unit_cost' => ['required', 'numeric'],
-            '*.budget_amount' => ['required', 'numeric','min:1'],
+            '*.budget_amount' => ['required', 'numeric', 'min:1'],
             '*.tender_advertised_at' => ['required', 'date:Y-m-d',],
             '*.contract_execution_at' => ['required', 'date',],
             '*.contract_completion_at' => ['required', 'date',],
@@ -433,7 +432,7 @@ class SubmissionImport implements
                 // AfterChunk fires after each chunk is processed
                 ImportRun::where('id', $this->importRunId)->update([
                     'processed_rows' => DB::raw('processed_rows + ' . (int)$this->chunkAttempted),
-                    'success_rows'   => DB::raw('success_rows + ' . (int)$this->chunkSucceeded),
+                    'success_rows' => DB::raw('success_rows + ' . (int)$this->chunkSucceeded),
                 ]);
 
                 $this->chunkAttempted = 0;
@@ -452,7 +451,7 @@ class SubmissionImport implements
         // Persist progress deltas
         ImportRun::where('id', $this->importRunId)->update([
             'processed_rows' => DB::raw('processed_rows + ' . (int)$this->chunkAttempted),
-            'success_rows'   => DB::raw('success_rows + ' . (int)$this->chunkSucceeded),
+            'success_rows' => DB::raw('success_rows + ' . (int)$this->chunkSucceeded),
         ]);
 
         // reset chunk counters
