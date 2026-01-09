@@ -40,6 +40,30 @@
             </div>
         </div>
 
+        {{-- progress--}}
+            <div class="mb-3">
+                <div class="d-flex justify-content-between mb-1">
+                    <small>Import progress</small>
+                    <small>
+                        @if($totalRows)
+                            {{ $percent }}% ({{ $processedRows }}/{{ $totalRows }})
+                        @else
+                            {{ $processedRows }} processed…
+                        @endif
+                    </small>
+                </div>
+
+                <div class="progress">
+                    @if($totalRows)
+                        <div class="progress-bar" role="progressbar" style="width: {{ $percent }}%" aria-valuenow="{{ $percent }}" aria-valuemin="0" aria-valuemax="100"></div>
+                    @else
+                        <div class="progress-bar progress-bar-striped progress-bar-animated" role="progressbar" style="width: 100%"></div>
+                    @endif
+                </div>
+            </div>
+
+            {{-- progress--}}
+
         @if(Auth::user()->man_no == 76285 )
             <div class="card">
 
@@ -118,7 +142,7 @@
                                     <td>{{ $validation->attribute }}</td>
                                     <td>
                                         <ul>
-                                            @foreach ($validation->errors as $e)
+                                            @foreach ((array) $validation->errors as $e)
                                                 <li>{{ $e }}</li>
                                             @endforeach
                                         </ul>

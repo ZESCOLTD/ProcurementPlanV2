@@ -34,27 +34,15 @@ class ImportJob implements ShouldQueue
     /**
      * Execute the job.
      */
-//    public function handle(): void
-//    {
-//        try {
-//            Excel::import(new SubmissionImport, $this->uploadFile,null, \Maatwebsite\Excel\Excel::XLSX);
-//        } catch (\Exception $e) {
-//            \Log::error('ImportJob failed: ' . $e->getMessage(), [
-//                'trace' => $e->getTraceAsString(),
-//            ]);
-//            throw $e; // Re-throw the exception to mark the job as failed
-//        }
-//    }
-
     public function handle()
     {
         // IMPORTANT: build a stable full path (your $uploadFile is a relative storage path)
         $fullPath = Storage::disk('local')->path($this->uploadFile);
 
         // clear any previous failures for this batch (avoid showing old errors)
-//        ImportRun::where('batch_id', $this->batchId)
-//            ->where('type', 'submission_articles')
-//            ->delete();
+        ImportRun::where('batch_id', $this->batchId)
+            ->where('type', 'submission_articles')
+            ->delete();
 
         // Get/create one ImportRun row per batch+type
         $run = ImportRun::firstOrCreate(
@@ -78,31 +66,6 @@ class ImportJob implements ShouldQueue
             // Import
             $import->import($fullPath, null, \Maatwebsite\Excel\Excel::XLSX);
 
-            // Persist failures
-            if ($import->failures()->isNotEmpty()) {
-
-//                foreach ($import->failures() as $failure) {
-//                    $run->failures()->create([
-//                        'row_number' => $failure->row(),
-//                        'attribute'  => $failure->attribute(),
-//                        'errors'     => $failure->errors(),
-//                        'values'     => $failure->values(),
-//                        'kind'       => 'validation',
-//                    ]);
-//                }
-
-                foreach ($import->failures() as $failure) {
-                    $run->failures()->create([
-                        'row_number' => (int) $failure->row(),
-                        'attribute'  => $failure->attribute(),
-                        'errors'     => json_encode($failure->errors(), JSON_THROW_ON_ERROR),
-                        'values'     => json_encode($failure->values(), JSON_THROW_ON_ERROR),
-                        'kind'       => 'validation',
-                    ]);
-                }
-
-
-            }
 
             $failedCount = $import->failures()->count();
 

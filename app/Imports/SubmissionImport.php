@@ -5,6 +5,7 @@ namespace App\Imports;
 use App\Models\BudgetSystem\ArticleCombined;
 use App\Models\BudgetSystem\OrganogramMappingView;
 use App\Models\FundSource;
+use App\Models\ImportRun;
 use App\Models\Submission;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -19,23 +20,36 @@ use Maatwebsite\Excel\Concerns\ToModel;
 use Maatwebsite\Excel\Concerns\WithBatchInserts;
 use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
+use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Maatwebsite\Excel\Concerns\WithValidation;
+use Maatwebsite\Excel\Events\AfterChunk;
 
-class SubmissionImport implements ToModel,
+class SubmissionImport implements
+    ToModel,
     WithHeadingRow,
     //SkipsOnError,//skips row with error then move to the next row to insert
     //SkipsOnFailure,
     WithValidation,
     WithBatchInserts,
     WithChunkReading,
-    WithCalculatedFormulas
+    WithCalculatedFormulas,
+    WithEvents
 {
 
 
     use Importable, SkipsErrors, SkipsFailures;
 
+    // track what this chunk did
     public int $successRows = 0;
+    private int $chunkAttempted = 0;
+    private int $chunkSucceeded = 0;
+
+
+    public function __construct(
+        private readonly int $importRunId,
+        private readonly int $headingRowOffset = 1 // 1 if headings are row 1
+    ) {}
 
     /**
      * @param array $row
@@ -44,6 +58,12 @@ class SubmissionImport implements ToModel,
      */
     public function model(array $row)
     {
+        $this->successRows++;
+        $this->chunkAttempted++;
+
+        // NOTE: this increments on "model created", not necessarily "inserted"
+        // but in practice it's a good proxy for success rows.
+        $this->chunkSucceeded++;
 
         $foundArticle = ArticleCombined::
         //->whereRaw("LOWER(code_article) LIKE '%{$row['article_code']}%'")
@@ -64,7 +84,7 @@ class SubmissionImport implements ToModel,
             //->where('name',$row['SOURCE OF FUNDS'])
             ->first();
 
-        $this->successRows++;
+
 
 
         return new Submission(
@@ -403,6 +423,41 @@ class SubmissionImport implements ToModel,
     public function chunkSize(): int
     {
         return 500;
+    }
+
+
+    public function registerEvents(): array
+    {
+        return [
+            AfterChunk::class => function (AfterChunk $event) {
+                // AfterChunk fires after each chunk is processed
+                ImportRun::where('id', $this->importRunId)->update([
+                    'processed_rows' => DB::raw('processed_rows + ' . (int)$this->chunkAttempted),
+                    'success_rows'   => DB::raw('success_rows + ' . (int)$this->chunkSucceeded),
+                ]);
+
+                $this->chunkAttempted = 0;
+                $this->chunkSucceeded = 0;
+            },
+        ];
+    }
+
+
+    /**
+     * Called by Laravel Excel after each chunk is read.
+     * This hook is the key for progress updates.
+     */
+    public function onChunkComplete(): void
+    {
+        // Persist progress deltas
+        ImportRun::where('id', $this->importRunId)->update([
+            'processed_rows' => DB::raw('processed_rows + ' . (int)$this->chunkAttempted),
+            'success_rows'   => DB::raw('success_rows + ' . (int)$this->chunkSucceeded),
+        ]);
+
+        // reset chunk counters
+        $this->chunkAttempted = 0;
+        $this->chunkSucceeded = 0;
     }
 
 }

@@ -165,6 +165,23 @@ class ArticleIndex extends Component
 
     public function updateImportProgress()
     {
+
+        $run = ImportRun::where('batch_id', $this->batchId)
+            ->where('type', 'submission_articles')
+            ->first();
+
+        if (!$run) return;
+
+        $this->processedRows = (int) $run->processed_rows;
+        $this->totalRows = $run->total_rows ? (int)$run->total_rows : null;
+
+        if ($this->totalRows && $this->totalRows > 0) {
+            $this->percent = (int) min(100, round(($this->processedRows / $this->totalRows) * 100));
+        } else {
+            $this->percent = 0;
+        }
+
+
         $this->importFinished = $this->importBatch->finished();
 
         if ($this->importFinished) {
