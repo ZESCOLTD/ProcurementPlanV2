@@ -8,6 +8,7 @@ use App\Models\FundSource;
 use App\Models\ImportRun;
 use App\Models\Submission;
 use Carbon\Carbon;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;

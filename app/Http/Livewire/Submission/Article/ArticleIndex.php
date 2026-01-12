@@ -142,16 +142,7 @@ class ArticleIndex extends Component
 
             $this->batchId = $batch->id;
 
-            // Check for failures after the batch finishes
-            if (session()->has('failures')) {
-                $failures = session()->get('failures');
 
-                Log::error('ImportJob failed: ' . json_encode($failures));
-
-//                session()->forget('failures'); // Clear failures from session
-
-                return back()->withFailures($failures);
-            }
         } catch (\Exception $e) {
             session()->flash('error', 'An error occurred during the upload: ' . $e->getMessage());
             $this->importing = false;
