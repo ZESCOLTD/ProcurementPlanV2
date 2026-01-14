@@ -62,6 +62,8 @@ class SubGroupForm extends Component
             'procurementScheduleItem.project_completion_actual' => ['nullable'],
 
 
+            'procurementScheduleItem.tender_number' => ['nullable'],
+
             'procurementScheduleItem.created_by_man_no' => ['nullable'],
             'procurementScheduleItem.created_by_name' => ['nullable'],
             'procurementSchedule.created_by_position' => ['nullable'],
@@ -115,13 +117,13 @@ class SubGroupForm extends Component
     public function updatingProcurementScheduleItemContractSigning()
     {
 //        $this->procurementSchedule->contract_execution = Carbon::parse($this->procurementSchedule->contract_signing)->addWeeks(3)->toDateString();
-        $this->procurementSchedule->contract_execution = Carbon::parse($this->procurementSchedule->contract_signing)->addWeeks($this->procurementSchedule->contract_signature)->toDateString();
+        $this->procurementScheduleItem->contract_execution = Carbon::parse($this->procurementScheduleItem->contract_signing)->addWeeks($this->procurementMethod->contract_signature)->toDateString();
     }
 
 
     public function updatedProcurementScheduleItemContractDuration()
     {
-        $this->procurementSchedule->project_completion = Carbon::parse($this->procurementSchedule->contract_execution)->addDays($this->procurementSchedule->contract_duration)->toDateString();
+        $this->procurementScheduleItem->project_completion = Carbon::parse($this->procurementScheduleItem->contract_execution)->addDays($this->procurementScheduleItem->contract_duration)->toDateString();
     }
 
 
@@ -129,24 +131,24 @@ class SubGroupForm extends Component
     {
 
         $this->validate([
-            'procurementSchedule.procurement_method' => ['required'],
+            'procurementScheduleItem.procurement_method' => ['required'],
         ]);
 
         $this->procurementMethod = ProcurementMethod::find($this->procurementSchedule->procurement_method);
 
         if ($this->procurementSchedule->advertising) {
 
-            $this->procurementSchedule->tender_close_open = Carbon::parse($this->procurementSchedule->advertising)->addWeeks($this->procurementMethod->floatation)->toDateString();
-            $this->procurementSchedule->tender_evaluation = Carbon::parse($this->procurementSchedule->tender_close_open)->addWeeks($this->procurementMethod->evaluation)->toDateString();
-            $this->procurementSchedule->committee_approval = Carbon::parse($this->procurementSchedule->tender_evaluation)->addWeeks($this->procurementMethod->zpc)->toDateString();
-            $this->procurementSchedule->award_notification = Carbon::parse($this->procurementSchedule->committee_approval)->addWeeks($this->procurementMethod->notify_best_bidder)->toDateString();
+            $this->procurementScheduleItem->tender_close_open = Carbon::parse($this->procurementScheduleItem->advertising)->addWeeks($this->procurementMethod->floatation)->toDateString();
+            $this->procurementScheduleItem->tender_evaluation = Carbon::parse($this->procurementScheduleItem->tender_close_open)->addWeeks($this->procurementMethod->evaluation)->toDateString();
+            $this->procurementScheduleItem->committee_approval = Carbon::parse($this->procurementScheduleItem->tender_evaluation)->addWeeks($this->procurementMethod->zpc)->toDateString();
+            $this->procurementScheduleItem->award_notification = Carbon::parse($this->procurementScheduleItem->committee_approval)->addWeeks($this->procurementMethod->notify_best_bidder)->toDateString();
 
             //internal legal
-            $this->procurementSchedule->contract_clearance_min = Carbon::parse($this->procurementSchedule->award_notification)->addWeeks($this->procurementMethod->legal_review)->toDateString();
+            $this->procurementScheduleItem->contract_clearance_min = Carbon::parse($this->procurementScheduleItem->award_notification)->addWeeks($this->procurementMethod->legal_review)->toDateString();
 
-            $this->procurementSchedule->contract_clearance_attorney = Carbon::parse($this->procurementSchedule->contract_clearance_min)->addWeeks($this->procurementMethod->ag_clearance)->toDateString();
-            $this->procurementSchedule->contract_signing = Carbon::parse($this->procurementSchedule->contract_clearance_attorney)->addWeeks($this->procurementMethod->contract_finalization)->toDateString();
-            $this->procurementSchedule->contract_execution = Carbon::parse($this->procurementSchedule->contract_signing)->addWeeks($this->procurementMethod->contract_signature)->toDateString();
+            $this->procurementScheduleItem->contract_clearance_attorney = Carbon::parse($this->procurementScheduleItem->contract_clearance_min)->addWeeks($this->procurementMethod->ag_clearance)->toDateString();
+            $this->procurementScheduleItem->contract_signing = Carbon::parse($this->procurementScheduleItem->contract_clearance_attorney)->addWeeks($this->procurementMethod->contract_finalization)->toDateString();
+            $this->procurementScheduleItem->contract_execution = Carbon::parse($this->procurementScheduleItem->contract_signing)->addWeeks($this->procurementMethod->contract_signature)->toDateString();
 
         }
 
@@ -160,6 +162,7 @@ class SubGroupForm extends Component
 
         $this->procurementScheduleItem = $scheduleSubGroupItem ?? new ScheduleSubGroupItem();
 
+        $this->procurementSchedule->schedule_level = "SUB-GROUP";
         $this->procurementScheduleItem->schedule_level = "SUB-GROUP";
 
         if ($this->procurementScheduleItem->exists) {
@@ -182,14 +185,12 @@ class SubGroupForm extends Component
             ->where('schedule_sub_group_id',$this->procurementSchedule->id)
             ->get();
 
-
-
         $this->procurementScheduleItemSum = ScheduleSubGroupItem::query()
             ->where('schedule_sub_group_id',$this->procurementSchedule->id)
             ->sum('budget_amount') ?? 0;
 
 
-        $this->procurementSchedule->quarter = Carbon::parse($this->procurementSchedule->advertising)->quarter;
+        $this->procurementScheduleItem->quarter = Carbon::parse($this->procurementScheduleItem->advertising)->quarter;
 
         return view('livewire.schedules.sub-group.sub-group-form',compact('dataset'));
     }
@@ -202,6 +203,8 @@ class SubGroupForm extends Component
         $this->validate([
             'procurementScheduleItem.budget_amount' => ['required', 'numeric', 'lte:'.($this->procurementSchedule->budget_amount - $this->procurementScheduleItemSum)],
         ]);
+
+        $this->procurementSchedule->save();
 
         $this->procurementScheduleItem->code_subgroup = $this->procurementSchedule->code_subgroup;
         $this->procurementScheduleItem->code_sub_group_description = $this->procurementSchedule->code_sub_group_description;

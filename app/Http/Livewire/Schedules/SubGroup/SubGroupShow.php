@@ -31,7 +31,6 @@ class SubGroupShow extends Component
             ->get();
 
 
-
         $this->procurementScheduleItemSum = ScheduleSubGroupItem::query()
             ->where('schedule_sub_group_id',$this->procurementSchedule->id)
             ->sum('budget_amount') ?? 0;

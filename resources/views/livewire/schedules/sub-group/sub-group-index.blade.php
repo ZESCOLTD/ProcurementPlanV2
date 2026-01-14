@@ -149,8 +149,6 @@
 
                             <td >{{$item->schedule_level ?? "----" }}</td>
 
-
-
                             <td class="text-center">
                                 <div class="input-group-prepend">
                                     <button type="button"
@@ -160,7 +158,7 @@
                                     <div class="dropdown-menu">
 
                                         <a class="dropdown-item" href="{{route('schedule.sub-group.show',[$item])}}">
-                                            Detail
+                                            View
                                         </a>
 
 

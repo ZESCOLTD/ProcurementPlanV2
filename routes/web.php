@@ -122,7 +122,9 @@ Route::get('/accounts/{reportingLineId}/index',\App\Http\Livewire\Accounts\Accou
 
 Route::middleware(['auth','needs.budget'])->prefix('schedule')->group(function () {
     Route::get('/schedule/group/index', App\Http\Livewire\Schedules\Group\GroupIndex::class)->name('schedule.group.index');
-    Route::get('/schedule/group/{scheduleGroup}/edit', App\Http\Livewire\Schedules\Group\GroupForm::class)->name('schedule.group.edit');
+    Route::get('/schedule/group/{scheduleGroup}/show', App\Http\Livewire\Schedules\Group\GroupShow::class)->name('schedule.group.show');
+    Route::get('/schedule/group/{scheduleGroup}/create', App\Http\Livewire\Schedules\Group\GroupForm::class)->name('schedule.group.create');
+    Route::get('/schedule/group/{scheduleGroup}/item/{scheduleGroupItem}/edit', App\Http\Livewire\Schedules\Group\GroupForm::class)->name('schedule.group.edit');
 
     Route::get('/schedule/group/{codeGroup}/sub-group/index', App\Http\Livewire\Schedules\SubGroup\SubGroupIndex::class)->name('schedule.group.codeGroup.sub-group.index');
     Route::get('/schedule/group/{codeGroup}/sub-group/{codeSubGroup}/class/index', App\Http\Livewire\AggregationCorporate\Class\ClassIndex::class)
@@ -130,18 +132,21 @@ Route::middleware(['auth','needs.budget'])->prefix('schedule')->group(function (
 
     Route::get('/schedule/sub-group/index', App\Http\Livewire\Schedules\SubGroup\SubGroupIndex::class)->name('schedule.sub-group.index');
     Route::get('/schedule/sub-group/{scheduleSubGroup}/show', App\Http\Livewire\Schedules\SubGroup\SubGroupShow::class)->name('schedule.sub-group.show');
-
     Route::get('/schedule/sub-group/{scheduleSubGroup}/create', App\Http\Livewire\Schedules\SubGroup\SubGroupForm::class)->name('schedule.sub-group.create');
     Route::get('/schedule/sub-group/{scheduleSubGroup}/item/{scheduleSubGroupItem}/edit', App\Http\Livewire\Schedules\SubGroup\SubGroupForm::class)->name('schedule.sub-group.edit');
 
     Route::get('/schedule/class/index', App\Http\Livewire\Schedules\Class\ClassIndex::class)->name('schedule.class.index');
-    Route::get('/schedule/class/{scheduleClass}/edit', App\Http\Livewire\Schedules\Class\ClassForm::class)->name('schedule.class.edit');
+    Route::get('/schedule/class/{scheduleClass}/show', App\Http\Livewire\Schedules\Class\ClassShow::class)->name('schedule.class.show');
+    Route::get('/schedule/class/{scheduleClass}/create', App\Http\Livewire\Schedules\Class\ClassForm::class)->name('schedule.class.create');
+    Route::get('/schedule/class/{scheduleClass}/item/{scheduleClassItem}/edit', App\Http\Livewire\Schedules\Class\ClassForm::class)->name('schedule.class.edit');
 
     Route::get('/schedule/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/index', App\Http\Livewire\Schedules\Article\ArticleIndex::class)
         ->name('schedule.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index');
 
     Route::get('/schedule/article/index', App\Http\Livewire\Schedules\Article\ArticleIndex::class)->name('schedule.article.index');
-    Route::get('/schedule/article/{scheduleArticle}/edit', App\Http\Livewire\Schedules\Article\ArticleForm::class)->name('schedule.article.edit');
+    Route::get('/schedule/article/{scheduleArticle}/show', App\Http\Livewire\Schedules\Article\ArticleShow::class)->name('schedule.article.show');
+    Route::get('/schedule/article/{scheduleArticle}/create', App\Http\Livewire\Schedules\Article\ArticleForm::class)->name('schedule.article.create');
+    Route::get('/schedule/article/{scheduleArticle}/item/{scheduleArticleItem}/edit', App\Http\Livewire\Schedules\Article\ArticleForm::class)->name('schedule.article.edit');
 
     Route::get('/schedule/group/{codeGroup}/sub-group/{codeSubGroup}/class/{codeClass}/article/{codeArticle}/item/index', App\Http\Livewire\Schedules\Item\ItemIndex::class)
         ->name('schedule.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index');

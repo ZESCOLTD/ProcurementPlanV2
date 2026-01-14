@@ -476,7 +476,7 @@
                         </div>
 
                         <div class="modal-footer">
-                            <a href="{{ route('schedule.sub-group.index') }}"
+                            <a href="{{ route('schedule.sub-group.show', $procurementSchedule) }}"
                                class="btn btn-outline-secondary">
                                 Cancel
                             </a>
@@ -839,6 +839,26 @@
 
                                         <span>{{!is_null($procurementScheduleItem->project_completion_actual) ? date("l jS F Y", strtotime($procurementScheduleItem->project_completion_actual)): ""}}</span>
                                         @error('procurementScheduleItem.project_completion')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Tender Number</label>
+                                        <input
+                                            wire:model.live.debounce="procurementScheduleItem.tender_number"
+                                            type="text"
+                                            class="form-control"
+
+                                        />
+
+                                        @error('procurementScheduleItem.tender_number')
                                         <span class="error text-red">{{ $message }}</span>
                                         @enderror
                                     </div>

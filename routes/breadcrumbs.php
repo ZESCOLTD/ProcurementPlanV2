@@ -217,10 +217,19 @@ Breadcrumbs::for('accounts.reportingLineId.index', function ($trail,$reportingLi
 Breadcrumbs::for('schedule.group.index', function ($trail) {
     $trail->push('Schedule Group', route('schedule.group.index'));
 });
-Breadcrumbs::for('schedule.group.edit', function ($trail, \App\Models\ScheduleGroup $scheduleGroup) {
+Breadcrumbs::for('schedule.group.show', function ($trail, \App\Models\ScheduleGroup $scheduleGroup) {
     $trail->push('Schedule Group', route('schedule.group.index'));
-    $trail->push('Edit', route('schedule.group.edit',$scheduleGroup));
+    $trail->push('Details', route('schedule.group.show',$scheduleGroup));
 });
+Breadcrumbs::for('schedule.group.create', function ($trail, \App\Models\ScheduleGroup $scheduleGroup) {
+    $trail->push('Schedule Group', route('schedule.group.index'));
+    $trail->push('Create', route('schedule.group.create',$scheduleGroup));
+});
+Breadcrumbs::for('schedule.group.edit', function ($trail, \App\Models\ScheduleGroup $scheduleGroup, \App\Models\ScheduleGroupItem $scheduleGroupItem) {
+    $trail->push('Schedule Group', route('schedule.group.index'));
+    $trail->push('Edit', route('schedule.group.edit',[$scheduleGroup,$scheduleGroupItem]));
+});
+
 
 Breadcrumbs::for('schedule.sub-group.index', function ($trail) {
     $trail->push('Schedule Sub Group', route('schedule.sub-group.index'));
@@ -241,18 +250,34 @@ Breadcrumbs::for('schedule.sub-group.edit', function ($trail, \App\Models\Schedu
 Breadcrumbs::for('schedule.class.index', function ($trail) {
     $trail->push('Schedule Class', route('schedule.class.index'));
 });
-Breadcrumbs::for('schedule.class.edit', function ($trail, \App\Models\ScheduleClass $scheduleClass) {
+Breadcrumbs::for('schedule.class.show', function ($trail, \App\Models\ScheduleClass $scheduleClass) {
     $trail->push('Schedule Class', route('schedule.class.index'));
-    $trail->push('Edit', route('schedule.class.edit', $scheduleClass));
+    $trail->push('Details', route('schedule.class.show', $scheduleClass));
+});
+Breadcrumbs::for('schedule.class.create', function ($trail, \App\Models\ScheduleClass $scheduleClass) {
+    $trail->push('Schedule Class', route('schedule.class.index'));
+    $trail->push('Create', route('schedule.class.create', $scheduleClass));
+});
+Breadcrumbs::for('schedule.class.edit', function ($trail, \App\Models\ScheduleClass $scheduleClass, \App\Models\ScheduleClassItem $scheduleClassItem) {
+    $trail->push('Schedule Class', route('schedule.class.index'));
+    $trail->push('Edit', route('schedule.class.edit',[$scheduleClass,$scheduleClassItem]));
 });
 
 
 Breadcrumbs::for('schedule.article.index', function ($trail) {
     $trail->push('Schedule Article', route('schedule.article.index'));
 });
-Breadcrumbs::for('schedule.article.edit', function ($trail, \App\Models\ScheduleArticle $scheduleArticle) {
+Breadcrumbs::for('schedule.article.show', function ($trail, \App\Models\ScheduleArticle $scheduleArticle) {
     $trail->push('Schedule Article', route('schedule.article.index'));
-    $trail->push('Edit', route('schedule.article.edit', $scheduleArticle));
+    $trail->push('Details', route('schedule.article.show', $scheduleArticle));
+});
+Breadcrumbs::for('schedule.article.create', function ($trail, \App\Models\ScheduleArticle $scheduleArticle) {
+    $trail->push('Schedule Article', route('schedule.article.index'));
+    $trail->push('Create', route('schedule.article.create', $scheduleArticle));
+});
+Breadcrumbs::for('schedule.article.edit', function ($trail, \App\Models\ScheduleArticle $scheduleArticle, \App\Models\ScheduleArticleItem $scheduleArticleItem) {
+    $trail->push('Schedule Article', route('schedule.article.index'));
+    $trail->push('Edit', route('schedule.article.edit', [$scheduleArticle,$scheduleArticleItem]));
 });
 
 
