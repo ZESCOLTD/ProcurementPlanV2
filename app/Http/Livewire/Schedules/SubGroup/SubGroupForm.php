@@ -26,6 +26,7 @@ class SubGroupForm extends Component
     {
         return [
             'procurementScheduleItem.budget_amount' => ['required', 'numeric', 'min:1'],
+            'procurementScheduleItem.budget_amount_actual' => ['nullable', 'numeric', 'min:1'],
             'procurementScheduleItem.schedule_level' => ['nullable'],
 
 
@@ -45,20 +46,20 @@ class SubGroupForm extends Component
             'procurementScheduleItem.project_completion' => ['nullable'],
 
 
-//            'procurementSchedule.procurement_method_actual' => ['nullable'],
-//            'procurementSchedule.quarter_actual' => ['required'],
-//            'procurementSchedule.funds_source_actual' => ['nullable'],
-//            'procurementSchedule.advertising_actual' => ['nullable'],
-//            'procurementSchedule.tender_close_open_actual' => ['nullable'],
-//            'procurementSchedule.tender_evaluation_actual' => ['nullable'],
-//            'procurementSchedule.committee_approval_actual' => ['nullable'],
-//            'procurementSchedule.contract_clearance_min_actual' => ['nullable'],
-//            'procurementSchedule.award_notification_actual' => ['nullable'],
-//            'procurementSchedule.contract_clearance_attorney_actual' => ['nullable'],
-//            'procurementSchedule.contract_signing_actual' => ['nullable'],
-//            'procurementSchedule.contract_duration_actual' => ['nullable'],
-//            'procurementSchedule.contract_execution_actual' => ['nullable'],
-//            'procurementSchedule.project_completion_actual' => ['nullable'],
+            'procurementScheduleItem.procurement_method_actual' => ['nullable'],
+            'procurementScheduleItem.quarter_actual' => ['nullable'],
+            'procurementScheduleItem.funds_source_actual' => ['nullable'],
+            'procurementScheduleItem.advertising_actual' => ['nullable'],
+            'procurementScheduleItem.tender_close_open_actual' => ['nullable'],
+            'procurementScheduleItem.tender_evaluation_actual' => ['nullable'],
+            'procurementScheduleItem.committee_approval_actual' => ['nullable'],
+            'procurementScheduleItem.contract_clearance_min_actual' => ['nullable'],
+            'procurementScheduleItem.award_notification_actual' => ['nullable'],
+            'procurementScheduleItem.contract_clearance_attorney_actual' => ['nullable'],
+            'procurementScheduleItem.contract_signing_actual' => ['nullable'],
+            'procurementScheduleItem.contract_duration_actual' => ['nullable'],
+            'procurementScheduleItem.contract_execution_actual' => ['nullable'],
+            'procurementScheduleItem.project_completion_actual' => ['nullable'],
 
 
             'procurementScheduleItem.created_by_man_no' => ['nullable'],
@@ -152,12 +153,12 @@ class SubGroupForm extends Component
     }
 
 
-    public function mount(ScheduleSubGroup $scheduleSubGroup)
+    public function mount(ScheduleSubGroup $scheduleSubGroup, ScheduleSubGroupItem $scheduleSubGroupItem)
     {
 
-        $this->procurementSchedule = $scheduleSubGroup ?? new ScheduleSubGroup();
+        $this->procurementSchedule = $scheduleSubGroup;
 
-        $this->procurementScheduleItem = new ScheduleSubGroupItem();
+        $this->procurementScheduleItem = $scheduleSubGroupItem ?? new ScheduleSubGroupItem();
 
         $this->procurementScheduleItem->schedule_level = "SUB-GROUP";
 
@@ -215,7 +216,7 @@ class SubGroupForm extends Component
 
 
 
-        return Redirect::route('schedule.sub-group.edit',$this->procurementSchedule)
+        return Redirect::route('schedule.sub-group.show',$this->procurementSchedule)
             ->with('message', 'Saved successfully');
 
 

@@ -127,21 +127,7 @@
                         <th>budget amount</th>
 
                         <th>schedule level</th>
-                        <th>procurement method</th>
-                        <th>quarter</th>
-                        <th>advertising</th>
-                        <th>tender close/open</th>
-                        <th>tender evaluation</th>
-                        <th>committee approval</th>
-                        <th>min. contract clearance</th>
-                        <th>award notification</th>
-                        <th>Attorney contract clearance</th>
-                        <th>contract signing</th>
-                        <th>contract execution</th>
-                        <th>contract duration (days)</th>
-                        <th>contract completion</th>
-                        <th>edited by name</th>
-                        <th>edited by position</th>
+
                         <th class="text-center">Action</th>
                     </tr>
                     </thead>
@@ -162,50 +148,8 @@
                             <td>{{number_format($item->budget_amount,2) ?? "----" }}</td>
 
                             <td >{{$item->schedule_level ?? "----" }}</td>
-                            <td>
-                                {{ $item->procurementMethod->name ?? "----"}}
-                            </td>
-                            <td>
-                                {{ $item->quarter . ' QTR' ?? "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->advertising) ? date("d M Y", strtotime($item->advertising)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->tender_close_open) ? date("d M Y", strtotime($item->tender_close_open)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->tender_evaluation) ? date("d M Y", strtotime($item->tender_evaluation)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->committee_approval) ? date("d M Y", strtotime($item->committee_approval)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->contract_clearance_min) ? date("d M Y", strtotime($item->contract_clearance_min)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->award_notification) ? date("d M Y", strtotime($item->award_notification)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->contract_clearance_attorney) ? date("d M Y", strtotime($item->contract_clearance_attorney)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->contract_signing) ? date("d M Y", strtotime($item->contract_signing)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->contract_execution) ? date("d M Y", strtotime($item->contract_execution)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->contract_duration) ? $item->contract_duration : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->project_completion) ? date("d M Y", strtotime($item->project_completion)) : "----"}}
-                            </td>
-                            <td>
-                                {{ $item->updated_by_man_no ?? "----"}}
-                                {{ $item->updated_by_name ?? "----"}}
-                            </td>
-                            <td>{{ $item->updated_by_position ?? "----"}}</td>
+
+
 
                             <td class="text-center">
                                 <div class="input-group-prepend">
@@ -215,9 +159,10 @@
                                     </button>
                                     <div class="dropdown-menu">
 
-                                        <a class="dropdown-item" href="{{route('schedule.sub-group.edit',[$item])}}">
-                                            Edit
+                                        <a class="dropdown-item" href="{{route('schedule.sub-group.show',[$item])}}">
+                                            Detail
                                         </a>
+
 
                                     </div>
                                 </div>

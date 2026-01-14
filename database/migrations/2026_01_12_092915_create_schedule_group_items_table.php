@@ -23,6 +23,7 @@ return new class extends Migration {
             $table->decimal('quantity',20,2)->default(0);
             $table->string('currency')->nullable();
             $table->decimal('budget_amount',20,2)->default(0);
+            $table->decimal('budget_amount_actual',20,2)->default(0);
 
 
             $table->string('procurement_method')->nullable();
@@ -56,6 +57,8 @@ return new class extends Migration {
             $table->date('contract_execution_actual')->nullable();
             $table->date('project_completion_actual')->nullable();
 
+
+            $table->string('tender_number')->nullable();
 
             $table->string('created_by_man_no')->nullable();
             $table->string('created_by_name')->nullable();

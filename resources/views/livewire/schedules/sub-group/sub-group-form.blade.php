@@ -14,7 +14,7 @@
                 <div class="card-header">
 
                     <a class="btn btn-outline-success float-right"
-                       href="{{ route('schedule.sub-group.index') }}"
+                       href="{{ route('schedule.sub-group.show', $procurementSchedule) }}"
                     >
                         <i class="fa fa-backward"></i> Back
                     </a>
@@ -115,126 +115,6 @@
 
     </div>
 
-    <div class="card">
-
-        <div class="card-header">
-            <h3 class="card-title">Procurement Schedule Details</h3>
-
-        </div>
-
-        <div class="card-body table-responsive p-0" >
-            <table class="table table-head-fixed table-hover table-striped table-bordered">
-                <thead>
-                <tr class="text-nowrap text-uppercase">
-
-                    <th>budget estimate amount</th>
-
-                    <th>procurement method</th>
-                    <th>quarter</th>
-                    <th>advertising</th>
-                    <th>tender close/open</th>
-                    <th>tender evaluation</th>
-                    <th>committee approval</th>
-                    <th>min. contract clearance</th>
-                    <th>award notification</th>
-                    <th>Attorney contract clearance</th>
-                    <th>contract signing</th>
-                    <th>contract execution</th>
-                    <th>contract duration (days)</th>
-                    <th>contract completion</th>
-                    <th>created by </th>
-                    <th>edited by </th>
-                    <th class="text-center">Action</th>
-                </tr>
-                </thead>
-                <tbody>
-                @forelse($dataset as $item)
-                    <tr class="text-left">
-
-
-                        <td>
-                            {{$item->currency ?? "ZMW" }}
-                            {{number_format($item->budget_amount,2) ?? "----" }}
-                        </td>
-
-                        <td>
-                            {{ $item->procurementMethod->name ?? "----"}}
-                        </td>
-                        <td>
-                            {{ $item->quarter . ' QTR' ?? "----"}}
-                        </td>
-                        <td>
-                            {{ !is_null($item->advertising) ? date("d M Y", strtotime($item->advertising)) : "----"}}
-                        </td>
-                        <td>
-                            {{ !is_null($item->tender_close_open) ? date("d M Y", strtotime($item->tender_close_open)) : "----"}}
-                        </td>
-                        <td>
-                            {{ !is_null($item->tender_evaluation) ? date("d M Y", strtotime($item->tender_evaluation)) : "----"}}
-                        </td>
-                        <td>
-                            {{ !is_null($item->committee_approval) ? date("d M Y", strtotime($item->committee_approval)) : "----"}}
-                        </td>
-                        <td>
-                            {{ !is_null($item->contract_clearance_min) ? date("d M Y", strtotime($item->contract_clearance_min)) : "----"}}
-                        </td>
-                        <td>
-                            {{ !is_null($item->award_notification) ? date("d M Y", strtotime($item->award_notification)) : "----"}}
-                        </td>
-                        <td>
-                            {{ !is_null($item->contract_clearance_attorney) ? date("d M Y", strtotime($item->contract_clearance_attorney)) : "----"}}
-                        </td>
-                        <td>
-                            {{ !is_null($item->contract_signing) ? date("d M Y", strtotime($item->contract_signing)) : "----"}}
-                        </td>
-                        <td>
-                            {{ !is_null($item->contract_execution) ? date("d M Y", strtotime($item->contract_execution)) : "----"}}
-                        </td>
-                        <td>
-                            {{ !is_null($item->contract_duration) ? $item->contract_duration : "----"}}
-                        </td>
-                        <td>
-                            {{ !is_null($item->project_completion) ? date("d M Y", strtotime($item->project_completion)) : "----"}}
-                        </td>
-                        <td>
-                            {{ $item->created_by_man_no ?? ""}}
-                            {{ $item->created_by_name ?? ""}}
-                            {{ $item->created_by_position ?? ""}}
-                        </td>
-                        <td>
-                            {{ $item->updated_by_man_no ?? ""}}
-                            {{ $item->updated_by_name ?? ""}}
-                            {{ $item->updated_by_position ?? ""}}
-                        </td>
-
-                        <td class="text-center">
-                            <div class="input-group-prepend">
-                                <button type="button"
-                                        class="btn btn-outline-success dropdown-toggle"
-                                        data-toggle="dropdown">Action <span class="caret"></span>
-                                </button>
-                                <div class="dropdown-menu">
-
-                                    <a class="dropdown-item" href="{{route('schedule.sub-group.edit',[$item])}}">
-                                        Edit
-                                    </a>
-
-                                </div>
-                            </div>
-                        </td>
-                    </tr>
-                @empty
-                    <tr>
-                        <td colspan="100%" class="text-center text-red"><strong>No data found</strong></td>
-                    </tr>
-                @endforelse
-                </tbody>
-            </table>
-        </div>
-
-    </div>
-
-
 
 
     <div class="row">
@@ -242,8 +122,8 @@
         <div class="col-md-6">
             <div class="card">
 
-                <div class="card-header">
-                    <h5>Planned</h5>
+                <div class="card-header text-bold text-lg">
+                    Planned
                 </div>
 
                 <div class="card-body p-0">
@@ -616,22 +496,381 @@
             <!-- /.nav-tabs-custom -->
         </div>
 
+        <div class="col-md-6">
+            <div class="card">
+
+                <div class="card-header text-bold text-lg">
+                    Actual
+                </div>
+
+                <div class="card-body p-0">
+
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <strong>Whoops!</strong> There were some problems with your input.<br><br>
+                            <ul>
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <form wire:submit.prevent="submit" enctype="multipart/form-data">
+                        @csrf
+
+                        <div class="card-body">
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+
+                                    <div class="form-group">
+                                        <label>Funds Source</label>
+                                        <select
+                                            wire:model="procurementScheduleItem.funds_source_actual"
+                                            class="form-control"
+                                            id="quarter"
+                                            name="quarter"
+                                        >
+                                            <option value="" selected hidden></option>
+                                            @foreach($fundsSources as $item)
+                                                <option value="{{$item->name}}">{{$item->name}}</option>
+                                            @endforeach
+                                        </select>
+
+                                        @error('procurementScheduleItem.funds_source_actual')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Budget Amount</label>
+                                        <div class="input-group">
+                                            <div class="input-group-prepend">
+                                                <span class="input-group-text">ZMW</span>
+                                            </div>
+                                            <input
+                                                wire:model.live="procurementScheduleItem.budget_amount_actual"
+                                                type="number"
+                                                class="form-control"
+                                                min="1"
+
+                                            />
+
+                                        </div>
+
+                                        <span>ZMW {{!is_null($procurementScheduleItem->budget_amount_actual) ? number_format( (int) $procurementScheduleItem->budget_amount_actual,2): 0}}</span>
+                                        @error('procurementScheduleItem.budget_amount_actual')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+
+                                    <div class="form-group">
+                                        <label>Procurement Method</label>
+                                        <select
+                                            wire:model="procurementScheduleItem.procurement_method_actual"
+                                            class="form-control"
+                                        >
+                                            <option value="" selected hidden></option>
+                                            @foreach($procurementMethods as $item)
+                                                <option value="{{$item->id}}">{{$item->name}}</option>
+                                            @endforeach
+                                        </select>
+
+                                        @error('procurementScheduleItem.procurement_method_actual')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+
+                                </div>
+
+
+                            </div>
+
+
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Advertising Date</label>
+                                        <input
+                                            wire:model.live.debounce="procurementScheduleItem.advertising_actual"
+                                            type="date"
+                                            class="form-control"
+                                            min="{{now()->toDateString()}}"
+                                        />
+
+                                        <span>{{!is_null($procurementScheduleItem->advertising_actual) ? date("l jS F Y", strtotime($procurementScheduleItem->advertising_actual)): ""}}</span>
+                                        @error('procurementScheduleItem.advertising_actual')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Quarter</label>
+                                        <input
+                                            wire:model.live.debounce="procurementScheduleItem.quarter_actual"
+                                            type="text"
+                                            class="form-control"
+                                            readonly
+                                        />
+
+                                        @error('procurementScheduleItem.quarter_actual')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Tender Close/Open</label>
+                                        <input
+                                            wire:model.live.debounce="procurementScheduleItem.tender_close_open_actual"
+                                            type="date"
+                                            class="form-control"
+                                            min="{{now()->toDateString()}}"
+                                            {{--                                            readonly--}}
+                                        />
+
+                                        <span>{{!is_null($procurementScheduleItem->tender_close_open_actual) ? date("l jS F Y", strtotime($procurementScheduleItem->tender_close_open_actual)): ""}}</span>
+                                        @error('procurementScheduleItem.tender_close_open_actual')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Tender Evaluation</label>
+                                        <input
+                                            wire:model.live.debounce="procurementScheduleItem.tender_evaluation_actual"
+                                            type="date"
+                                            class="form-control"
+                                            min="{{now()->toDateString()}}"
+                                            {{--                                            readonly--}}
+                                        />
+
+                                        <span>{{!is_null($procurementScheduleItem->tender_evaluation_actual) ? date("l jS F Y", strtotime($procurementScheduleItem->tender_evaluation_actual)): ""}}</span>
+                                        @error('procurementScheduleItem.tender_evaluation_actual')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Committee Approval</label>
+                                        <input
+                                            wire:model.live.debounce="procurementScheduleItem.committee_approval_actual"
+                                            type="date"
+                                            class="form-control"
+                                            min="{{now()->toDateString()}}"
+                                            {{--                                            readonly--}}
+                                        />
+
+                                        <span>{{!is_null($procurementScheduleItem->committee_approval_actual) ? date("l jS F Y", strtotime($procurementScheduleItem->committee_approval_actual)): ""}}</span>
+                                        @error('procurementScheduleItem.committee_approval_actual')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Award Notification</label>
+                                        <input
+                                            wire:model.live.debounce="procurementScheduleItem.award_notification_actual"
+                                            type="date"
+                                            class="form-control"
+                                            min="{{now()->toDateString()}}"
+                                            {{--                                            readonly--}}
+                                        />
+
+                                        <span>{{!is_null($procurementScheduleItem->award_notification_actual) ? date("l jS F Y", strtotime($procurementScheduleItem->award_notification_actual)): ""}}</span>
+                                        @error('procurementScheduleItem.award_notification_actual')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+
+                                        <label>Internal Legal Review</label>
+                                        <input
+                                            wire:model.live.debounce="procurementScheduleItem.contract_clearance_min_actual"
+                                            type="date"
+                                            class="form-control"
+                                            min="{{now()->toDateString()}}"
+                                            {{--                                            readonly--}}
+                                        />
+
+                                        <span>{{!is_null($procurementScheduleItem->contract_clearance_min_actual) ? date("l jS F Y", strtotime($procurementScheduleItem->contract_clearance_min_actual)): ""}}</span>
+                                        @error('procurementScheduleItem.contract_clearance_min_actual')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Contract Clearance AG</label>
+                                        <input
+                                            wire:model.live.debounce="procurementScheduleItem.contract_clearance_attorney_actual"
+                                            type="date"
+                                            class="form-control"
+                                            min="{{now()->toDateString()}}"
+                                            {{--                                            readonly--}}
+                                        />
+
+                                        <span>{{!is_null($procurementScheduleItem->contract_clearance_attorney_actual) ? date("l jS F Y", strtotime($procurementScheduleItem->contract_clearance_attorney_actual)): ""}}</span>
+                                        @error('procurementScheduleItem.contract_clearance_attorney_actual')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Contract Signing</label>
+                                        <input
+                                            wire:model.live.debounce="procurementScheduleItem.contract_signing_actual"
+                                            type="date"
+                                            class="form-control"
+                                            min="{{now()->toDateString()}}"
+                                            {{--                                            readonly--}}
+                                        />
+
+                                        <span>{{!is_null($procurementScheduleItem->contract_signing_actual) ? date("l jS F Y", strtotime($procurementScheduleItem->contract_signing_actual)): ""}}</span>
+                                        @error('procurementScheduleItem.contract_signing_actual')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Contract Execution</label>
+                                        <input
+                                            wire:model.live.debounce="procurementScheduleItem.contract_execution_actual"
+                                            type="date"
+                                            class="form-control"
+                                            min="{{\Carbon\Carbon::parse($procurementScheduleItem->advertising)->toDateString()}}"
+                                        />
+
+                                        <span>{{!is_null($procurementScheduleItem->contract_execution_actual) ? date("l jS F Y", strtotime($procurementScheduleItem->contract_execution_actual)): ""}}</span>
+                                        @error('procurementScheduleItem.contract_execution_actual')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Contract Duration (days)</label>
+                                        <input
+                                            wire:model.live.debounce="procurementScheduleItem.contract_duration_actual"
+                                            type="number"
+                                            step="1"
+                                            class="form-control"
+                                            min="0"
+                                        />
+
+                                        @error('procurementScheduleItem.contract_duration_actual')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+                            <div class="row">
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Contract Completion</label>
+                                        <input
+                                            wire:model.live.debounce="procurementScheduleItem.project_completion_actual"
+                                            type="date"
+                                            class="form-control"
+                                            min="{{\Carbon\Carbon::parse($procurementScheduleItem->project_completion_actual)->toDateString()}}"
+                                            {{--                                            readonly--}}
+                                        />
+
+                                        <span>{{!is_null($procurementScheduleItem->project_completion_actual) ? date("l jS F Y", strtotime($procurementScheduleItem->project_completion_actual)): ""}}</span>
+                                        @error('procurementScheduleItem.project_completion')
+                                        <span class="error text-red">{{ $message }}</span>
+                                        @enderror
+                                    </div>
+                                </div>
+
+                            </div>
+
+
+                        </div>
+
+                        <div class="modal-footer">
+                            <a href="{{ route('schedule.sub-group.show', $procurementSchedule) }}"
+                               class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+
+                            <div wire:loading>
+                                Loading, please wait...
+                            </div>
+                            <button wire:loading.remove type="submit" class="btn btn-outline-success">Submit</button>
+
+                        </div>
+                    </form>
+
+
+                    <!-- /.tab-content -->
+                </div><!-- /.card-body -->
+            </div>
+            <!-- /.nav-tabs-custom -->
+        </div>
+
 
     </div>
 
 </div><!-- /.container-fluid -->
-@push('custom-scripts')
-    <script>
-        $(document).ready(function () {
-            $('#select2').select2({
-                theme: 'bootstrap4',
-                placeholder: '--Please select--',
-                allowClear: true,
-            });
-            $('#select2').on('change', function (e) {
-                @this.
-                set('position', $(this).val());
-            });
-        });
-    </script>
-@endpush
