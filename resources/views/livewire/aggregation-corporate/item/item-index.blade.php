@@ -99,6 +99,10 @@
                     <thead>
                     <tr class="text-nowrap text-uppercase">
                         <th>annual tag</th>
+                        <th>bu code</th>
+                        <th>bu name</th>
+                        <th>cc code</th>
+                        <th>cc name</th>
 
                         <th>group code</th>
                         <th>group description</th>
@@ -126,6 +130,11 @@
                                 {{$item->annual_tag ?? "----" }}
                                 ({{$item->version ?? "----" }})
                             </td>
+
+                            <td>{{$item->bu_code ?? "----" }}</td>
+                            <td>{{$item->bu_name ?? "----" }}</td>
+                            <td>{{$item->cc_code ?? "----" }}</td>
+                            <td>{{$item->cc_name ?? "----" }}</td>
 
                             <td >{{$item->code_group ?? "----" }}</td>
                             <td >{{$item->code_group_description ?? "----" }}</td>

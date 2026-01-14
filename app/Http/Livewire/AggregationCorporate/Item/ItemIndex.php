@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\AggregationCorporate\Item;
 
 use App\Exports\AggregationCorporateItemExport;
+use App\Models\AggregationBUCCArticle;
 use App\Models\AggregationCorporateItem;
 use Illuminate\Support\Facades\DB;
 use Livewire\Component;
@@ -60,7 +61,7 @@ class ItemIndex extends Component
 
     public function render()
     {
-        $dataset = AggregationCorporateItem::query()
+        $dataset = AggregationBUCCArticle::query()
 //            ->where('annual_tag', session()->get('current_budget'))
 //            ->where('version', session()->get('version'))
             ->when($this->codeGroup, function ($query) {
