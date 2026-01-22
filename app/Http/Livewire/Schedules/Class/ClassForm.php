@@ -222,7 +222,7 @@ class ClassForm extends Component
         $this->procurementScheduleItem->code_class = $this->procurementSchedule->code_class;
         $this->procurementScheduleItem->code_class_description = $this->procurementSchedule->code_class_description;
 
-        $this->procurementScheduleItem->schedule_sub_group_id = $this->procurementSchedule->id;
+        $this->procurementScheduleItem->schedule_class_id = $this->procurementSchedule->id;
 
 
         $this->procurementScheduleItem->save();
