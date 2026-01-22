@@ -7,6 +7,7 @@ use App\Models\ProcurementMethod;
 use App\Models\ScheduleArticle;
 use App\Models\ScheduleClass;
 use App\Models\ScheduleGroup;
+use App\Models\ScheduleGroupItem;
 use App\Models\ScheduleSubGroup;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -16,107 +17,116 @@ use Livewire\Component;
 class GroupForm extends Component
 {
     public ScheduleGroup $procurementSchedule;
+    public ScheduleGroupItem $procurementScheduleItem;
+    public $procurementScheduleItemSum;
     public $procurementMethods = [];
+    public $procurementMethod;
     public $fundsSources = [];
 
     protected function rules()
     {
         return [
-            'procurementSchedule.schedule_level' => ['nullable'],
-            'procurementSchedule.code_group' => ['nullable'],
-
-            'procurementSchedule.procurement_method' => ['nullable'],
-            'procurementSchedule.quarter' => ['required'],
-            'procurementSchedule.funds_source' => ['nullable'],
-            'procurementSchedule.advertising' => ['nullable'],
-            'procurementSchedule.tender_close_open' => ['nullable'],
-            'procurementSchedule.tender_evaluation' => ['nullable'],
-            'procurementSchedule.committee_approval' => ['nullable'],
-            'procurementSchedule.contract_clearance_min' => ['nullable'],
-            'procurementSchedule.award_notification' => ['nullable'],
-            'procurementSchedule.contract_clearance_attorney' => ['nullable'],
-            'procurementSchedule.contract_signing' => ['nullable'],
-            'procurementSchedule.contract_duration' => ['nullable'],
-            'procurementSchedule.contract_execution' => ['nullable'],
-            'procurementSchedule.project_completion' => ['nullable'],
+            'procurementScheduleItem.budget_amount' => ['required', 'numeric', 'min:1'],
+            'procurementScheduleItem.budget_amount_actual' => ['nullable', 'numeric', 'min:1'],
+            'procurementScheduleItem.schedule_level' => ['nullable'],
 
 
-//            'procurementSchedule.procurement_method_actual' => ['nullable'],
-//            'procurementSchedule.quarter_actual' => ['required'],
-//            'procurementSchedule.funds_source_actual' => ['nullable'],
-//            'procurementSchedule.advertising_actual' => ['nullable'],
-//            'procurementSchedule.tender_close_open_actual' => ['nullable'],
-//            'procurementSchedule.tender_evaluation_actual' => ['nullable'],
-//            'procurementSchedule.committee_approval_actual' => ['nullable'],
-//            'procurementSchedule.contract_clearance_min_actual' => ['nullable'],
-//            'procurementSchedule.award_notification_actual' => ['nullable'],
-//            'procurementSchedule.contract_clearance_attorney_actual' => ['nullable'],
-//            'procurementSchedule.contract_signing_actual' => ['nullable'],
-//            'procurementSchedule.contract_duration_actual' => ['nullable'],
-//            'procurementSchedule.contract_execution_actual' => ['nullable'],
-//            'procurementSchedule.project_completion_actual' => ['nullable'],
+            'procurementScheduleItem.procurement_method' => ['nullable'],
+            'procurementScheduleItem.quarter' => ['nullable'],
+            'procurementScheduleItem.funds_source' => ['nullable'],
+            'procurementScheduleItem.advertising' => ['nullable'],
+            'procurementScheduleItem.tender_close_open' => ['nullable'],
+            'procurementScheduleItem.tender_evaluation' => ['nullable'],
+            'procurementScheduleItem.committee_approval' => ['nullable'],
+            'procurementScheduleItem.contract_clearance_min' => ['nullable'],
+            'procurementScheduleItem.award_notification' => ['nullable'],
+            'procurementScheduleItem.contract_clearance_attorney' => ['nullable'],
+            'procurementScheduleItem.contract_signing' => ['nullable'],
+            'procurementScheduleItem.contract_duration' => ['nullable'],
+            'procurementScheduleItem.contract_execution' => ['nullable'],
+            'procurementScheduleItem.project_completion' => ['nullable'],
 
 
-            'procurementSchedule.created_by_man_no' => ['nullable'],
-            'procurementSchedule.created_by_name' => ['nullable'],
+            'procurementScheduleItem.procurement_method_actual' => ['nullable'],
+            'procurementScheduleItem.quarter_actual' => ['nullable'],
+            'procurementScheduleItem.funds_source_actual' => ['nullable'],
+            'procurementScheduleItem.advertising_actual' => ['nullable'],
+            'procurementScheduleItem.tender_close_open_actual' => ['nullable'],
+            'procurementScheduleItem.tender_evaluation_actual' => ['nullable'],
+            'procurementScheduleItem.committee_approval_actual' => ['nullable'],
+            'procurementScheduleItem.contract_clearance_min_actual' => ['nullable'],
+            'procurementScheduleItem.award_notification_actual' => ['nullable'],
+            'procurementScheduleItem.contract_clearance_attorney_actual' => ['nullable'],
+            'procurementScheduleItem.contract_signing_actual' => ['nullable'],
+            'procurementScheduleItem.contract_duration_actual' => ['nullable'],
+            'procurementScheduleItem.contract_execution_actual' => ['nullable'],
+            'procurementScheduleItem.project_completion_actual' => ['nullable'],
+
+
+            'procurementScheduleItem.tender_number' => ['nullable'],
+
+            'procurementScheduleItem.created_by_man_no' => ['nullable'],
+            'procurementScheduleItem.created_by_name' => ['nullable'],
             'procurementSchedule.created_by_position' => ['nullable'],
 
-            'procurementSchedule.updated_by_man_no' => ['nullable'],
-            'procurementSchedule.updated_by_name' => ['nullable'],
-            'procurementSchedule.updated_by_position' => ['nullable'],
+            'procurementScheduleItem.updated_by_man_no' => ['nullable'],
+            'procurementScheduleItem.updated_by_name' => ['nullable'],
+            'procurementScheduleItem.updated_by_position' => ['nullable'],
         ];
     }
 
-    public function updatedProcurementScheduleProcurementMethod()
+    public function updatedProcurementScheduleItemProcurementMethod()
+    {
+        $this->procurementMethod = ProcurementMethod::find($this->procurementScheduleItem->procurement_method);
+
+        $this->addDates();
+    }
+
+    public function updatedProcurementScheduleItemAdvertising()
     {
         $this->addDates();
     }
 
-    public function updatedProcurementScheduleAdvertising()
-    {
-        $this->addDates();
-    }
-
-    public function updatedProcurementScheduleTenderCoseOpen()
+    public function updatedProcurementScheduleItemTenderCoseOpen()
     {
 //        $this->addDates();
     }
 
-    public function updatedProcurementScheduleTenderEvaluation()
+    public function updatedProcurementScheduleItemTenderEvaluation()
     {
 //        $this->addDates();
     }
 
-    public function updatedProcurementScheduleTenderCommitteeApproval()
+    public function updatedProcurementScheduleItemTenderCommitteeApproval()
     {
 //        $this->addDates();
     }
 
-    public function updatedProcurementScheduleAwardNotification()
+    public function updatedProcurementScheduleItemAwardNotification()
     {
 //        $this->addDates();
     }
 
-    public function updatedProcurementScheduleContractClearanceMin()
+    public function updatedProcurementScheduleItemContractClearanceMin()
     {
 //        $this->addDates();
     }
 
-    public function updatedProcurementScheduleContractClearanceAttorney()
+    public function updatedProcurementScheduleItemContractClearanceAttorney()
     {
 //        $this->addDates();
     }
 
-    public function updatingProcurementScheduleContractSigning()
+    public function updatingProcurementScheduleItemContractSigning()
     {
 //        $this->procurementSchedule->contract_execution = Carbon::parse($this->procurementSchedule->contract_signing)->addWeeks(3)->toDateString();
-        $this->procurementSchedule->contract_execution = Carbon::parse($this->procurementSchedule->contract_signing)->addWeeks($this->procurementMethod->contract_signature)->toDateString();
+        $this->procurementScheduleItem->contract_execution = Carbon::parse($this->procurementScheduleItem->contract_signing)->addWeeks($this->procurementMethod->contract_signature)->toDateString();
     }
 
 
-    public function updatedProcurementScheduleContractDuration()
+    public function updatedProcurementScheduleItemContractDuration()
     {
-        $this->procurementSchedule->project_completion = Carbon::parse($this->procurementSchedule->contract_execution)->addDays($this->procurementSchedule->contract_duration)->toDateString();
+        $this->procurementScheduleItem->project_completion = Carbon::parse($this->procurementScheduleItem->contract_execution)->addDays($this->procurementScheduleItem->contract_duration)->toDateString();
     }
 
 
@@ -124,43 +134,47 @@ class GroupForm extends Component
     {
 
         $this->validate([
-            'procurementSchedule.procurement_method' => ['required'],
+            'procurementScheduleItem.procurement_method' => ['required'],
         ]);
 
-        $this->procurementMethod = ProcurementMethod::find($this->procurementSchedule->procurement_method);
+//        $this->procurementMethod = ProcurementMethod::find($this->procurementScheduleItem->procurement_method);
 
-        if ($this->procurementSchedule->advertising) {
+        if ($this->procurementScheduleItem->advertising) {
 
-            $this->procurementSchedule->tender_close_open = Carbon::parse($this->procurementSchedule->advertising)->addWeeks($this->procurementMethod->floatation)->toDateString();
-            $this->procurementSchedule->tender_evaluation = Carbon::parse($this->procurementSchedule->tender_close_open)->addWeeks($this->procurementMethod->evaluation)->toDateString();
-            $this->procurementSchedule->committee_approval = Carbon::parse($this->procurementSchedule->tender_evaluation)->addWeeks($this->procurementMethod->zpc)->toDateString();
-            $this->procurementSchedule->award_notification = Carbon::parse($this->procurementSchedule->committee_approval)->addWeeks($this->procurementMethod->notify_best_bidder)->toDateString();
+            $this->procurementScheduleItem->tender_close_open = Carbon::parse($this->procurementScheduleItem->advertising)->addWeeks($this->procurementMethod->floatation)->toDateString();
+            $this->procurementScheduleItem->tender_evaluation = Carbon::parse($this->procurementScheduleItem->tender_close_open)->addWeeks($this->procurementMethod->evaluation)->toDateString();
+            $this->procurementScheduleItem->committee_approval = Carbon::parse($this->procurementScheduleItem->tender_evaluation)->addWeeks($this->procurementMethod->zpc)->toDateString();
+            $this->procurementScheduleItem->award_notification = Carbon::parse($this->procurementScheduleItem->committee_approval)->addWeeks($this->procurementMethod->notify_best_bidder)->toDateString();
 
             //internal legal
-            $this->procurementSchedule->contract_clearance_min = Carbon::parse($this->procurementSchedule->award_notification)->addWeeks($this->procurementMethod->legal_review)->toDateString();
+            $this->procurementScheduleItem->contract_clearance_min = Carbon::parse($this->procurementScheduleItem->award_notification)->addWeeks($this->procurementMethod->legal_review)->toDateString();
 
-            $this->procurementSchedule->contract_clearance_attorney = Carbon::parse($this->procurementSchedule->contract_clearance_min)->addWeeks($this->procurementMethod->ag_clearance)->toDateString();
-            $this->procurementSchedule->contract_signing = Carbon::parse($this->procurementSchedule->contract_clearance_attorney)->addWeeks($this->procurementMethod->contract_finalization)->toDateString();
-            $this->procurementSchedule->contract_execution = Carbon::parse($this->procurementSchedule->contract_signing)->addWeeks($this->procurementMethod->contract_signature)->toDateString();
+            $this->procurementScheduleItem->contract_clearance_attorney = Carbon::parse($this->procurementScheduleItem->contract_clearance_min)->addWeeks($this->procurementMethod->ag_clearance)->toDateString();
+            $this->procurementScheduleItem->contract_signing = Carbon::parse($this->procurementScheduleItem->contract_clearance_attorney)->addWeeks($this->procurementMethod->contract_finalization)->toDateString();
+            $this->procurementScheduleItem->contract_execution = Carbon::parse($this->procurementScheduleItem->contract_signing)->addWeeks($this->procurementMethod->contract_signature)->toDateString();
+
         }
 
     }
 
-    public function mount(ScheduleGroup $scheduleGroup)
+    public function mount(ScheduleGroup $scheduleGroup, ScheduleGroupItem $scheduleGroupItem)
     {
 
-        $this->procurementSchedule = $scheduleGroup ?? new ScheduleGroup();
+        $this->procurementSchedule = $scheduleGroup;
+
+        $this->procurementScheduleItem = $scheduleGroupItem ?? new ScheduleGroupItem();
 
         $this->procurementSchedule->schedule_level = "GROUP";
+        $this->procurementScheduleItem->schedule_level = "GROUP";
 
-        if ($this->procurementSchedule->exists) {
-            $this->procurementSchedule->updated_by_man_no = Auth::user()->man_no ?? null;
-            $this->procurementSchedule->updated_by_name = Auth::user()->name;
-            $this->procurementSchedule->updated_by_position = Auth::user()->job_title ?? null;
-        }else{
-            $this->procurementSchedule->created_by_man_no = Auth::user()->man_no ?? null;
-            $this->procurementSchedule->created_by_name = Auth::user()->name;
-            $this->procurementSchedule->created_by_position = Auth::user()->job_title ?? null;
+        if ($this->procurementScheduleItem->exists) {
+            $this->procurementScheduleItem->updated_by_man_no = Auth::user()->man_no ?? null;
+            $this->procurementScheduleItem->updated_by_name = Auth::user()->name;
+            $this->procurementScheduleItem->updated_by_position = Auth::user()->job_title ?? null;
+        } else {
+            $this->procurementScheduleItem->created_by_man_no = Auth::user()->man_no ?? null;
+            $this->procurementScheduleItem->created_by_name = Auth::user()->name;
+            $this->procurementScheduleItem->created_by_position = Auth::user()->job_title ?? null;
         }
 
         $this->procurementMethods = ProcurementMethod::orderBy('name')->get();
@@ -169,9 +183,18 @@ class GroupForm extends Component
 
     public function render()
     {
-        $this->procurementSchedule->quarter = Carbon::parse($this->procurementSchedule->advertising)->quarter;
+        $dataset = ScheduleGroupItem::query()
+            ->where('schedule_group_id',$this->procurementSchedule->id)
+            ->get();
 
-        return view('livewire.schedules.group.group-form');
+        $this->procurementScheduleItemSum = ScheduleGroupItem::query()
+            ->where('schedule_group_id',$this->procurementSchedule->id)
+            ->sum('budget_amount') ?? 0;
+
+
+        $this->procurementScheduleItem->quarter = Carbon::parse($this->procurementScheduleItem->advertising)->quarter;
+
+        return view('livewire.schedules.group.group-form',compact('dataset'));
     }
 
     public function submit()
@@ -179,70 +202,23 @@ class GroupForm extends Component
 
         $this->validate();
 
+        $this->validate([
+            'procurementScheduleItem.budget_amount' => ['required', 'numeric', 'lte:'.($this->procurementSchedule->budget_amount - $this->procurementScheduleItemSum)],
+        ]);
+
         $this->procurementSchedule->save();
 
-        ScheduleSubGroup::where('code_group',$this->procurementSchedule->code_group)
-//            ->where('annual_tag', session()->get('current_budget'))
-            ->update([
-                'schedule_level' => "GROUP",
-                'procurement_method' => $this->procurementSchedule->procurement_method,
-                'quarter' => $this->procurementSchedule->quarter,
-                'funds_source' => $this->procurementSchedule->funds_source,
-                'advertising' => $this->procurementSchedule->advertising,
-                'tender_close_open' => $this->procurementSchedule->tender_close_open,
-                'tender_evaluation' => $this->procurementSchedule->tender_evaluation,
-                'committee_approval' => $this->procurementSchedule->committee_approval,
-                'contract_clearance_min' => $this->procurementSchedule->contract_clearance_min,
-                'award_notification' => $this->procurementSchedule->award_notification,
-                'contract_clearance_attorney' => $this->procurementSchedule->contract_clearance_attorney,
-                'contract_signing' => $this->procurementSchedule->contract_signing,
-                'contract_duration' => $this->procurementSchedule->contract_duration,
-                'contract_execution' => $this->procurementSchedule->contract_execution,
-                'project_completion' => $this->procurementSchedule->project_completion,
-            ]);
 
-        ScheduleClass::where('code_group',$this->procurementSchedule->code_group)
-//            ->where('annual_tag', session()->get('current_budget'))
-            ->update([
-                'schedule_level' => "GROUP",
-                'procurement_method' => $this->procurementSchedule->procurement_method,
-                'quarter' => $this->procurementSchedule->quarter,
-                'funds_source' => $this->procurementSchedule->funds_source,
-                'advertising' => $this->procurementSchedule->advertising,
-                'tender_close_open' => $this->procurementSchedule->tender_close_open,
-                'tender_evaluation' => $this->procurementSchedule->tender_evaluation,
-                'committee_approval' => $this->procurementSchedule->committee_approval,
-                'contract_clearance_min' => $this->procurementSchedule->contract_clearance_min,
-                'award_notification' => $this->procurementSchedule->award_notification,
-                'contract_clearance_attorney' => $this->procurementSchedule->contract_clearance_attorney,
-                'contract_signing' => $this->procurementSchedule->contract_signing,
-                'contract_duration' => $this->procurementSchedule->contract_duration,
-                'contract_execution' => $this->procurementSchedule->contract_execution,
-                'project_completion' => $this->procurementSchedule->project_completion,
-            ]);
+        $this->procurementScheduleItem->code_group = $this->procurementSchedule->code_group;
+        $this->procurementScheduleItem->code_group_description = $this->procurementSchedule->code_group_description;
 
-        ScheduleArticle::where('code_group',$this->procurementSchedule->code_group)
-//            ->where('annual_tag', session()->get('current_budget'))
-            ->update([
-                'schedule_level' => "GROUP",
-                'procurement_method' => $this->procurementSchedule->procurement_method,
-                'quarter' => $this->procurementSchedule->quarter,
-                'funds_source' => $this->procurementSchedule->funds_source,
-                'advertising' => $this->procurementSchedule->advertising,
-                'tender_close_open' => $this->procurementSchedule->tender_close_open,
-                'tender_evaluation' => $this->procurementSchedule->tender_evaluation,
-                'committee_approval' => $this->procurementSchedule->committee_approval,
-                'contract_clearance_min' => $this->procurementSchedule->contract_clearance_min,
-                'award_notification' => $this->procurementSchedule->award_notification,
-                'contract_clearance_attorney' => $this->procurementSchedule->contract_clearance_attorney,
-                'contract_signing' => $this->procurementSchedule->contract_signing,
-                'contract_duration' => $this->procurementSchedule->contract_duration,
-                'contract_execution' => $this->procurementSchedule->contract_execution,
-                'project_completion' => $this->procurementSchedule->project_completion,
-            ]);
+        $this->procurementScheduleItem->schedule_group_id = $this->procurementSchedule->id;
 
 
-        return Redirect::route('schedule.group.index')
+        $this->procurementScheduleItem->save();
+
+
+        return Redirect::route('schedule.group.show',$this->procurementSchedule)
             ->with('message', 'Saved successfully');
 
 

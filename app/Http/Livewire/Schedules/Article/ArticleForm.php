@@ -21,6 +21,7 @@ class ArticleForm extends Component
     public $procurementScheduleItemSum;
 
     public $procurementMethods = [];
+    public $procurementMethod;
     public $fundsSources = [];
 
     protected function rules()
@@ -77,6 +78,8 @@ class ArticleForm extends Component
 
     public function updatedProcurementScheduleItemProcurementMethod()
     {
+        $this->procurementMethod = ProcurementMethod::find($this->procurementScheduleItem->procurement_method);
+
         $this->addDates();
     }
 
@@ -135,9 +138,9 @@ class ArticleForm extends Component
             'procurementScheduleItem.procurement_method' => ['required'],
         ]);
 
-        $this->procurementMethod = ProcurementMethod::find($this->procurementSchedule->procurement_method);
+//        $this->procurementMethod = ProcurementMethod::find($this->procurementSchedule->procurement_method);
 
-        if ($this->procurementSchedule->advertising) {
+        if ($this->procurementScheduleItem->advertising) {
 
 
 //            if ($this->procurementSchedule->procurement_method == "SB") {

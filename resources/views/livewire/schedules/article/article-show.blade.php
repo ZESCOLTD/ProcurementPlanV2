@@ -73,7 +73,6 @@
     </div>
 
 
-
     <div class="card">
 
         <div class="card-body table-responsive p-0">
@@ -85,7 +84,8 @@
                     <th>group description</th>
                     <th>subgroup code</th>
                     <th>subgroup description</th>
-
+                    <th>class code</th>
+                    <th>class description</th>
                     <th>article code</th>
                     <th>article description</th>
 
@@ -97,17 +97,19 @@
                 </thead>
                 <tbody>
                 @forelse(App\Models\ScheduleArticle::where("id",$procurementSchedule->id)->get() as $item)
-                    <tr>
-                        <td class="text-left">{{$item->annual_tag ?? "----" }}</td>
-                        <td class="text-left">{{$item->code_group ?? "----" }}</td>
-                        <td class="text-left">{{$item->code_group_description ?? "----" }}</td>
-                        <td class="text-left">{{$item->code_subgroup ?? "----" }}</td>
-                        <td class="text-left">{{$item->code_sub_group_description ?? "----" }}</td>
+                    <tr class="text-left">
+                        <td>{{$item->annual_tag ?? "----" }}</td>
+                        <td>{{$item->code_group ?? "----" }}</td>
+                        <td>{{$item->code_group_description ?? "----" }}</td>
+                        <td>{{$item->code_subgroup ?? "----" }}</td>
+                        <td>{{$item->code_sub_group_description ?? "----" }}</td>
+                        <td>{{$item->code_class ?? "----" }}</td>
+                        <td>{{$item->code_class_description ?? "----" }}</td>
                         <td>{{$item->article_code ?? "----" }}</td>
                         <td>{{$item->article_description ?? "----" }}
-                        <td class="text-left">{{$item->quantity ?? "----" }}</td>
-                        <td class="text-left">{{$item->currency ?? "ZMW" }}</td>
-                        <td class="text-left">{{number_format($item->budget_amount,2) ?? "----" }}</td>
+                        <td>{{$item->quantity ?? "----" }}</td>
+                        <td>{{$item->currency ?? "ZMW" }}</td>
+                        <td>{{number_format($item->budget_amount,2) ?? "----" }}</td>
 
                     </tr>
                 @empty
@@ -134,7 +136,6 @@
         </div>
 
 
-
         <div class="card-body table-responsive p-0" style="height: 80vh;">
             <table class="table table-head-fixed table-hover table-striped table-bordered">
                 <thead>
@@ -155,8 +156,8 @@
                     <th>contract execution</th>
                     <th>contract duration (days)</th>
                     <th>contract completion</th>
-                    <th>created by </th>
-                    <th>edited by </th>
+                    <th>created by</th>
+                    <th>edited by</th>
                     <th class="text-center">Action</th>
                 </tr>
                 </thead>

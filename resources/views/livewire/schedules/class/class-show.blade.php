@@ -95,17 +95,17 @@
                 </thead>
                 <tbody>
                 @forelse(App\Models\ScheduleClass::where("id",$procurementSchedule->id)->get() as $item)
-                    <tr>
-                        <td class="text-left">{{$item->annual_tag ?? "----" }}</td>
-                        <td class="text-left">{{$item->code_group ?? "----" }}</td>
-                        <td class="text-left">{{$item->code_group_description ?? "----" }}</td>
-                        <td class="text-left">{{$item->code_subgroup ?? "----" }}</td>
-                        <td class="text-left">{{$item->code_sub_group_description ?? "----" }}</td>
-                        <td class="text-left">{{$item->code_class ?? "----" }}</td>
-                        <td class="text-left">{{$item->code_class_description ?? "----" }}</td>
-                        <td class="text-left">{{$item->quantity ?? "----" }}</td>
-                        <td class="text-left">{{$item->currency ?? "ZMW" }}</td>
-                        <td class="text-left">{{number_format($item->budget_amount,2) ?? "----" }}</td>
+                    <tr class="text-left">
+                        <td >{{$item->annual_tag ?? "----" }}</td>
+                        <td >{{$item->code_group ?? "----" }}</td>
+                        <td >{{$item->code_group_description ?? "----" }}</td>
+                        <td >{{$item->code_subgroup ?? "----" }}</td>
+                        <td >{{$item->code_sub_group_description ?? "----" }}</td>
+                        <td >{{$item->code_class ?? "----" }}</td>
+                        <td >{{$item->code_class_description ?? "----" }}</td>
+                        <td >{{$item->quantity ?? "----" }}</td>
+                        <td >{{$item->currency ?? "ZMW" }}</td>
+                        <td >{{number_format($item->budget_amount,2) ?? "----" }}</td>
 
                     </tr>
                 @empty

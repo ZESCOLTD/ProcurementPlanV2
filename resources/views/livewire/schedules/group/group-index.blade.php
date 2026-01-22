@@ -9,107 +9,107 @@
         @endif
 
 
-        <div class="col-md-12">
-            <div class="row">
-                <div class="col-md-3 col-sm-6 col-12">
-                    <div class="info-box shadow-none">
-                        <span class="info-box-icon bg-info"><i class="far fa-folder"></i></span>
+{{--        <div class="col-md-12">--}}
+{{--            <div class="row">--}}
+{{--                <div class="col-md-3 col-sm-6 col-12">--}}
+{{--                    <div class="info-box shadow-none">--}}
+{{--                        <span class="info-box-icon bg-info"><i class="far fa-folder"></i></span>--}}
 
-                        <div class="info-box-content">
-                            <span class="info-box-text">Total Amount </span>
-                            <span class="info-box-number">{{ number_format($datasetCount->sum('budget_amount'))}}</span>
-                        </div>
-                        <!-- /.info-box-content -->
-                    </div>
-                    <!-- /.info-box -->
-                </div>
-                <!-- /.col -->
-                <div class="col-md-3 col-sm-6 col-12">
-                    <div class="info-box shadow-sm">
-                        <span class="info-box-icon bg-success"><i class="far fa-thumbs-up"></i></span>
+{{--                        <div class="info-box-content">--}}
+{{--                            <span class="info-box-text">Total Amount </span>--}}
+{{--                            <span class="info-box-number">{{ number_format($datasetCount->sum('budget_amount'))}}</span>--}}
+{{--                        </div>--}}
+{{--                        <!-- /.info-box-content -->--}}
+{{--                    </div>--}}
+{{--                    <!-- /.info-box -->--}}
+{{--                </div>--}}
+{{--                <!-- /.col -->--}}
+{{--                <div class="col-md-3 col-sm-6 col-12">--}}
+{{--                    <div class="info-box shadow-sm">--}}
+{{--                        <span class="info-box-icon bg-success"><i class="far fa-thumbs-up"></i></span>--}}
 
-                        <div class="info-box-content">
-                            <span class="info-box-text">Scheduled Amount</span>
-                            <span class="info-box-number">{{ number_format($datasetCountArticle)}}</span>
-                        </div>
-                        <!-- /.info-box-content -->
-                    </div>
-                    <!-- /.info-box -->
-                </div>
-                <!-- /.col -->
+{{--                        <div class="info-box-content">--}}
+{{--                            <span class="info-box-text">Scheduled Amount</span>--}}
+{{--                            <span class="info-box-number">{{ number_format($datasetCountArticle)}}</span>--}}
+{{--                        </div>--}}
+{{--                        <!-- /.info-box-content -->--}}
+{{--                    </div>--}}
+{{--                    <!-- /.info-box -->--}}
+{{--                </div>--}}
+{{--                <!-- /.col -->--}}
 
-            </div>
-        </div>
+{{--            </div>--}}
+{{--        </div>--}}
 
-        <div class="col-md-12">
-            <div class="row">
+{{--        <div class="col-md-12">--}}
+{{--            <div class="row">--}}
 
-                <!-- /.col -->
-                <div class="col-md-3 col-sm-6 col-12">
-                    <div class="info-box shadow-sm">
-                        <span class="info-box-icon bg-success"><i class="far fa-money-bill"></i></span>
+{{--                <!-- /.col -->--}}
+{{--                <div class="col-md-3 col-sm-6 col-12">--}}
+{{--                    <div class="info-box shadow-sm">--}}
+{{--                        <span class="info-box-icon bg-success"><i class="far fa-money-bill"></i></span>--}}
 
-                        <div class="info-box-content">
-                            <span class="info-box-text">Scheduled Amount</span>
-                            <span class="info-box-text">Group</span>
-                            <span class="info-box-number">{{ number_format($datasetCountGroup)}}</span>
-                        </div>
-                        <!-- /.info-box-content -->
-                    </div>
-                    <!-- /.info-box -->
-                </div>
-                <!-- /.col -->
+{{--                        <div class="info-box-content">--}}
+{{--                            <span class="info-box-text">Scheduled Amount</span>--}}
+{{--                            <span class="info-box-text">Group</span>--}}
+{{--                            <span class="info-box-number">{{ number_format($datasetCountGroup)}}</span>--}}
+{{--                        </div>--}}
+{{--                        <!-- /.info-box-content -->--}}
+{{--                    </div>--}}
+{{--                    <!-- /.info-box -->--}}
+{{--                </div>--}}
+{{--                <!-- /.col -->--}}
 
-                <!-- /.col -->
-                <div class="col-md-3 col-sm-6 col-12">
-                    <div class="info-box shadow-sm">
-                        <span class="info-box-icon bg-success"><i class="far fa-money-bill"></i></span>
+{{--                <!-- /.col -->--}}
+{{--                <div class="col-md-3 col-sm-6 col-12">--}}
+{{--                    <div class="info-box shadow-sm">--}}
+{{--                        <span class="info-box-icon bg-success"><i class="far fa-money-bill"></i></span>--}}
 
-                        <div class="info-box-content">
-                            <span class="info-box-text">Scheduled Amount</span>
-                            <span class="info-box-text">Sub Group</span>
-                            <span class="info-box-number">{{ number_format($datasetCountSubGroup)}}</span>
-                        </div>
-                        <!-- /.info-box-content -->
-                    </div>
-                    <!-- /.info-box -->
-                </div>
-                <!-- /.col -->
+{{--                        <div class="info-box-content">--}}
+{{--                            <span class="info-box-text">Scheduled Amount</span>--}}
+{{--                            <span class="info-box-text">Sub Group</span>--}}
+{{--                            <span class="info-box-number">{{ number_format($datasetCountSubGroup)}}</span>--}}
+{{--                        </div>--}}
+{{--                        <!-- /.info-box-content -->--}}
+{{--                    </div>--}}
+{{--                    <!-- /.info-box -->--}}
+{{--                </div>--}}
+{{--                <!-- /.col -->--}}
 
-                <!-- /.col -->
-                <div class="col-md-3 col-sm-6 col-12">
-                    <div class="info-box shadow-sm">
-                        <span class="info-box-icon bg-success"><i class="far fa-money-bill"></i></span>
+{{--                <!-- /.col -->--}}
+{{--                <div class="col-md-3 col-sm-6 col-12">--}}
+{{--                    <div class="info-box shadow-sm">--}}
+{{--                        <span class="info-box-icon bg-success"><i class="far fa-money-bill"></i></span>--}}
 
-                        <div class="info-box-content">
-                            <span class="info-box-text">Scheduled Amount</span>
-                            <span class="info-box-text">Class</span>
-                            <span class="info-box-number">{{ number_format($datasetCountClass)}}</span>
-                        </div>
-                        <!-- /.info-box-content -->
-                    </div>
-                    <!-- /.info-box -->
-                </div>
-                <!-- /.col -->
+{{--                        <div class="info-box-content">--}}
+{{--                            <span class="info-box-text">Scheduled Amount</span>--}}
+{{--                            <span class="info-box-text">Class</span>--}}
+{{--                            <span class="info-box-number">{{ number_format($datasetCountClass)}}</span>--}}
+{{--                        </div>--}}
+{{--                        <!-- /.info-box-content -->--}}
+{{--                    </div>--}}
+{{--                    <!-- /.info-box -->--}}
+{{--                </div>--}}
+{{--                <!-- /.col -->--}}
 
-                <!-- /.col -->
-                <div class="col-md-3 col-sm-6 col-12">
-                    <div class="info-box shadow-sm">
-                        <span class="info-box-icon bg-success"><i class="far fa-money-bill"></i></span>
+{{--                <!-- /.col -->--}}
+{{--                <div class="col-md-3 col-sm-6 col-12">--}}
+{{--                    <div class="info-box shadow-sm">--}}
+{{--                        <span class="info-box-icon bg-success"><i class="far fa-money-bill"></i></span>--}}
 
-                        <div class="info-box-content">
-                            <span class="info-box-text">Scheduled Amount</span>
-                            <span class="info-box-text">Articles</span>
-                            <span class="info-box-number">{{ number_format($datasetCountArticle)}}</span>
-                        </div>
-                        <!-- /.info-box-content -->
-                    </div>
-                    <!-- /.info-box -->
-                </div>
-                <!-- /.col -->
+{{--                        <div class="info-box-content">--}}
+{{--                            <span class="info-box-text">Scheduled Amount</span>--}}
+{{--                            <span class="info-box-text">Articles</span>--}}
+{{--                            <span class="info-box-number">{{ number_format($datasetCountArticle)}}</span>--}}
+{{--                        </div>--}}
+{{--                        <!-- /.info-box-content -->--}}
+{{--                    </div>--}}
+{{--                    <!-- /.info-box -->--}}
+{{--                </div>--}}
+{{--                <!-- /.col -->--}}
 
-            </div>
-        </div>
+{{--            </div>--}}
+{{--        </div>--}}
 
 
         <div class="card">
@@ -208,21 +208,7 @@
                         <th>budget amount</th>
 
                         <th>schedule level</th>
-                        <th>procurement method</th>
-                        <th>quarter</th>
-                        <th>advertising</th>
-                        <th>tender close/open</th>
-                        <th>tender evaluation</th>
-                        <th>committee approval</th>
-                        <th>min. contract clearance</th>
-                        <th>award notification</th>
-                        <th>Attorney contract clearance</th>
-                        <th>contract signing</th>
-                        <th>contract execution</th>
-                        <th>contract duration (days)</th>
-                        <th>contract completion</th>
-                        <th>edited by name</th>
-                        <th>edited by position</th>
+
                         <th class="text-center">Action</th>
                     </tr>
                     </thead>
@@ -242,49 +228,7 @@
                             <td>{{number_format($item->budget_amount,2) ?? "----" }}</td>
 
                             <td>{{$item->schedule_level ?? "----" }}</td>
-                            <td>
-                                {{ $item->procurementMethod->name ?? "----"}}
-                            </td>
-                            <td>
-                                {{ $item->quarter . ' QTR' ?? "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->advertising) ? date("d M Y", strtotime($item->advertising)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->tender_close_open) ? date("d M Y", strtotime($item->tender_close_open)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->tender_evaluation) ? date("d M Y", strtotime($item->tender_evaluation)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->committee_approval) ? date("d M Y", strtotime($item->committee_approval)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->contract_clearance_min) ? date("d M Y", strtotime($item->contract_clearance_min)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->award_notification) ? date("d M Y", strtotime($item->award_notification)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->contract_clearance_attorney) ? date("d M Y", strtotime($item->contract_clearance_attorney)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->contract_signing) ? date("d M Y", strtotime($item->contract_signing)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->contract_execution) ? date("d M Y", strtotime($item->contract_execution)) : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->contract_duration) ? $item->contract_duration : "----"}}
-                            </td>
-                            <td>
-                                {{ !is_null($item->project_completion) ? date("d M Y", strtotime($item->project_completion)) : "----"}}
-                            </td>
-                            <td>
-                                {{ $item->updated_by_name ?? "----"}}
-                            </td>
-                            <td>{{ $item->updated_by_position ?? "----"}}</td>
+
 
                             <td class="text-center">
                                 <div class="input-group-prepend">
@@ -294,8 +238,8 @@
                                     </button>
                                     <div class="dropdown-menu">
 
-                                        <a class="dropdown-item" href="{{route('schedule.group.edit',[$item])}}">
-                                            Edit
+                                        <a class="dropdown-item" href="{{route('schedule.group.show',[$item])}}">
+                                            View
                                         </a>
 
                                     </div>

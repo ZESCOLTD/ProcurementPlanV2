@@ -26,7 +26,7 @@ return new class extends Migration {
             $table->decimal('quantity',20,2)->default(0);
             $table->string('currency')->nullable();
             $table->decimal('budget_amount',20,2)->default(0);
-            $table->decimal('budget_amount_actual',20,2)->default(0);
+            $table->decimal('budget_amount_actual',20,2)->nullable()->default(0);
 
             $table->string('procurement_method')->nullable();
             $table->string('quarter')->nullable();

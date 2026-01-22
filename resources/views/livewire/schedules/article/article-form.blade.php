@@ -14,7 +14,7 @@
                 <div class="card-header">
 
                     <a class="btn btn-outline-success float-right"
-                       href="{{ route('schedule.sub-group.show', $procurementSchedule) }}"
+                       href="{{ route('schedule.article.show', $procurementSchedule) }}"
                     >
                         <i class="fa fa-backward"></i> Back
                     </a>
@@ -73,7 +73,6 @@
     </div>
 
 
-
     <div class="card">
 
         <div class="card-body table-responsive p-0">
@@ -85,6 +84,11 @@
                     <th>group description</th>
                     <th>subgroup code</th>
                     <th>subgroup description</th>
+                    <th>class code</th>
+                    <th>class description</th>
+                    <th>article code</th>
+                    <th>article description</th>
+
                     <th>quantity</th>
                     <th>currency</th>
                     <th>budget amount</th>
@@ -92,16 +96,20 @@
                 </tr>
                 </thead>
                 <tbody>
-                @forelse(App\Models\ScheduleSubGroup::where("id",$procurementSchedule->id)->get() as $item)
-                    <tr>
-                        <td class="text-left">{{$item->annual_tag ?? "----" }}</td>
-                        <td class="text-left">{{$item->code_group ?? "----" }}</td>
-                        <td class="text-left">{{$item->code_group_description ?? "----" }}</td>
-                        <td class="text-left">{{$item->code_subgroup ?? "----" }}</td>
-                        <td class="text-left">{{$item->code_sub_group_description ?? "----" }}</td>
-                        <td class="text-left">{{$item->quantity ?? "----" }}</td>
-                        <td class="text-left">{{$item->currency ?? "ZMW" }}</td>
-                        <td class="text-left">{{number_format($item->budget_amount,2) ?? "----" }}</td>
+                @forelse(App\Models\ScheduleArticle::where("id",$procurementSchedule->id)->get() as $item)
+                    <tr class="text-left">
+                        <td>{{$item->annual_tag ?? "----" }}</td>
+                        <td>{{$item->code_group ?? "----" }}</td>
+                        <td>{{$item->code_group_description ?? "----" }}</td>
+                        <td>{{$item->code_subgroup ?? "----" }}</td>
+                        <td>{{$item->code_sub_group_description ?? "----" }}</td>
+                        <td>{{$item->code_class ?? "----" }}</td>
+                        <td>{{$item->code_class_description ?? "----" }}</td>
+                        <td>{{$item->article_code ?? "----" }}</td>
+                        <td>{{$item->article_description ?? "----" }}
+                        <td>{{$item->quantity ?? "----" }}</td>
+                        <td>{{$item->currency ?? "ZMW" }}</td>
+                        <td>{{number_format($item->budget_amount,2) ?? "----" }}</td>
 
                     </tr>
                 @empty
@@ -114,7 +122,6 @@
         </div>
 
     </div>
-
 
 
     <div class="row">
@@ -224,7 +231,6 @@
 
 
                             </div>
-
 
 
                             <div class="row">
@@ -476,7 +482,7 @@
                         </div>
 
                         <div class="modal-footer">
-                            <a href="{{ route('schedule.sub-group.show', $procurementSchedule) }}"
+                            <a href="{{ route('schedule.article.show', $procurementSchedule) }}"
                                class="btn btn-outline-secondary">
                                 Cancel
                             </a>
@@ -598,7 +604,6 @@
 
 
                             </div>
-
 
 
                             <div class="row">
@@ -870,7 +875,7 @@
                         </div>
 
                         <div class="modal-footer">
-                            <a href="{{ route('schedule.sub-group.show', $procurementSchedule) }}"
+                            <a href="{{ route('schedule.article.show', $procurementSchedule) }}"
                                class="btn btn-outline-secondary">
                                 Cancel
                             </a>

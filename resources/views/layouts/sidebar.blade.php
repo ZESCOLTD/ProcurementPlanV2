@@ -351,7 +351,7 @@
 
                         <li class="nav-item">
                             <a href="{{route('schedule.group.index')}}"
-                               class="{{ Route::is('schedule.group.index') ? 'active' : '' }} nav-link">
+                               class="{{ Route::is('schedule.group.*') ? 'active' : '' }} nav-link">
                                 <i class="far fa-circle nav-icon text-green"></i>
                                 <p>Group</p>
                             </a>
@@ -359,7 +359,7 @@
 
                         <li class="nav-item">
                             <a href="{{route('schedule.sub-group.index')}}"
-                               class="{{ Route::is('schedule.sub-group.index') ? 'active' : '' }} nav-link">
+                               class="{{ Route::is('schedule.sub-group.*') ? 'active' : '' }} nav-link">
                                 <i class="far fa-circle nav-icon text-green"></i>
                                 <p>Sub Group</p>
                             </a>
@@ -367,7 +367,7 @@
 
                         <li class="nav-item">
                             <a href="{{route('schedule.class.index')}}"
-                               class="{{ Route::is('schedule.class.index') ? 'active' : '' }} nav-link">
+                               class="{{ Route::is('schedule.class.*') ? 'active' : '' }} nav-link">
                                 <i class="far fa-circle nav-icon text-green"></i>
                                 <p>Class</p>
                             </a>
@@ -375,7 +375,7 @@
 
                         <li class="nav-item">
                             <a href="{{route('schedule.article.index')}}"
-                               class="{{ Route::is('schedule.article.index') ? 'active' : '' }} nav-link">
+                               class="{{ Route::is('schedule.article.*') ? 'active' : '' }} nav-link">
                                 <i class="far fa-circle nav-icon text-green"></i>
                                 <p>Article</p>
                             </a>
