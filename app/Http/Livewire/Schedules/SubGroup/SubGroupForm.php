@@ -20,6 +20,7 @@ class SubGroupForm extends Component
     public $procurementScheduleItemSum;
 
     public $procurementMethods = [];
+    public $procurementMethod;
     public $fundsSources = [];
 
     protected function rules()
@@ -76,6 +77,8 @@ class SubGroupForm extends Component
 
     public function updatedProcurementScheduleItemProcurementMethod()
     {
+        $this->procurementMethod = ProcurementMethod::find($this->procurementScheduleItem->procurement_method);
+
         $this->addDates();
     }
 
@@ -134,9 +137,9 @@ class SubGroupForm extends Component
             'procurementScheduleItem.procurement_method' => ['required'],
         ]);
 
-        $this->procurementMethod = ProcurementMethod::find($this->procurementSchedule->procurement_method);
+//        $this->procurementMethod = ProcurementMethod::find($this->procurementScheduleItem->procurement_method);
 
-        if ($this->procurementSchedule->advertising) {
+        if ($this->procurementScheduleItem->advertising) {
 
             $this->procurementScheduleItem->tender_close_open = Carbon::parse($this->procurementScheduleItem->advertising)->addWeeks($this->procurementMethod->floatation)->toDateString();
             $this->procurementScheduleItem->tender_evaluation = Carbon::parse($this->procurementScheduleItem->tender_close_open)->addWeeks($this->procurementMethod->evaluation)->toDateString();
