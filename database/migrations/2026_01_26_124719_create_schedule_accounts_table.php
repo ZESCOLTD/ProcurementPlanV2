@@ -15,7 +15,7 @@ return new class extends Migration {
             $table->integer('version')->nullable()->index();
             $table->integer('expense_type_id')->nullable();
 
-            $table->string('procurement_description')->nullable();
+            $table->string('procurement_description',950)->nullable();
             $table->string('schedule_level')->nullable();
 
             $table->string('account_code')->index();
