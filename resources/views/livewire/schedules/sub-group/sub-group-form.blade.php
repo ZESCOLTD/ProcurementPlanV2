@@ -236,7 +236,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.advertising"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+{{--                                            min="{{now()->toDateString()}}"--}}
                                         />
 
                                         <span>{{!is_null($procurementScheduleItem->advertising) ? date("l jS F Y", strtotime($procurementScheduleItem->advertising)): ""}}</span>
@@ -610,7 +610,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.advertising_actual"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+{{--                                            min="{{now()->toDateString()}}"--}}
                                         />
 
                                         <span>{{!is_null($procurementScheduleItem->advertising_actual) ? date("l jS F Y", strtotime($procurementScheduleItem->advertising_actual)): ""}}</span>
