@@ -216,7 +216,7 @@ class AccountForm extends Component
         $this->procurementScheduleItem->save();
 
 
-        return Redirect::route('schedule.group.show',$this->procurementSchedule)
+        return Redirect::route('schedule.account.show',$this->procurementSchedule)
             ->with('message', 'Saved successfully');
 
 
