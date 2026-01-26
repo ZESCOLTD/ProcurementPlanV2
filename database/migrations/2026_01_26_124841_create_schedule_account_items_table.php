@@ -10,7 +10,7 @@ return new class extends Migration {
         Schema::create('schedule_account_items', function (Blueprint $table) {
             $table->id();
 
-            $table->integer('schedule_article_id')->index();
+            $table->integer('schedule_account_id')->index();
             $table->string('rn')->nullable();
 
             $table->integer('expense_type_id')->nullable();
@@ -18,7 +18,7 @@ return new class extends Migration {
             $table->string('procurement_description',950)->nullable();
             $table->string('schedule_level')->nullable();
 
-            $table->integer('schedule_account_id')->index();
+;
             $table->string('account_code')->index();
             $table->string('account_name')->nullable();
 
