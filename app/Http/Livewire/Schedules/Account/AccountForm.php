@@ -207,10 +207,10 @@ class AccountForm extends Component
         $this->procurementSchedule->save();
 
 
-        $this->procurementScheduleItem->code_group = $this->procurementSchedule->code_group;
-        $this->procurementScheduleItem->code_group_description = $this->procurementSchedule->code_group_description;
+        $this->procurementScheduleItem->account_code = $this->procurementSchedule->account_code;
+//        $this->procurementScheduleItem->code_group_description = $this->procurementSchedule->code_group_description;
 
-        $this->procurementScheduleItem->schedule_group_id = $this->procurementSchedule->id;
+        $this->procurementScheduleItem->schedule_account_id = $this->procurementSchedule->id;
 
 
         $this->procurementScheduleItem->save();
