@@ -342,7 +342,7 @@
                     <a href="#" class="nav-link">
                         <i class="nav-icon fas fa-folder-open"></i>
                         <p>
-                            Corporate
+                            Article
                             <i class="right fas fa-angle-left"></i>
                         </p>
                     </a>
@@ -388,6 +388,29 @@
 {{--                                <p>Items</p>--}}
 {{--                            </a>--}}
 {{--                        </li>--}}
+
+                    </ul>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link">
+                        <i class="nav-icon fas fa-folder-open"></i>
+                        <p>
+                            Account
+                            <i class="right fas fa-angle-left"></i>
+                        </p>
+                    </a>
+
+                    <ul class="nav nav-treeview">
+
+                        <li class="nav-item">
+                            <a href="{{route('schedule.account.index')}}"
+                               class="{{ Route::is('schedule.account.*') ? 'active' : '' }} nav-link">
+                                <i class="far fa-circle nav-icon text-green"></i>
+                                <p>Account Code</p>
+                            </a>
+                        </li>
+
+
 
                     </ul>
                 </li>

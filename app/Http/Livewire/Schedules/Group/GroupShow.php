@@ -15,7 +15,7 @@ class GroupShow extends Component
     public function mount(ScheduleGroup $scheduleGroup)
     {
 
-        $this->procurementSchedule = $scheduleGroup ?? new ScheduleSGroup();
+        $this->procurementSchedule = $scheduleGroup ?? new ScheduleGroup();
 
         $this->procurementScheduleItem = new ScheduleGroupItem();
 

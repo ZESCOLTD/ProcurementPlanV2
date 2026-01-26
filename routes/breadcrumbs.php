@@ -281,6 +281,30 @@ Breadcrumbs::for('schedule.article.edit', function ($trail, \App\Models\Schedule
 });
 
 
+
+Breadcrumbs::for('schedule.account.index', function ($trail) {
+    $trail->push('Schedule Account', route('schedule.account.index'));
+});
+Breadcrumbs::for('schedule.account.show', function ($trail, \App\Models\ScheduleAccount $scheduleAccount) {
+    $trail->push('Schedule Account', route('schedule.account.index'));
+    $trail->push('Details', route('schedule.account.show',$scheduleAccount));
+});
+Breadcrumbs::for('schedule.account.create', function ($trail, \App\Models\ScheduleAccount $scheduleAccount) {
+    $trail->push('Schedule Account', route('schedule.account.index'));
+    $trail->push('Create', route('schedule.account.create',$scheduleAccount));
+});
+Breadcrumbs::for('schedule.account.edit', function ($trail, \App\Models\ScheduleAccount $scheduleAccount, \App\Models\ScheduleAccountItem $scheduleAccountItem) {
+    $trail->push('Schedule Account', route('schedule.group.index'));
+    $trail->push('Edit', route('schedule.account.edit',[$scheduleAccount,$scheduleAccountItem]));
+});
+//END OF SCHEDULE
+
+
+
+
+
+
+
 Breadcrumbs::for('submission.article.index', function ($trail) {
     $trail->push('Submission Article', route('submission.article.index'));
 });

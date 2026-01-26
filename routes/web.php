@@ -152,6 +152,12 @@ Route::middleware(['auth','needs.budget'])->prefix('schedule')->group(function (
         ->name('schedule.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index');
 
     Route::get('/schedule/item/index', App\Http\Livewire\Schedules\Item\ItemIndex::class)->name('schedule.item.index');
+
+
+    Route::get('/schedule/account/index', App\Http\Livewire\Schedules\Account\AccountIndex::class)->name('schedule.account.index');
+    Route::get('/schedule/account/{scheduleAccount}/show', App\Http\Livewire\Schedules\Account\AccountShow::class)->name('schedule.account.show');
+    Route::get('/schedule/account/{scheduleAccount}/create', App\Http\Livewire\Schedules\Account\AccountForm::class)->name('schedule.account.create');
+    Route::get('/schedule/account/{scheduleAccount}/item/{scheduleAccountItem}/edit', App\Http\Livewire\Schedules\Account\AccountForm::class)->name('schedule.account.edit');
 });
 
 Route::middleware(['auth','needs.budget'])->prefix('submission')->group(function () {
