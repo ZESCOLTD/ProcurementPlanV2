@@ -236,7 +236,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.advertising"
                                             type="date"
                                             class="form-control"
-{{--                                            min="{{now()->toDateString()}}"--}}
+{{--                                            --}}
                                         />
 
                                         <span>{{!is_null($procurementScheduleItem->advertising) ? date("l jS F Y", strtotime($procurementScheduleItem->advertising)): ""}}</span>
@@ -273,7 +273,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.tender_close_open"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+
                                             {{--                                            readonly--}}
                                         />
 
@@ -291,7 +291,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.tender_evaluation"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+
                                             {{--                                            readonly--}}
                                         />
 
@@ -313,7 +313,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.committee_approval"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+
                                             {{--                                            readonly--}}
                                         />
 
@@ -335,7 +335,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.award_notification"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+
                                             {{--                                            readonly--}}
                                         />
 
@@ -354,7 +354,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.contract_clearance_min"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+
                                             {{--                                            readonly--}}
                                         />
 
@@ -376,7 +376,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.contract_clearance_attorney"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+
                                             {{--                                            readonly--}}
                                         />
 
@@ -394,7 +394,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.contract_signing"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+
                                             {{--                                            readonly--}}
                                         />
 
@@ -610,7 +610,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.advertising_actual"
                                             type="date"
                                             class="form-control"
-{{--                                            min="{{now()->toDateString()}}"--}}
+{{--                                            --}}
                                         />
 
                                         <span>{{!is_null($procurementScheduleItem->advertising_actual) ? date("l jS F Y", strtotime($procurementScheduleItem->advertising_actual)): ""}}</span>
@@ -647,7 +647,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.tender_close_open_actual"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+
                                             {{--                                            readonly--}}
                                         />
 
@@ -665,7 +665,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.tender_evaluation_actual"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+
                                             {{--                                            readonly--}}
                                         />
 
@@ -687,7 +687,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.committee_approval_actual"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+
                                             {{--                                            readonly--}}
                                         />
 
@@ -709,7 +709,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.award_notification_actual"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+
                                             {{--                                            readonly--}}
                                         />
 
@@ -728,7 +728,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.contract_clearance_min_actual"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+
                                             {{--                                            readonly--}}
                                         />
 
@@ -750,7 +750,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.contract_clearance_attorney_actual"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+
                                             {{--                                            readonly--}}
                                         />
 
@@ -768,7 +768,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.contract_signing_actual"
                                             type="date"
                                             class="form-control"
-                                            min="{{now()->toDateString()}}"
+
                                             {{--                                            readonly--}}
                                         />
 
