@@ -187,13 +187,13 @@
                                                 wire:model.live="procurementScheduleItem.budget_amount"
                                                 type="number"
                                                 class="form-control"
-                                                min="1"
+                                                min="0"
 
                                             />
 
                                         </div>
 
-                                        <span>ZMW {{!is_null($procurementScheduleItem->budget_amount) ? number_format( (int) $procurementScheduleItem->budget_amount,2): 0}}</span>
+                                        <span>ZMW {{!is_null($procurementScheduleItem->budget_amount) ? number_format( (int) $procurementScheduleItem->budget_amount,2) : 0}}</span>
                                         @error('procurementScheduleItem.budget_amount')
                                         <span class="error text-red">{{ $message }}</span>
                                         @enderror
@@ -242,7 +242,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.advertising"
                                             type="date"
                                             class="form-control"
-{{--                                            --}}
+                                            {{--                                            --}}
                                         />
 
                                         <span>{{!is_null($procurementScheduleItem->advertising) ? date("l jS F Y", strtotime($procurementScheduleItem->advertising)): ""}}</span>
@@ -563,7 +563,7 @@
                                                 wire:model.live="procurementScheduleItem.budget_amount_actual"
                                                 type="number"
                                                 class="form-control"
-                                                min="1"
+                                                min="0"
 
                                             />
 
@@ -615,7 +615,7 @@
                                             wire:model.live.debounce="procurementScheduleItem.advertising_actual"
                                             type="date"
                                             class="form-control"
-{{--                                            --}}
+                                            {{--                                            --}}
                                         />
 
                                         <span>{{!is_null($procurementScheduleItem->advertising_actual) ? date("l jS F Y", strtotime($procurementScheduleItem->advertising_actual)): ""}}</span>
