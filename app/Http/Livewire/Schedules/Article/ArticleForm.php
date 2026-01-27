@@ -28,7 +28,7 @@ class ArticleForm extends Component
     {
         return [
             'procurementScheduleItem.budget_amount' => ['required', 'numeric', 'min:1'],
-            'procurementScheduleItem.budget_amount_actual' => ['nullable', 'numeric', 'min:1'],
+            'procurementScheduleItem.budget_amount_actual' => ['nullable', 'numeric', 'min:0'],
             'procurementScheduleItem.schedule_level' => ['nullable'],
 
 
