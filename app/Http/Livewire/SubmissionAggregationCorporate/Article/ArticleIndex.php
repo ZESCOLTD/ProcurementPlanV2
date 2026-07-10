@@ -36,9 +36,7 @@ class ArticleIndex extends Component
     }
     public function render()
     {
-        $dataset = SubmissionAggregationCorporateArticle::query()
-//            ->where('annual_tag', session()->get('current_budget'))
-//            ->where('version', session()->get('version'))
+        $query = SubmissionAggregationCorporateArticle::query()
             ->when($this->codeGroup, function ($query) {
                 return $query
                     ->where('code_group', trim($this->codeGroup));
@@ -53,12 +51,31 @@ class ArticleIndex extends Component
             })
             ->when($this->searchTerm, function ($query) {
                 return $query
-                    ->where(DB::raw("LOWER(article_code)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
-                    ->orWhere(DB::raw("LOWER(article_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
-                    ;
-            })
+                    ->where(function ($query) {
+                        $searchTerm = "%" . strtolower(trim($this->searchTerm)) . "%";
+
+                        $query
+                            ->where(DB::raw("LOWER(article_code)"), "LIKE", $searchTerm)
+                            ->orWhere(DB::raw("LOWER(article_description)"), "LIKE", $searchTerm);
+                    });
+            });
+
+        $summary = [
+            'articles' => (clone $query)->count(DB::raw('DISTINCT article_code')),
+            'classes' => (clone $query)->count(DB::raw('DISTINCT code_class')),
+            'groups' => (clone $query)->count(DB::raw('DISTINCT code_group')),
+            'quantity' => (clone $query)->sum('quantity'),
+            'budget' => (clone $query)->sum('budget_amount'),
+            'annual_tags' => (clone $query)->count(DB::raw('DISTINCT annual_tag')),
+        ];
+
+        $dataset = (clone $query)
+            ->orderBy('code_group')
+            ->orderBy('code_subgroup')
+            ->orderBy('code_class')
+            ->orderBy('article_code')
             ->paginate();
 
-        return view('livewire.submission-aggregation-corporate.article.article-index',compact('dataset'));
+        return view('livewire.submission-aggregation-corporate.article.article-index', compact('dataset', 'summary'));
     }
 }

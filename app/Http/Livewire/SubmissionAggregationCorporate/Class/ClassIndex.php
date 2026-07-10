@@ -33,11 +33,10 @@ class ClassIndex extends Component
     {
         $this->resetPage();
     }
+
     public function render()
     {
-        $dataset = SubmissionAggregationCorporateClass::query()
-//            ->where('annual_tag', session()->get('current_budget'))
-//            ->where('version', session()->get('version'))
+        $query = SubmissionAggregationCorporateClass::query()
             ->when($this->codeGroup, function ($query) {
                 return $query
                     ->where('code_group', trim($this->codeGroup));
@@ -49,9 +48,23 @@ class ClassIndex extends Component
             ->when($this->searchTerm, function ($query) {
                 return $query
                     ->where(DB::raw("LOWER(code_class_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%");
-            })
+            });
+
+        $summary = [
+            'classes' => (clone $query)->count(DB::raw('DISTINCT code_class')),
+            'groups' => (clone $query)->count(DB::raw('DISTINCT code_group')),
+            'subgroups' => (clone $query)->count(DB::raw('DISTINCT code_subgroup')),
+            'quantity' => (clone $query)->sum('quantity'),
+            'budget' => (clone $query)->sum('budget_amount'),
+            'annual_tags' => (clone $query)->count(DB::raw('DISTINCT annual_tag')),
+        ];
+
+        $dataset = (clone $query)
+            ->orderBy('code_group')
+            ->orderBy('code_subgroup')
+            ->orderBy('code_class')
             ->paginate();
 
-        return view('livewire.submission-aggregation-corporate.class.class-index',compact('dataset'));
+        return view('livewire.submission-aggregation-corporate.class.class-index', compact('dataset', 'summary'));
     }
 }

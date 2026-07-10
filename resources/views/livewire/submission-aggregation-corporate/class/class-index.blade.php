@@ -8,90 +8,145 @@
             </div>
         @endif
 
+        <div class="card border-0 shadow-sm">
+            <div class="card-body pb-2">
+                <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+                    <div class="mb-3 mb-md-0">
+                        <h5 class="mb-1 font-weight-bold">Corporate Submission Classes</h5>
+                        <p class="text-muted mb-0">
+                            Review class-level procurement submissions by group, subgroup, quantity, and budget.
+                        </p>
+                    </div>
 
-        <div class="card">
-            <!-- /.card-header -->
-            <div class="card-body">
+                    <div class="d-flex flex-wrap">
+                        <a class="btn btn-outline-success mr-2 mb-2"
+                           wire:click="download">
+                            <span class="btn-label">
+                                <i class="fa fa-file-export"></i>
+                            </span>
+                            Excel Download
 
-                <div class="float-left">
-                    <a class="btn btn-outline-success"
-                       wire:click="download"
-                    >
-                    <span class="btn-label">
-                        <i class="fa fa-file-export"></i>
-                    </span> Excel Download
-
-                        <span
-                            wire:loading
-                            wire:target="download"
-                        >
-                        <i class="fas fa-1x fa-sync-alt fa-spin"></i>
-                    </span>
-                    </a>
-                </div>
-
-                <div class="float-right">
-                    @if($codeGroup)
-                        <a class="btn btn-outline-success"
-                           href="{{ route('submission.corporate.group.codeGroup.sub-group.index',[$codeGroup]) }}">
-                            <i class="fa fa-backward"></i> Back
+                            <span wire:loading
+                                  wire:target="download">
+                                <i class="fas fa-1x fa-sync-alt fa-spin"></i>
+                            </span>
                         </a>
-                    @endif
+
+                        @if($codeGroup)
+                            <a class="btn btn-outline-secondary mb-2"
+                               href="{{ route('submission.corporate.group.codeGroup.sub-group.index', [$codeGroup]) }}">
+                                <i class="fa fa-backward"></i> Back
+                            </a>
+                        @endif
+                    </div>
                 </div>
-
             </div>
-            <!-- /.card-body -->
-
         </div>
-        <!-- /.card -->
 
+        <div class="row">
+            <div class="col-lg-3 col-md-6">
+                <div class="info-box shadow-sm">
+                    <span class="info-box-icon bg-info">
+                        <i class="fas fa-layer-group"></i>
+                    </span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Classes Found</span>
+                        <span class="info-box-number">{{ number_format($summary['classes'] ?? 0) }}</span>
+                        <small class="text-muted">{{ number_format($summary['subgroups'] ?? 0) }} subgroups</small>
+                    </div>
+                </div>
+            </div>
 
-        <div class="card">
-            <div class="card-header">
-                <div class="row">
-                    <div class="col-md-3">
-                        <label>Class</label>
+            <div class="col-lg-3 col-md-6">
+                <div class="info-box shadow-sm">
+                    <span class="info-box-icon bg-success">
+                        <i class="fas fa-cubes"></i>
+                    </span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Total Quantity</span>
+                        <span class="info-box-number">{{ number_format($summary['quantity'] ?? 0) }}</span>
+                        <small class="text-muted">Across filtered classes</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="info-box shadow-sm">
+                    <span class="info-box-icon bg-warning">
+                        <i class="fas fa-wallet"></i>
+                    </span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Budget Amount</span>
+                        <span class="info-box-number">ZMW {{ number_format($summary['budget'] ?? 0, 2) }}</span>
+                        <small class="text-muted">{{ number_format($summary['annual_tags'] ?? 0) }} annual tag(s)</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <div class="info-box shadow-sm">
+                    <span class="info-box-icon bg-secondary">
+                        <i class="fas fa-filter"></i>
+                    </span>
+                    <div class="info-box-content">
+                        <span class="info-box-text">Current Scope</span>
+                        <span class="info-box-number">
+                            {{ $codeSubGroup ? 'Subgroup '.$codeSubGroup : ($codeGroup ? 'Group '.$codeGroup : 'All Groups') }}
+                        </span>
+                        <small class="text-muted">{{ number_format($summary['groups'] ?? 0) }} group(s) in view</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm">
+            <div class="card-header bg-white">
+                <div class="row align-items-end">
+                    <div class="col-lg-5 col-md-7">
+                        <label class="text-muted text-uppercase small mb-1">Search Class</label>
                         <div class="input-group">
                             <input wire:model.live.debounce.500ms="searchTerm"
                                    type="search"
                                    class="form-control"
-                                   placeholder="Search by Class "
-                            >
+                                   placeholder="Search by class description">
                             <div class="input-group-append">
                                 <span wire:loading
                                       wire:target="searchTerm"
                                       class="input-group-text">
                                     <i class="fas fa-1x fa-sync-alt fa-spin"></i>
                                 </span>
+                                <span wire:loading.remove
+                                      wire:target="searchTerm"
+                                      class="input-group-text">
+                                    <i class="fas fa-search"></i>
+                                </span>
                             </div>
                         </div>
-
                     </div>
 
+                    <div class="col-lg-7 col-md-5 mt-3 mt-md-0">
+                        <div class="text-md-right text-muted">
+                            Showing {{ $dataset->firstItem() ?? 0 }} to {{ $dataset->lastItem() ?? 0 }}
+                            of {{ number_format($dataset->total()) }} class record(s)
+                        </div>
+                    </div>
                 </div>
-
-
             </div>
 
-            <div class="card-body table-responsive p-0" style="height: 80vh;">
-                <table class="table table-head-fixed table-hover table-striped table-bordered">
+            <div class="card-body table-responsive p-0" style="height: 70vh;">
+                <table class="table table-head-fixed table-hover table-striped table-bordered mb-0">
                     <thead>
                     <tr class="text-nowrap text-uppercase">
                         <th>annual tag</th>
-
                         <th>group code</th>
                         <th>group description</th>
-
                         <th>subgroup code</th>
                         <th>subgroup description</th>
-
                         <th>class code</th>
                         <th>class description</th>
-
-                        <th>quantity</th>
+                        <th class="text-right">quantity</th>
                         <th>currency</th>
-                        <th>budget amount</th>
-
+                        <th class="text-right">budget amount</th>
                         <th class="text-center">Action</th>
                     </tr>
                     </thead>
@@ -99,63 +154,65 @@
                     @forelse($dataset as $item)
                         <tr class="text-left">
                             <td>
-                                {{$item->annual_tag ?? "----" }}
-                                ({{$item->version ?? "----" }})
+                                <span class="font-weight-bold">{{ $item->annual_tag ?? '----' }}</span>
+                                <span class="text-muted">({{ $item->version ?? '----' }})</span>
                             </td>
 
-                            <td>{{$item->code_group ?? "----" }}</td>
-                            <td>{{$item->code_group_description ?? "----" }}</td>
+                            <td>{{ $item->code_group ?? '----' }}</td>
+                            <td>{{ $item->code_group_description ?? '----' }}</td>
 
-                            <td>{{$item->code_subgroup ?? "----" }}</td>
-                            <td>{{$item->code_sub_group_description ?? "----" }}</td>
+                            <td>{{ $item->code_subgroup ?? '----' }}</td>
+                            <td>{{ $item->code_sub_group_description ?? '----' }}</td>
 
-                            <td>{{$item->code_class ?? "----" }}</td>
+                            <td>
+                                <span class="badge badge-light border">{{ $item->code_class ?? '----' }}</span>
+                            </td>
                             <td class="text-left">
-                                <a href="{{route('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index',[$item->code_group,$item->code_subgroup,$item->code_class])}}">
-                                    {{--                                <a href="{{route('corporate.class.codeClass.article.index',[$item->code_class])}}">--}}
-                                    {{$item->code_class_description ?? "----" }}
+                                <a class="font-weight-bold"
+                                   href="{{ route('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index', [$item->code_group, $item->code_subgroup, $item->code_class]) }}">
+                                    {{ $item->code_class_description ?? '----' }}
                                 </a>
                             </td>
 
-                            <td>{{$item->quantity ?? "----" }}</td>
-                            <td>{{$item->currency ?? "ZMW" }}</td>
-                            <td>{{number_format($item->budget_amount,2) ?? "----" }}</td>
+                            <td class="text-right">{{ is_numeric($item->quantity) ? number_format($item->quantity) : '----' }}</td>
+                            <td>{{ $item->currency ?? 'ZMW' }}</td>
+                            <td class="text-right">
+                                {{ is_numeric($item->budget_amount) ? number_format($item->budget_amount, 2) : '----' }}
+                            </td>
 
                             <td class="text-center">
-                                <div class="input-group-prepend">
+                                <div class="btn-group">
                                     <button type="button"
-                                            class="btn btn-outline-success dropdown-toggle"
-                                            data-toggle="dropdown">Action <span class="caret"></span>
+                                            class="btn btn-outline-success btn-sm dropdown-toggle"
+                                            data-toggle="dropdown">
+                                        Action <span class="caret"></span>
                                     </button>
-                                    <div class="dropdown-menu">
-
+                                    <div class="dropdown-menu dropdown-menu-right">
                                         <a class="dropdown-item"
-                                           href="{{route('corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index',[$item->code_group,$item->code_subgroup,$item->code_class])}}">
-                                            {{--                                           href="{{route('corporate.class.codeClass.article.index',[$item->code_class])}}">--}}
-                                            View Articles
+                                           href="{{ route('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index', [$item->code_group, $item->code_subgroup, $item->code_class]) }}">
+                                            <i class="fas fa-list-ul mr-2"></i> View Articles
                                         </a>
-
-
                                     </div>
                                 </div>
                             </td>
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="100%" class="text-center text-red"><strong>No data found</strong></td>
+                            <td colspan="100%" class="text-center text-muted py-5">
+                                <i class="fas fa-search d-block mb-2"></i>
+                                <strong>No class records found</strong>
+                            </td>
                         </tr>
                     @endforelse
                     </tbody>
                 </table>
             </div>
-            <!-- /.card-body -->
 
-            @if($dataset instanceof \Illuminate\Pagination\LengthAwarePaginator )
-                <div class="card-footer">
+            @if($dataset instanceof \Illuminate\Pagination\LengthAwarePaginator)
+                <div class="card-footer bg-white">
                     {{ $dataset->links() }}
                 </div>
             @endif
         </div>
-        <!-- /.card -->
     </div>
 </div>
