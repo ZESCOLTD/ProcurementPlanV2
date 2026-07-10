@@ -102,21 +102,21 @@
         <div class="card shadow-sm">
             <div class="card-header bg-white">
                 <div class="row align-items-end">
-                    <div class="col-lg-5 col-md-7">
-                        <label class="text-muted text-uppercase small mb-1">Search Class</label>
+                    <div class="col-lg-3 col-md-6">
+                        <label class="text-muted text-uppercase small mb-1">Group Description</label>
                         <div class="input-group">
-                            <input wire:model.live.debounce.500ms="searchTerm"
+                            <input wire:model.live.debounce.500ms="groupDescription"
                                    type="search"
                                    class="form-control"
-                                   placeholder="Search by class description">
+                                   placeholder="Filter by group">
                             <div class="input-group-append">
                                 <span wire:loading
-                                      wire:target="searchTerm"
+                                      wire:target="groupDescription"
                                       class="input-group-text">
                                     <i class="fas fa-1x fa-sync-alt fa-spin"></i>
                                 </span>
                                 <span wire:loading.remove
-                                      wire:target="searchTerm"
+                                      wire:target="groupDescription"
                                       class="input-group-text">
                                     <i class="fas fa-search"></i>
                                 </span>
@@ -124,7 +124,51 @@
                         </div>
                     </div>
 
-                    <div class="col-lg-7 col-md-5 mt-3 mt-md-0">
+                    <div class="col-lg-3 col-md-6 mt-3 mt-md-0">
+                        <label class="text-muted text-uppercase small mb-1">Subgroup Description</label>
+                        <div class="input-group">
+                            <input wire:model.live.debounce.500ms="subGroupDescription"
+                                   type="search"
+                                   class="form-control"
+                                   placeholder="Filter by subgroup">
+                            <div class="input-group-append">
+                                <span wire:loading
+                                      wire:target="subGroupDescription"
+                                      class="input-group-text">
+                                    <i class="fas fa-1x fa-sync-alt fa-spin"></i>
+                                </span>
+                                <span wire:loading.remove
+                                      wire:target="subGroupDescription"
+                                      class="input-group-text">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6 mt-3 mt-lg-0">
+                        <label class="text-muted text-uppercase small mb-1">Class Description</label>
+                        <div class="input-group">
+                            <input wire:model.live.debounce.500ms="classDescription"
+                                   type="search"
+                                   class="form-control"
+                                   placeholder="Filter by class">
+                            <div class="input-group-append">
+                                <span wire:loading
+                                      wire:target="classDescription"
+                                      class="input-group-text">
+                                    <i class="fas fa-1x fa-sync-alt fa-spin"></i>
+                                </span>
+                                <span wire:loading.remove
+                                      wire:target="classDescription"
+                                      class="input-group-text">
+                                    <i class="fas fa-search"></i>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-lg-3 col-md-6 mt-3 mt-lg-0">
                         <div class="text-md-right text-muted">
                             Showing {{ $dataset->firstItem() ?? 0 }} to {{ $dataset->lastItem() ?? 0 }}
                             of {{ number_format($dataset->total()) }} class record(s)

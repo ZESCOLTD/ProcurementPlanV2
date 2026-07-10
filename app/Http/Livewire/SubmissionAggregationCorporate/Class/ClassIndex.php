@@ -12,6 +12,9 @@ class ClassIndex extends Component
     use WithPagination;
 
     public $searchTerm;
+    public $groupDescription;
+    public $subGroupDescription;
+    public $classDescription;
 
     public $codeGroup;
     public $codeSubGroup;
@@ -19,12 +22,18 @@ class ClassIndex extends Component
     protected $paginationTheme = 'bootstrap';
 
     protected $queryString = [
-        'searchTerm' => ['except' => '']
+        'searchTerm' => ['except' => ''],
+        'groupDescription' => ['except' => ''],
+        'subGroupDescription' => ['except' => ''],
+        'classDescription' => ['except' => ''],
     ];
 
     public function mount($codeGroup = null,$codeSubGroup = null)
     {
         $this->searchTerm = null;
+        $this->groupDescription = null;
+        $this->subGroupDescription = null;
+        $this->classDescription = null;
         $this->codeGroup = $codeGroup ?? null;
         $this->codeSubGroup = $codeSubGroup ?? null;
     }
@@ -34,8 +43,25 @@ class ClassIndex extends Component
         $this->resetPage();
     }
 
+    public function updatingGroupDescription()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingSubGroupDescription()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingClassDescription()
+    {
+        $this->resetPage();
+    }
+
     public function render()
     {
+        $classDescription = $this->classDescription ?: $this->searchTerm;
+
         $query = SubmissionAggregationCorporateClass::query()
             ->when($this->codeGroup, function ($query) {
                 return $query
@@ -45,9 +71,17 @@ class ClassIndex extends Component
                 return $query
                     ->where('code_subgroup', trim($this->codeSubGroup));
             })
-            ->when($this->searchTerm, function ($query) {
+            ->when($this->groupDescription, function ($query) {
                 return $query
-                    ->where(DB::raw("LOWER(code_class_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%");
+                    ->where(DB::raw("LOWER(code_group_description)"), "LIKE", "%" . strtolower(trim($this->groupDescription)) . "%");
+            })
+            ->when($this->subGroupDescription, function ($query) {
+                return $query
+                    ->where(DB::raw("LOWER(code_sub_group_description)"), "LIKE", "%" . strtolower(trim($this->subGroupDescription)) . "%");
+            })
+            ->when($classDescription, function ($query) use ($classDescription) {
+                return $query
+                    ->where(DB::raw("LOWER(code_class_description)"), "LIKE", "%" . strtolower(trim($classDescription)) . "%");
             });
 
         $summary = [
