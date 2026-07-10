@@ -212,10 +212,11 @@
                                 <span class="badge badge-light border">{{ $item->code_class ?? '----' }}</span>
                             </td>
                             <td class="text-left">
-                                <a class="font-weight-bold"
-                                   href="{{ route('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index', [$item->code_group, $item->code_subgroup, $item->code_class]) }}">
+                                <button type="button"
+                                        class="btn btn-link font-weight-bold p-0 text-left"
+                                        wire:click="showArticles(@js($item->code_group), @js($item->code_subgroup), @js($item->code_class), @js($item->code_class_description))">
                                     {{ $item->code_class_description ?? '----' }}
-                                </a>
+                                </button>
                             </td>
 
                             <td class="text-right">{{ is_numeric($item->quantity) ? number_format($item->quantity) : '----' }}</td>
@@ -225,19 +226,18 @@
                             </td>
 
                             <td class="text-center">
-                                <div class="btn-group">
-                                    <button type="button"
-                                            class="btn btn-outline-success btn-sm dropdown-toggle"
-                                            data-toggle="dropdown">
-                                        Action <span class="caret"></span>
-                                    </button>
-                                    <div class="dropdown-menu dropdown-menu-right">
-                                        <a class="dropdown-item"
-                                           href="{{ route('submission.corporate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.index', [$item->code_group, $item->code_subgroup, $item->code_class]) }}">
-                                            <i class="fas fa-list-ul mr-2"></i> View Articles
-                                        </a>
-                                    </div>
-                                </div>
+                                <button type="button"
+                                        class="btn btn-outline-success btn-sm"
+                                        wire:click="showArticles(@js($item->code_group), @js($item->code_subgroup), @js($item->code_class), @js($item->code_class_description))"
+                                        wire:loading.attr="disabled"
+                                        wire:target="showArticles">
+                                    <i class="fas fa-list-ul mr-1"></i>
+                                    View Articles
+                                    <span wire:loading
+                                          wire:target="showArticles">
+                                        <i class="fas fa-1x fa-sync-alt fa-spin ml-1"></i>
+                                    </span>
+                                </button>
                             </td>
                         </tr>
                     @empty
@@ -258,5 +258,120 @@
                 </div>
             @endif
         </div>
+
+        <div wire:ignore.self
+             class="modal fade"
+             id="classArticlesModal"
+             tabindex="-1"
+             role="dialog"
+             aria-labelledby="classArticlesModalLabel"
+             aria-hidden="true">
+            <div class="modal-dialog modal-xl modal-dialog-scrollable" role="document">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <div>
+                            <h5 class="modal-title" id="classArticlesModalLabel">
+                                Articles for Class {{ $selectedClass['code_class'] ?? '----' }}
+                            </h5>
+                            <small class="text-muted">
+                                {{ $selectedClass['code_class_description'] ?? 'No class selected' }}
+                            </small>
+                        </div>
+                        <button type="button"
+                                class="close"
+                                data-dismiss="modal"
+                                aria-label="Close">
+                            <span aria-hidden="true">&times;</span>
+                        </button>
+                    </div>
+
+                    <div class="modal-body p-0">
+                        <div class="px-3 pt-3">
+                            <div class="row">
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded p-2 h-100">
+                                        <span class="text-muted text-uppercase small d-block">Articles</span>
+                                        <strong>{{ number_format($selectedClassArticleSummary['articles'] ?? 0) }}</strong>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded p-2 h-100">
+                                        <span class="text-muted text-uppercase small d-block">Total Quantity</span>
+                                        <strong>{{ number_format($selectedClassArticleSummary['quantity'] ?? 0) }}</strong>
+                                    </div>
+                                </div>
+                                <div class="col-md-4 mb-3">
+                                    <div class="border rounded p-2 h-100">
+                                        <span class="text-muted text-uppercase small d-block">Budget Amount</span>
+                                        <strong>ZMW {{ number_format($selectedClassArticleSummary['budget'] ?? 0, 2) }}</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="table-responsive" style="max-height: 60vh;">
+                            <table class="table table-head-fixed table-hover table-striped table-bordered mb-0">
+                                <thead>
+                                <tr class="text-nowrap text-uppercase">
+                                    <th>annual tag</th>
+                                    <th>article code</th>
+                                    <th>article description</th>
+                                    <th>unit</th>
+                                    <th class="text-right">quantity</th>
+                                    <th>currency</th>
+                                    <th class="text-right">budget amount</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                @forelse($selectedClassArticles as $article)
+                                    <tr>
+                                        <td>
+                                            <span class="font-weight-bold">{{ $article['annual_tag'] ?? '----' }}</span>
+                                            <span class="text-muted">({{ $article['version'] ?? '----' }})</span>
+                                        </td>
+                                        <td>
+                                            <span class="badge badge-light border">{{ $article['article_code'] ?? '----' }}</span>
+                                        </td>
+                                        <td class="font-weight-bold">{{ $article['article_description'] ?? '----' }}</td>
+                                        <td>{{ $article['unit_of_measure'] ?? '----' }}</td>
+                                        <td class="text-right">
+                                            {{ is_numeric($article['quantity'] ?? null) ? number_format($article['quantity']) : '----' }}
+                                        </td>
+                                        <td>ZMW</td>
+                                        <td class="text-right">
+                                            {{ is_numeric($article['budget_amount'] ?? null) ? number_format($article['budget_amount'], 2) : '----' }}
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr>
+                                        <td colspan="100%" class="text-center text-muted py-5">
+                                            <i class="fas fa-search d-block mb-2"></i>
+                                            <strong>No article records found for this class</strong>
+                                        </td>
+                                    </tr>
+                                @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button"
+                                class="btn btn-outline-secondary"
+                                data-dismiss="modal">
+                            Close
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @script
+        <script>
+            $wire.on('show-class-articles-modal', function () {
+                $('#classArticlesModal').modal('show');
+            });
+        </script>
+        @endscript
     </div>
 </div>
