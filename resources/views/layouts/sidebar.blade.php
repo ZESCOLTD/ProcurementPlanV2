@@ -294,7 +294,7 @@
                     </li>
                 @endif
 
-                @if(Auth::user()->man_no == 76285)
+{{--                @if(Auth::user()->man_no == 76285)--}}
                 <li class="nav-header text-bold">Submissions</li>
 
                     <li class="nav-item">
@@ -334,7 +334,7 @@
 
                         </ul>
                     </li>
-                @endif
+{{--                @endif--}}
 
 
                 <li class="nav-header text-bold">Schedule</li>
