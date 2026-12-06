@@ -61,7 +61,7 @@ class ImportJob implements ShouldQueue
         try {
             $run->update(['status' => 'running', 'started_at' => now()]);
 
-            $import = new SubmissionImport();
+            $import = new SubmissionImport($run->getKey());
 
             // Import
             $import->import($fullPath, null, \Maatwebsite\Excel\Excel::XLSX);

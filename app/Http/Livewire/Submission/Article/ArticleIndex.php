@@ -2,9 +2,11 @@
 
 namespace App\Http\Livewire\Submission\Article;
 
+use App\Exports\SubmissionArticleExport;
 use App\Jobs\ImportJob;
 use App\Models\ImportRun;
 use App\Models\Submission;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -12,6 +14,7 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
+use Maatwebsite\Excel\Facades\Excel;
 
 class ArticleIndex extends Component
 {
@@ -52,6 +55,22 @@ class ArticleIndex extends Component
         $this->resetPage();
     }
 
+    public function updatingSearchTermBusinessUnit()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingSearchTermCostUnit()
+    {
+        $this->resetPage();
+    }
+
+    public function clearFilters()
+    {
+        $this->reset('searchTerm', 'searchTermBusinessUnit', 'searchTermCostUnit');
+        $this->resetPage();
+    }
+
     public function mount($codeGroup = null, $codeSubGroup = null, $codeClass = null)
     {
         $this->searchTerm = null;
@@ -64,7 +83,27 @@ class ArticleIndex extends Component
     }
     public function render()
     {
-        $query = Submission::query()
+        $query = $this->filteredArticles();
+        $dataset = $query->clone()->orderBy('id')->paginate();
+        $budgetTotal = $query->sum('budget_amount');
+        $hasSearchFilters = filled($this->searchTerm)
+            || filled($this->searchTermBusinessUnit)
+            || filled($this->searchTermCostUnit);
+
+        return view('livewire.submission.article.article-index', compact('dataset', 'budgetTotal', 'hasSearchFilters'));
+    }
+
+    public function download()
+    {
+        return Excel::download(
+            new SubmissionArticleExport($this->filteredArticles()->orderBy('id')),
+            'submission-articles.xlsx'
+        );
+    }
+
+    private function filteredArticles(): Builder
+    {
+        return Submission::query()
             ->whereNotNull('article_code')
 //            ->where('annual_tag', session()->get('current_budget'))
 //            ->where('version', session()->get('version'))
@@ -80,29 +119,24 @@ class ArticleIndex extends Component
                 return $query
                     ->where('code_class', $this->codeClass);
             })
-            ->when($this->searchTerm, function ($query) {
+            ->when(filled($this->searchTerm), function ($query) {
                 return $query
                     ->where(DB::raw("LOWER(article_code)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
 //                    ->orWhere(DB::raw("LOWER(article_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
                     ;
             })
-            ->when($this->searchTermBusinessUnit, function ($query) {
+            ->when(filled($this->searchTermBusinessUnit), function ($query) {
                 return $query
                     ->where(DB::raw("LOWER(bu_code)"), "LIKE", "%" . strtolower(trim($this->searchTermBusinessUnit)) . "%")
 //                    ->orWhere(DB::raw("LOWER(bu_name)"), "LIKE", "%" . strtolower(trim($this->searchTermBusinessUnit)) . "%")
                     ;
             })
-            ->when($this->searchTermCostUnit, function ($query) {
+            ->when(filled($this->searchTermCostUnit), function ($query) {
                 return $query
                     ->where(DB::raw("LOWER(cc_code)"), "LIKE", "%" . strtolower(trim($this->searchTermCostUnit)) . "%")
 //                    ->orWhere(DB::raw("LOWER(cc_name)"), "LIKE", "%" . strtolower(trim($this->searchTermCostUnit)) . "%")
                     ;
             });
-
-        $dataset = $query->clone()->paginate();
-        $datasetStats = $query->clone();
-
-        return view('livewire.submission.article.article-index',compact('dataset','datasetStats') );
     }
 
 //    public function import()

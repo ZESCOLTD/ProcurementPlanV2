@@ -45,12 +45,9 @@ class SubmissionImport implements
     public int $successRows = 0;
     private int $chunkAttempted = 0;
     private int $chunkSucceeded = 0;
-    private readonly int $importRunId;
-    private readonly int $headingRowOffset; // 1 if headings are row 1
 
-    public function __construct()
+    public function __construct(private readonly ?int $importRunId = null)
     {
-        $this->headingRowOffset = 1;
     }
 
     /**
@@ -429,33 +426,20 @@ class SubmissionImport implements
     public function registerEvents(): array
     {
         return [
-            AfterChunk::class => function (AfterChunk $event) {
-                // AfterChunk fires after each chunk is processed
-                ImportRun::where('id', $this->importRunId)->update([
-                    'processed_rows' => DB::raw('processed_rows + ' . (int)$this->chunkAttempted),
-                    'success_rows' => DB::raw('success_rows + ' . (int)$this->chunkSucceeded),
-                ]);
-
-                $this->chunkAttempted = 0;
-                $this->chunkSucceeded = 0;
-            },
+            AfterChunk::class => [$this, 'onChunkComplete'],
         ];
     }
 
 
-    /**
-     * Called by Laravel Excel after each chunk is read.
-     * This hook is the key for progress updates.
-     */
     public function onChunkComplete(): void
     {
-        // Persist progress deltas
-        ImportRun::where('id', $this->importRunId)->update([
-            'processed_rows' => DB::raw('processed_rows + ' . (int)$this->chunkAttempted),
-            'success_rows' => DB::raw('success_rows + ' . (int)$this->chunkSucceeded),
-        ]);
+        if ($this->importRunId !== null) {
+            ImportRun::whereKey($this->importRunId)->update([
+                'processed_rows' => DB::raw('processed_rows + ' . $this->chunkAttempted),
+                'success_rows' => DB::raw('success_rows + ' . $this->chunkSucceeded),
+            ]);
+        }
 
-        // reset chunk counters
         $this->chunkAttempted = 0;
         $this->chunkSucceeded = 0;
     }

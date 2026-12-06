@@ -51,6 +51,7 @@ return [
         'host'           => env('DB_HOST_BUDGET_SYSTEM', ''),
         'port'           => env('DB_PORT_BUDGET_SYSTEM', '1521'),
         'database'       => env('DB_DATABASE_BUDGET_SYSTEM', ''),
+        'service_name'   => env('DB_SERVICE_NAME_BUDGET_SYSTEM', 'isdprod.zescocorp.zescoad.zesco.co.zm'),
         'username'       => env('DB_USERNAME_BUDGET_SYSTEM', ''),
         'password'       => env('DB_PASSWORD_BUDGET_SYSTEM', ''),
         'charset'        => env('DB_CHARSET', 'AL32UTF8'),

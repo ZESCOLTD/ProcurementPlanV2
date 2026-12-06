@@ -30,6 +30,22 @@ class AccountIndex extends Component
         $this->resetPage();
     }
 
+    public function updatingSearchTermBusinessUnit()
+    {
+        $this->resetPage();
+    }
+
+    public function updatingSearchTermCostUnit()
+    {
+        $this->resetPage();
+    }
+
+    public function clearFilters()
+    {
+        $this->reset('searchTerm', 'searchTermBusinessUnit', 'searchTermCostUnit');
+        $this->resetPage();
+    }
+
     public function mount()
     {
         $this->searchTerm = null;
@@ -56,28 +72,31 @@ class AccountIndex extends Component
 //                return $query
 //                    ->where('code_class', $this->codeClass);
 //            })
-            ->when($this->searchTerm, function ($query) {
+            ->when(filled($this->searchTerm), function ($query) {
                 return $query
                     ->where(DB::raw("LOWER(account_code)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
 //                    ->orWhere(DB::raw("LOWER(article_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
                     ;
             })
-            ->when($this->searchTermBusinessUnit, function ($query) {
+            ->when(filled($this->searchTermBusinessUnit), function ($query) {
                 return $query
                     ->where(DB::raw("LOWER(bu_code)"), "LIKE", "%" . strtolower(trim($this->searchTermBusinessUnit)) . "%")
 //                    ->orWhere(DB::raw("LOWER(bu_name)"), "LIKE", "%" . strtolower(trim($this->searchTermBusinessUnit)) . "%")
                     ;
             })
-            ->when($this->searchTermCostUnit, function ($query) {
+            ->when(filled($this->searchTermCostUnit), function ($query) {
                 return $query
                     ->where(DB::raw("LOWER(cc_code)"), "LIKE", "%" . strtolower(trim($this->searchTermCostUnit)) . "%")
 //                    ->orWhere(DB::raw("LOWER(cc_name)"), "LIKE", "%" . strtolower(trim($this->searchTermCostUnit)) . "%")
                     ;
             });
 
-        $dataset = $query->clone()->paginate();
-        $datasetStats = $query->clone();
+        $dataset = $query->clone()->orderBy('id')->paginate();
+        $budgetTotal = $query->sum('budget_amount');
+        $hasSearchFilters = filled($this->searchTerm)
+            || filled($this->searchTermBusinessUnit)
+            || filled($this->searchTermCostUnit);
 
-        return view('livewire.submission.account.account-index',compact('dataset','datasetStats'));
+        return view('livewire.submission.account.account-index', compact('dataset', 'budgetTotal', 'hasSearchFilters'));
     }
 }

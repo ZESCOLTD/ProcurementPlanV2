@@ -1,48 +1,42 @@
-<div class="row">
-    <div class="col-md-12">
-
-        @if ($message = Session::get('message'))
-            <div class="alert alert-success alert-block">
-                <button type="button" class="close" data-dismiss="alert">×</button>
-                <p>{{ $message }}</p>
-            </div>
-        @endif
-
-        <div class="col-md-12">
-            <div class="row">
-                <div class="col-md-3 col-sm-6 col-12">
-                    <div class="info-box shadow-none">
-                        <span class="info-box-icon bg-info"><i class="fas fa-money-bill"></i></span>
-
-                        <div class="info-box-content">
-                            <span class="info-box-text">Total Amount </span>
-                            <span class="info-box-number">{{ number_format($datasetStats->sum('budget_amount'))}}</span>
-                        </div>
-                        <!-- /.info-box-content -->
-                    </div>
-                    <!-- /.info-box -->
-                </div>
-                <!-- /.col -->
-                <div class="col-md-3 col-sm-6 col-12">
-                    <div class="info-box shadow-sm">
-                        <span class="info-box-icon bg-success"><i class="fas fa-calculator"></i></span>
-
-                        <div class="info-box-content">
-                            <span class="info-box-text">Number of items</span>
-                            <span class="info-box-number">{{ number_format($datasetStats->count())}}</span>
-                        </div>
-                        <!-- /.info-box-content -->
-                    </div>
-                    <!-- /.info-box -->
-                </div>
-                <!-- /.col -->
-
-            </div>
+<div>
+    @if ($message = Session::get('message'))
+        <div class="alert alert-success alert-dismissible" role="status">
+            {{ $message }}
+            <button type="button" class="close" data-dismiss="alert" aria-label="Dismiss message">
+                <span aria-hidden="true">&times;</span>
+            </button>
         </div>
+    @endif
 
+    <x-submission-index kind="article" title="Articles" code-label="Article code"
+                        :dataset="$dataset" :budget-total="$budgetTotal" :has-search-filters="$hasSearchFilters"
+                        :classification="['Group' => $codeGroup, 'Subgroup' => $codeSubGroup, 'Class' => $codeClass]">
+        <x-slot:actions>
+            <button type="button" class="btn btn-outline-secondary mr-2 mb-2"
+                    wire:click="download" wire:loading.attr="disabled" wire:target="download">
+                <i class="fas fa-file-export mr-1" wire:loading.remove wire:target="download" aria-hidden="true"></i>
+                <span wire:loading.remove wire:target="download">Export Excel</span>
+                <span wire:loading wire:target="download">Exporting…</span>
+            </button>
 
+            <div class="dropdown mr-2 mb-2">
+                <button type="button" class="btn btn-outline-secondary dropdown-toggle" id="article-import-menu"
+                        data-toggle="dropdown" aria-expanded="false">
+                    Import Excel
+                </button>
+                <div class="dropdown-menu dropdown-menu-right" aria-labelledby="article-import-menu">
+                    <a class="dropdown-item" href="{{ route('submission.article.upload.show') }}">Upload articles</a>
+                    <a class="dropdown-item" href="{{ route('submission.account.upload.show') }}">Upload accounts</a>
+                </div>
+            </div>
 
-        @if(Auth::user()->man_no == 76285 )
+            <a class="btn btn-success mb-2" href="{{ route('submission.article.create') }}">
+                <i class="fas fa-plus mr-1" aria-hidden="true"></i> Add article
+            </a>
+        </x-slot:actions>
+    </x-submission-index>
+
+        @if(false)
             <div class="card">
 
                 <div class="card-header d-flex justify-content-between align-items-center">
@@ -138,8 +132,6 @@
                     @endif
 
 
-
-
                     <form id="form" action="{{ route('submission.article.upload.import') }}"
                           method="POST"
                           enctype="multipart/form-data"
@@ -232,220 +224,4 @@
 
             </div>
         @endif
-
-            @if(Auth::user()->man_no == 76285 )
-                <div class="card">
-                    <!-- /.card-header -->
-                    <div class="card-body">
-
-                        <div class="float-left">
-                            <a class="btn btn-outline-success"
-                               wire:click="download"
-                            >
-                                    <span class="btn-label">
-                                        <i class="fa fa-file-export"></i>
-                                    </span> Excel Download
-
-                                <span
-                                    wire:loading
-                                    wire:target="download"
-                                >
-                                        <i class="fas fa-1x fa-sync-alt fa-spin"></i>
-                                    </span>
-                            </a>
-                        </div>
-
-
-                        <div class="input-group-prepend float-right">
-                            <button type="button"
-                                    class="btn btn-outline-success dropdown-toggle"
-                                    data-toggle="dropdown">Add <span class="caret"></span>
-                            </button>
-                            <div class="dropdown-menu">
-                                <a class="dropdown-item" href="{{ route('submission.article.upload.show') }}">Article Excel Upload</a>
-                                <a class="dropdown-item" href="{{ route('submission.account.upload.show') }}">Account Excel Upload</a>
-                                <a class="dropdown-item" href="{{ route('submission.article.create') }}">Add Article Item</a>
-
-                            </div>
-                        </div>
-
-                    </div>
-                    <!-- /.card-body -->
-
-                </div>
-            @endif
-
-
-
-        <div class="card">
-            <div class="card-header">
-                <div class="row">
-                    <div class="col-md-3">
-                        <label>Article</label>
-                        <div class="input-group">
-                            <input wire:model.live.debounce.500ms="searchTerm"
-                                   type="search"
-                                   class="form-control"
-                                   placeholder="Search by Article"
-                            >
-                            <div class="input-group-append">
-                               <span wire:loading
-                                     wire:target="searchTerm"
-                                     class="input-group-text">
-                                   <i class="fas fa-1x fa-sync-alt fa-spin"></i>
-                               </span>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="col-md-3">
-
-                        <label>Business Unit</label>
-                        <div class="input-group">
-                            <input wire:model.live.debounce.500ms="searchTermBusinessUnit"
-                                   type="search"
-                                   class="form-control"
-                            >
-                            <div class="input-group-append">
-                               <span wire:loading
-                                     wire:target="searchTermBusinessUnit"
-                                     class="input-group-text">
-                                   <i class="fas fa-1x fa-sync-alt fa-spin"></i>
-                               </span>
-                            </div>
-                        </div>
-
-                    </div>
-
-                    <div class="col-md-3">
-
-                        <label>Cost Unit</label>
-                        <div class="input-group">
-                            <input wire:model.live.debounce.500ms="searchTermCostUnit"
-                                   type="search"
-                                   class="form-control"
-                            >
-                            <div class="input-group-append">
-                               <span wire:loading
-                                     wire:target="searchTermCostUnit"
-                                     class="input-group-text">
-                                   <i class="fas fa-1x fa-sync-alt fa-spin"></i>
-                               </span>
-                            </div>
-                        </div>
-
-                    </div>
-                </div>
-
-
-            </div>
-
-            <div class="card-body table-responsive p-0" style="height: 80vh;">
-                <table class="table table-head-fixed table-hover table-striped table-bordered">
-                    <thead>
-                    <tr class="text-nowrap text-uppercase">
-                        <th>annual tag</th>
-                        <th>bu code</th>
-                        <th>bu name</th>
-                        <th>cc code</th>
-                        <th>cc name</th>
-
-                        <th>group code</th>
-                        <th>group description</th>
-
-                        <th>subgroup code</th>
-                        <th>subgroup description</th>
-
-                        <th>class code</th>
-                        <th>class description</th>
-
-                        <th>article code</th>
-                        <th>article description</th>
-                        <th>procurement description</th>
-
-                        <th>quantity</th>
-                        <th>unit cost</th>
-                        <th>budget amount</th>
-
-                        <th>tender advertised at</th>
-                        <th>contract execution at</th>
-                        <th>contract completion at</th>
-                        <th>contract duration</th>
-
-                        <th class="text-center">Action</th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                    @forelse($dataset as $item)
-                        <tr class="text-left">
-                            <td>
-                                {{$item->annual_tag ?? "----" }}
-                                ({{$item->version ?? "----" }})
-                            </td>
-                            <td>{{$item->bu_code ?? "----" }}</td>
-                            <td>{{$item->bu_name ?? "----" }}</td>
-                            <td>{{$item->cc_code ?? "----" }}</td>
-                            <td>{{$item->cc_name ?? "----" }}</td>
-
-                            <td>{{$item->code_group ?? "----" }}</td>
-                            <td>{{$item->code_group_description ?? "----" }}</td>
-
-                            <td>{{$item->code_subgroup ?? "----" }}</td>
-                            <td>{{$item->code_sub_group_description ?? "----" }}</td>
-
-                            <td>{{$item->code_class ?? "----" }}</td>
-                            <td>{{$item->code_class_description ?? "----" }}</td>
-
-                            <td>{{$item->article_code ?? "----" }}</td>
-                            <td>
-                                {{$item->article_description ?? "----" }}
-                            </td>
-                            <td>
-                                {{$item->procurement_description ?? "----" }}
-                            </td>
-
-                            <td>{{$item->quantity ?? "----" }}</td>
-                            <td class="text-nowrap"> ZMW {{number_format($item->unit_cost,2) ?? "----" }}</td>
-                            <td class="text-nowrap"> ZMW{{number_format($item->budget_amount,2) ?? "----" }}</td>
-
-                            <td class="text-nowrap">{{!is_null($item->tender_advertised_at) ?  date("d M Y", strtotime($item->tender_advertised_at)) : " "}}</td>
-                            <td class="text-nowrap">{{!is_null($item->contract_execution_at) ?  date("d M Y", strtotime($item->contract_execution_at)) : " "}}</td>
-                            <td class="text-nowrap">{{!is_null($item->contract_completion_at) ?  date("d M Y", strtotime($item->contract_completion_at)) : " "}}</td>
-                            <td>{{$item->contract_duration ?? "----" }}</td>
-
-                            {{--                            <td class="text-center">--}}
-                            {{--                                <div class="input-group-prepend">--}}
-                            {{--                                    <button type="button"--}}
-                            {{--                                            class="btn btn-outline-success dropdown-toggle"--}}
-                            {{--                                            data-toggle="dropdown">Action <span class="caret"></span>--}}
-                            {{--                                    </button>--}}
-                            {{--                                    <div class="dropdown-menu">--}}
-
-                            {{--                                        <a class="dropdown-item"--}}
-                            {{--                                           href="{{route('submission.article.edit',$item)}}">--}}
-                            {{--                                            Edit--}}
-                            {{--                                        </a>--}}
-                            {{--                                    </div>--}}
-                            {{--                                </div>--}}
-                            {{--                            </td>--}}
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="100%" class="text-center text-red"><strong>No data found</strong></td>
-                        </tr>
-                    @endforelse
-                    </tbody>
-                </table>
-            </div>
-            <!-- /.card-body -->
-
-            @if($dataset instanceof \Illuminate\Pagination\LengthAwarePaginator )
-                <div class="card-footer">
-                    {{ $dataset->links() }}
-                </div>
-            @endif
-        </div>
-        <!-- /.card -->
-    </div>
 </div>
