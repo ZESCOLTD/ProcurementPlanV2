@@ -9,6 +9,6 @@ class OrganogramMappingView extends Model
 {
     use HasFactory;
 
-//    protected $connection = 'budget_system';
+    protected $connection = 'oracle_phris';
     protected $table  = 'organogram_mapping_view';
 }
