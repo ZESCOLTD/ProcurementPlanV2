@@ -41,11 +41,11 @@ class SubmissionAccountBasedImport implements ToModel,
     public function model(array $row)
     {
 
-        $foundAccount = OpexTransaction::
-        when(trim($row['account_code']), function ($query, $value) {
-            return $query->where('account_code', trim($value));
-        })
-            ->first();
+//        $foundAccount = OpexTransaction::
+//        when(trim($row['account_code']), function ($query, $value) {
+//            return $query->where('account_code', trim($value));
+//        })
+//            ->first();
 
 //        $expense = trim($row['expense_type']);
 //        $foundExpenseType = ExpenseType::select('id', 'name')
