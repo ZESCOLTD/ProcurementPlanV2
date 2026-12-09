@@ -216,7 +216,8 @@ class SubmissionAccountBasedImport implements ToModel,
         return [
             '*.procurement_description' => ['required', 'string'],
 //            '*.procurement_description' => ['required','string','unique:procurement_plans,procurement_description'],
-            '*.account_code' => ['required', 'string', 'exists:account_codes,account_code',
+//            '*.account_code' => ['required', 'string', 'exists:account_codes,account_code',
+            '*.account_code' => ['required', 'string',
                 function ($attribute, $value, $fail) {
                     // $attribute looks like "3.article_code"
                     $index = (int)explode('.', $attribute)[0];
