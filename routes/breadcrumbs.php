@@ -323,6 +323,10 @@ Breadcrumbs::for('schedule.account.edit', function ($trail, \App\Models\Schedule
 
 
 
+Breadcrumbs::for('submission.all.index', function ($trail) {
+    $trail->push('All Submissions', route('submission.all.index'));
+});
+
 Breadcrumbs::for('submission.article.index', function ($trail) {
     $trail->push('Submission Article', route('submission.article.index'));
 });

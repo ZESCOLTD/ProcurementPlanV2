@@ -20,6 +20,7 @@ class SubmissionListExport extends StringValueBinder implements FromQuery, WithC
         'article' => ['Article code' => 'article_code', 'Article description' => 'article_description'],
         'account' => ['Account code' => 'account_code'],
         'project' => ['Project code' => 'project_code'],
+        'all' => ['Type' => '__type', 'Article code' => 'article_code', 'Article description' => 'article_description', 'Account code' => 'account_code', 'Project code' => 'project_code'],
     ];
 
     private const CLASSIFICATION = [
@@ -56,7 +57,7 @@ class SubmissionListExport extends StringValueBinder implements FromQuery, WithC
                 'Annual tag' => 'annual_tag',
                 'Version' => 'version',
             ],
-            $kind === 'article' ? self::CLASSIFICATION : [],
+            in_array($kind, ['article', 'all'], true) ? self::CLASSIFICATION : [],
             [
                 'Tender advertised' => 'tender_advertised_at',
                 'Contract execution' => 'contract_execution_at',
@@ -86,6 +87,20 @@ class SubmissionListExport extends StringValueBinder implements FromQuery, WithC
         $row = [];
 
         foreach ($this->columns as $column) {
+            if ($column === '__type') {
+                $type = 'Project';
+
+                if (filled($item->getRawOriginal('article_code'))) {
+                    $type = 'Article';
+                } elseif (filled($item->getRawOriginal('account_code'))) {
+                    $type = 'Account';
+                }
+
+                $row[] = $type;
+
+                continue;
+            }
+
             $value = $item->getRawOriginal($column);
 
             if ($value !== null && in_array($column, self::NUMBERS, true)) {

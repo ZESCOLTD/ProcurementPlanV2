@@ -39,6 +39,8 @@
             </a>
             <div class="dropdown-menu" aria-labelledby="submissions-menu">
                 <h6 class="dropdown-header">View</h6>
+                <a class="dropdown-item {{ Route::is('submission.all.index') ? 'active' : '' }}"
+                   href="{{ route('submission.all.index') }}">All submissions</a>
                 <a class="dropdown-item {{ Route::is('submission.article.index') ? 'active' : '' }}"
                    href="{{ route('submission.article.index') }}">Articles</a>
                 <a class="dropdown-item {{ Route::is('submission.account.index') ? 'active' : '' }}"

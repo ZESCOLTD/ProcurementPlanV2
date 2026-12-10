@@ -2,19 +2,24 @@
     'kind', 'title', 'codeLabel', 'dataset', 'budgetTotal', 'hasSearchFilters',
     'filterCounts' => [], 'filtersTooLong' => false,
     'classification' => [], 'editRoute' => null, 'uploadRoute' => null, 'templateRoute' => null,
+    'types' => [],
 ])
 
 @php
-    $codeAttribute = $kind . '_code';
+    // kind "all" is the combined list: each row is an article, account or project and says which.
+    $isAll = $kind === 'all';
+    $rowKindOf = fn ($item) => filled($item->article_code) ? 'article' : (filled($item->account_code) ? 'account' : 'project');
+    $typeBadges = ['article' => 'badge-primary', 'account' => 'badge-info', 'project' => 'badge-warning'];
     $activeClassification = array_filter($classification, 'filled');
-    $resultUpdates = 'searchTerm, searchTermBusinessUnit, searchTermCostUnit, searchTermStaff, clearFilters, filterByStaff, gotoPage, nextPage, previousPage';
+    $resultUpdates = 'searchTerm, searchTermBusinessUnit, searchTermCostUnit, searchTermStaff, searchType, clearFilters, filterByStaff, gotoPage, nextPage, previousPage';
+    $columnCount = 5 + ($editRoute ? 1 : 0) + ($isAll ? 1 : 0);
 @endphp
 
 <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
     <div class="mr-3 mb-2">
         <h2 class="h4 font-weight-bold mb-2">{{ $title }}</h2>
         <nav class="nav nav-pills" aria-label="Submission lists">
-            @foreach (['article' => 'Articles', 'account' => 'Accounts', 'project' => 'Projects'] as $list => $label)
+            @foreach (['all' => 'All', 'article' => 'Articles', 'account' => 'Accounts', 'project' => 'Projects'] as $list => $label)
                 <a class="nav-link py-1 px-3 mr-1 {{ $list === $kind ? 'active bg-success' : 'text-secondary' }}"
                    href="{{ route('submission.' . $list . '.index') }}"
                    @if ($list === $kind) aria-current="page" @endif>{{ $label }}</a>
@@ -50,7 +55,7 @@
     <div class="card-header bg-light pt-3 pb-2">
         <div class="row align-items-end">
             @foreach ([
-                'searchTerm' => [$codeLabel, 'e.g. ' . ($kind === 'article' ? 'A1001, A1002' : ($kind === 'account' ? '5100, 5200' : 'P-01, P-02'))],
+                'searchTerm' => [$codeLabel, 'e.g. ' . ($kind === 'all' ? 'A1001, 5100, P-01' : ($kind === 'article' ? 'A1001, A1002' : ($kind === 'account' ? '5100, 5200' : 'P-01, P-02')))],
                 'searchTermBusinessUnit' => ['Business unit code', 'e.g. 1409100, 1501400, 1501401'],
                 'searchTermCostUnit' => ['Cost unit code', 'e.g. 1409101, 1501402'],
                 'searchTermStaff' => ['Uploaded by (staff no.)', 'e.g. 76285, 80311'],
@@ -66,6 +71,18 @@
                     @endif
                 </div>
             @endforeach
+
+            @if ($isAll)
+                <div class="col-sm-6 col-lg-3 mb-2">
+                    <label class="mb-1" for="{{ $kind }}-filter-searchType">Type</label>
+                    <select id="{{ $kind }}-filter-searchType" class="form-control" wire:model.live="searchType">
+                        <option value="">All types</option>
+                        @foreach ($types as $type => $typeLabel)
+                            <option value="{{ $type }}">{{ $typeLabel }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            @endif
         </div>
 
         <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
@@ -96,6 +113,9 @@
         <table class="table table-head-fixed table-hover mb-0">
             <thead>
                 <tr class="text-nowrap">
+                    @if ($isAll)
+                        <th scope="col">Type</th>
+                    @endif
                     <th scope="col">{{ $codeLabel }}</th>
                     <th scope="col" class="text-wrap" style="min-width: 13rem; width: 38%;">Procurement description</th>
                     <th scope="col">Business unit</th>
@@ -108,10 +128,20 @@
             </thead>
             <tbody>
                 @forelse ($dataset as $item)
+                    @php
+                        $rowKind = $isAll ? $rowKindOf($item) : $kind;
+                        $rowCode = $item->{$rowKind . '_code'};
+                        $rowEditRoute = $editRoute && $isAll ? 'submission.' . $rowKind . '.edit' : $editRoute;
+                    @endphp
                     <tr wire:key="submission-{{ $kind }}-{{ $item->getKey() }}">
+                        @if ($isAll)
+                            <td class="align-middle">
+                                <span class="badge {{ $typeBadges[$rowKind] }}">{{ ucfirst($rowKind) }}</span>
+                            </td>
+                        @endif
                         <th scope="row" class="font-weight-normal">
-                            <span class="badge badge-light border">{{ $item->{$codeAttribute} }}</span>
-                            @if ($kind === 'article' && filled($item->article_description))
+                            <span class="badge badge-light border">{{ $rowCode }}</span>
+                            @if ($rowKind === 'article' && filled($item->article_description))
                                 <div class="small mt-1">{{ $item->article_description }}</div>
                             @endif
                             @if (filled($item->created_by_name) || filled($item->created_by_man_no))
@@ -131,7 +161,7 @@
                                         'Budget year' => filled($item->budget_year) ? $item->budget_year : null,
                                         'Annual tag' => $item->annual_tag,
                                         'Version' => $item->version,
-                                        ...($kind === 'article' ? [
+                                        ...($rowKind === 'article' ? [
                                             'Group' => implode(' · ', array_filter([$item->code_group, $item->code_group_description], 'filled')),
                                             'Subgroup' => implode(' · ', array_filter([$item->code_subgroup, $item->code_sub_group_description], 'filled')),
                                             'Class' => implode(' · ', array_filter([$item->code_class, $item->code_class_description], 'filled')),
@@ -163,19 +193,19 @@
                         </td>
                         @if ($editRoute)
                             <td class="text-right">
-                                <a class="btn btn-sm btn-outline-secondary" href="{{ route($editRoute, $item) }}"
-                                   aria-label="Edit {{ $kind }} {{ $item->{$codeAttribute} }}"><i class="fas fa-pen mr-1" aria-hidden="true"></i>Edit</a>
+                                <a class="btn btn-sm btn-outline-secondary" href="{{ route($rowEditRoute, $item) }}"
+                                   aria-label="Edit {{ $rowKind }} {{ $rowCode }}"><i class="fas fa-pen mr-1" aria-hidden="true"></i>Edit</a>
                             </td>
                         @endif
                     </tr>
                 @empty
                     <tr>
-                        <td colspan="{{ $editRoute ? 6 : 5 }}" class="text-center py-5">
+                        <td colspan="{{ $columnCount }}" class="text-center py-5">
                             <i class="fas fa-search text-muted mb-3" aria-hidden="true"></i>
                             <p class="font-weight-bold mb-0">
                                 {{ $hasSearchFilters || $activeClassification
                                     ? 'No items match these filters'
-                                    : 'No ' . strtolower($title) . ' have been submitted' }}
+                                    : ($isAll ? 'Nothing has been submitted yet' : 'No ' . strtolower($title) . ' have been submitted') }}
                             </p>
                             @if ($hasSearchFilters)
                                 <button type="button" class="btn btn-link btn-sm" wire:click="clearFilters">Clear filters</button>

@@ -8,6 +8,16 @@
             </div>
         @endif
 
+        <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
+            <h2 class="h4 font-weight-bold mb-2">Corporate aggregation: account codes</h2>
+            <button type="button" class="btn btn-outline-success mb-2"
+                    wire:click="download" wire:loading.attr="disabled" wire:target="download">
+                <i class="fas fa-file-export mr-1" wire:loading.remove wire:target="download" aria-hidden="true"></i>
+                <span wire:loading.remove wire:target="download">Export Excel</span>
+                <span wire:loading wire:target="download"><i class="fas fa-sync-alt fa-spin mr-1" aria-hidden="true"></i>Exporting…</span>
+            </button>
+        </div>
+
         <div class="col-md-12">
             <div class="row">
                 <div class="col-md-3 col-sm-6 col-12">
@@ -51,8 +61,8 @@
                         <div class="input-group">
                             <input wire:model.live.debounce.500ms="searchTerm"
                                    type="search"
-                                   class="form-control"
-                                   placeholder="Search by AccountCode Code"
+                                   class="form-control" autocomplete="off"
+                                   placeholder="e.g. 5100, 5200"
                             >
                             <div class="input-group-append">
                                 <span wire:loading
@@ -62,16 +72,20 @@
                                 </span>
                             </div>
                         </div>
+                        @if (($filterCounts['searchTerm'] ?? 0) > 1)
+                            <small class="text-success">{{ number_format($filterCounts['searchTerm']) }} values</small>
+                        @endif
 
                     </div>
 
                     <div class="col-md-3">
 
-                        <label>Business Unit</label>
+                        <label>Business Unit (code or name)</label>
                         <div class="input-group">
                             <input wire:model.live.debounce.500ms="searchTermBusinessUnit"
                                    type="search"
-                                   class="form-control"
+                                   class="form-control" autocomplete="off"
+                                   placeholder="e.g. 1409100, 1501400"
                             >
                             <div class="input-group-append">
                                 <span wire:loading
@@ -81,16 +95,20 @@
                                 </span>
                             </div>
                         </div>
+                        @if (($filterCounts['searchTermBusinessUnit'] ?? 0) > 1)
+                            <small class="text-success">{{ number_format($filterCounts['searchTermBusinessUnit']) }} values</small>
+                        @endif
 
                     </div>
 
                     <div class="col-md-3">
 
-                        <label>Cost Unit</label>
+                        <label>Cost Unit (code or name)</label>
                         <div class="input-group">
                             <input wire:model.live.debounce.500ms="searchTermCostUnit"
                                    type="search"
-                                   class="form-control"
+                                   class="form-control" autocomplete="off"
+                                   placeholder="e.g. 1409101, 1501402"
                             >
                             <div class="input-group-append">
                                 <span wire:loading
@@ -100,10 +118,23 @@
                                 </span>
                             </div>
                         </div>
+                        @if (($filterCounts['searchTermCostUnit'] ?? 0) > 1)
+                            <small class="text-success">{{ number_format($filterCounts['searchTermCostUnit']) }} values</small>
+                        @endif
 
+                    </div>
+
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="button" class="btn btn-outline-secondary" wire:click="clearFilters"
+                                @disabled(!$hasFilters)>Clear filters</button>
                     </div>
                 </div>
 
+                <div class="small text-muted mt-2">
+                    Type one value, or several separated by commas or spaces. Paste a column from Excel to filter by many.
+                    End a value with <code>*</code> to match the start (e.g. <code>51*</code>).
+                    The Excel download holds everything these filters match, not just this page.
+                </div>
 
             </div>
 

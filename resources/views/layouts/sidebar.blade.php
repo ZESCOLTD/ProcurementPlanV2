@@ -26,6 +26,7 @@
         ],
 
         ['header' => 'Submissions'],
+        ['label' => 'All submissions', 'icon' => 'fas fa-list', 'route' => 'submission.all.index', 'match' => ['submission.all.*']],
         ['label' => 'Articles', 'icon' => 'fas fa-boxes', 'route' => 'submission.article.index', 'match' => ['submission.article.*']],
         ['label' => 'Accounts', 'icon' => 'fas fa-file-invoice-dollar', 'route' => 'submission.account.index', 'match' => ['submission.account.*']],
         $projectsReady
