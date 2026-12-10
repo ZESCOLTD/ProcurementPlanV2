@@ -29,7 +29,9 @@ return [
     'connections' => [
 
         'default' => [
-            'hosts' => [env('LDAP_HOST', '10.1.101.18')],
+            // LDAP_HOST may list several domain controllers, comma separated: they are tried in order,
+            // so one being down (or unreachable from a network) does not stop everybody logging in.
+            'hosts' => array_values(array_filter(array_map('trim', explode(',', (string)env('LDAP_HOST', '10.1.101.18'))))),
             'username' => env('LDAP_USERNAME', 'cn=mbwili munjili,ou=domain management,dc=zescocorp,dc=zescoad,dc=zesco,dc=co,dc=zm'),
             'password' => env('LDAP_PASSWORD', '*Mb@w3m!@E!*'),
             'port' => env('LDAP_PORT', 389),
