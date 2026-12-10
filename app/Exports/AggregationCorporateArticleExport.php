@@ -62,10 +62,13 @@ class AggregationCorporateArticleExport implements FromCollection, WithMapping, 
                     ->where('code_class', $this->codeClass);
             })
             ->when($this->searchTerm, function ($query) {
-                return $query
-                    ->where(DB::raw("LOWER(article_code)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
-                    ->orWhere(DB::raw("LOWER(article_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
-                    ;
+                $term = "%" . strtolower(trim($this->searchTerm)) . "%";
+
+                // Grouped, so the OR does not escape the group / subgroup / class filters.
+                return $query->where(function ($search) use ($term) {
+                    $search->where(DB::raw("LOWER(article_code)"), "LIKE", $term)
+                        ->orWhere(DB::raw("LOWER(article_description)"), "LIKE", $term);
+                });
             })
             ->get();
     }

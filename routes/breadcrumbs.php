@@ -13,6 +13,15 @@ Breadcrumbs::for('home', function (BreadcrumbTrail $trail) {
     $trail->push('Home', route('home'));
 });
 
+Breadcrumbs::for('profile', function (BreadcrumbTrail $trail) {
+    $trail->parent('home');
+    $trail->push('My profile', route('profile'));
+});
+Breadcrumbs::for('profile.show', function (BreadcrumbTrail $trail, $manNo) {
+    $trail->parent('home');
+    $trail->push('Profile ' . $manNo, route('profile.show', $manNo));
+});
+
 // Home > Blog
 Breadcrumbs::for('blog', function (BreadcrumbTrail $trail) {
     $trail->parent('home');
@@ -30,6 +39,15 @@ Breadcrumbs::for('budget.create', function ($trail) {
 Breadcrumbs::for('budget.edit', function ($trail, \App\Models\Budget $budget) {
     $trail->push('Budget Year', route('budget.index'));
     $trail->push('create', route('budget.edit', $budget));
+});
+
+Breadcrumbs::for('admin.users', function (BreadcrumbTrail $trail) {
+    $trail->parent('home');
+    $trail->push('Users', route('admin.users'));
+});
+Breadcrumbs::for('admin.roles', function (BreadcrumbTrail $trail) {
+    $trail->parent('home');
+    $trail->push('Roles', route('admin.roles'));
 });
 
 
@@ -337,6 +355,22 @@ Breadcrumbs::for('submission.article.upload.show', function ($trail) {
     $trail->push('Upload', route('submission.article.upload.show'));
 });
 Breadcrumbs::for('submission.account.upload.show', function ($trail) {
-    $trail->push('Submission Account', route('submission.article.index'));
+    $trail->push('Submission Account', route('submission.account.index'));
     $trail->push('Upload', route('submission.account.upload.show'));
+});
+
+Breadcrumbs::for('submission.project.index', function ($trail) {
+    $trail->push('Submission Project', route('submission.project.index'));
+});
+Breadcrumbs::for('submission.project.create', function ($trail) {
+    $trail->push('Submission Project', route('submission.project.index'));
+    $trail->push('Create', route('submission.project.create'));
+});
+Breadcrumbs::for('submission.project.edit', function ($trail, \App\Models\Submission $submission) {
+    $trail->push('Submission Project', route('submission.project.index'));
+    $trail->push('Edit', route('submission.project.edit', $submission));
+});
+Breadcrumbs::for('submission.project.upload.show', function ($trail) {
+    $trail->push('Submission Project', route('submission.project.index'));
+    $trail->push('Upload', route('submission.project.upload.show'));
 });

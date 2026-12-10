@@ -1,420 +1,152 @@
+@php
+    $user = Auth::user();
+    $isAdmin = trim((string)($user?->man_no)) === '76285';
+    $budgetYear = session('current_budget');
+    $planVersion = session('version');
+    $projectsReady = \App\Http\Middleware\EnsureProjectSubmissionsReady::isReady();
+
+    // One place to describe the menu. A group opens itself (and lights up) when one of its pages is open.
+    $tier = function (string $prefix, array $levels = ['group', 'sub-group', 'class', 'article', 'item']) {
+        $labels = ['group' => 'Group', 'sub-group' => 'Sub Group', 'class' => 'Class', 'article' => 'Article', 'item' => 'Items'];
+
+        return array_map(fn ($level) => [
+            'label' => $labels[$level],
+            'route' => "$prefix.$level.index",
+            'match' => ["$prefix.$level.*"],
+        ], $levels);
+    };
+
+    $menu = [
+        ['header' => 'Overview'],
+        ['label' => 'Dashboard', 'icon' => 'fas fa-tachometer-alt', 'route' => 'home', 'match' => ['home']],
+        [
+            'label' => 'Budget year', 'icon' => 'far fa-calendar-alt', 'route' => 'budget.index', 'match' => ['budget.*'],
+            'badge' => $budgetYear ? $budgetYear . ($planVersion ? ' v' . $planVersion : '') : 'Select',
+            'badge_class' => $budgetYear ? 'badge-success' : 'badge-warning',
+        ],
+
+        ['header' => 'Submissions'],
+        ['label' => 'Articles', 'icon' => 'fas fa-boxes', 'route' => 'submission.article.index', 'match' => ['submission.article.*']],
+        ['label' => 'Accounts', 'icon' => 'fas fa-file-invoice-dollar', 'route' => 'submission.account.index', 'match' => ['submission.account.*']],
+        $projectsReady
+            ? ['label' => 'Projects', 'icon' => 'fas fa-project-diagram', 'route' => 'submission.project.index', 'match' => ['submission.project.*']]
+            : null,
+
+        ['header' => 'Aggregation'],
+        [
+            'label' => 'Corporate', 'icon' => 'fas fa-building',
+            'children' => array_merge($tier('corporate'), [
+                ['label' => 'Account Code', 'route' => 'corporate.account-code.index', 'match' => ['corporate.account-code.*']],
+            ]),
+        ],
+        $isAdmin ? ['label' => 'Directorate', 'icon' => 'fas fa-sitemap', 'children' => $tier('directorate')] : null,
+        $isAdmin ? ['label' => 'BU/CC', 'icon' => 'fas fa-network-wired', 'children' => $tier('bu-cc')] : null,
+
+        ['header' => 'Schedule'],
+        [
+            'label' => 'Article', 'icon' => 'fas fa-calendar-check',
+            'children' => $tier('schedule', ['group', 'sub-group', 'class', 'article']),
+        ],
+        [
+            'label' => 'Account', 'icon' => 'fas fa-calendar-alt',
+            'children' => [['label' => 'Account Code', 'route' => 'schedule.account.index', 'match' => ['schedule.account.*']]],
+        ],
+
+        $isAdmin ? ['header' => 'Reference data'] : null,
+        $isAdmin ? [
+            'label' => 'Accounts', 'icon' => 'fas fa-folder',
+            'children' => [
+                ['label' => 'Report line Category', 'route' => 'reporting-line-category.index', 'match' => ['reporting-line-category.*']],
+                ['label' => 'Reporting Line', 'route' => 'reporting-line.index', 'match' => ['reporting-line.*']],
+                ['label' => 'Accounts', 'route' => 'accounts.index', 'match' => ['accounts.*']],
+            ],
+        ] : null,
+
+        $isAdmin ? ['header' => 'Aggregation by Submission'] : null,
+        $isAdmin ? [
+            'label' => 'Corporate', 'icon' => 'fas fa-layer-group',
+            'children' => $tier('submission.corporate', ['group', 'sub-group', 'class', 'article']),
+        ] : null,
+    ];
+
+    $menu = array_values(array_filter($menu));
+
+    $isActive = fn (array $item) => !empty($item['match']) && Route::is(...$item['match']);
+    $exists = fn (array $item) => !empty($item['route']) && Route::has($item['route']);
+@endphp
+
 <!-- Main Sidebar Container -->
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
-    <a href="{{route('corporate.group.index')}}" class="brand-link">
-        <img src="{{asset('assets-dashboard/dist/img/logo/zesco_logo.png')}}" alt="AdminLTE Logo"
+    <a href="{{ route('home') }}" class="brand-link">
+        <img src="{{ asset('assets-dashboard/dist/img/logo/zesco_logo.png') }}" alt="ZESCO logo"
              class="brand-image img-circle elevation-3" style="opacity: .8">
-        <span class="brand-text font-weight-light">{{\Illuminate\Support\Str::upper(config('app.name'))}}</span>
+        <span class="brand-text font-weight-light">{{ \Illuminate\Support\Str::upper(config('app.name')) }}</span>
     </a>
 
     <!-- Sidebar -->
     <div class="sidebar">
-        <!-- Sidebar user panel (optional) -->
+        <!-- Sidebar user panel -->
         <div class="user-panel mt-3 pb-3 mb-3 d-flex">
             <div class="image">
-                <img src="{{asset('assets-dashboard/dist/img/face/face-0.jpg')}}" class="img-circle elevation-2"
-                     alt="User Image">
+                <img src="{{ asset('assets-dashboard/dist/img/face/face-0.jpg') }}" class="img-circle elevation-2" alt="">
             </div>
-            <div class="info">
-                <a href="#" class="d-block">{{Auth::user()->getFullnameAttribute() ?? "Developer"}}</a>
+            <div class="info" style="min-width: 0;">
+                <a href="{{ route('profile') }}" class="d-block text-truncate" title="My profile">{{ $user?->name ?: 'Account' }}</a>
+                @if ($user?->job_title)
+                    <small class="d-block text-truncate text-muted">{{ $user->job_title }}</small>
+                @endif
             </div>
         </div>
 
-
         <!-- Sidebar Menu -->
-        <nav class="mt-2">
+        <nav class="mt-2" aria-label="Main menu">
             <ul class="nav nav-pills nav-sidebar nav-child-indent flex-column" data-widget="treeview" role="menu"
                 data-accordion="false">
-                <!-- Add icons to the links using the .nav-icon class
-                     with font-awesome or any other icon font library -->
-                <li class="nav-item">
-                    <a href="{{route('budget.index')}}"
-                       class="{{ Route::is('budget.index') ? 'active' : '' }} nav-link">
-                        <i class="far fa-circle nav-icon text-green"></i>
-                        <p>Budget year</p>
-                    </a>
-                </li>
-
-
-
-                    <li class="nav-header text-bold">Aggregation</li>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">
-                            <i class="nav-icon fas fa-folder-open"></i>
-                            <p>
-                                Corporate
-                                <i class="right fas fa-angle-left"></i>
-                            </p>
-                        </a>
-
-                        <ul class="nav nav-treeview">
-
-                            <li class="nav-item">
-                                <a href="{{route('corporate.group.index')}}"
-                                   class="{{ Route::is('corporate.group.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Group</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('corporate.sub-group.index')}}"
-                                   class="{{ Route::is('corporate.sub-group.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Sub Group</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('corporate.class.index')}}"
-                                   class="{{ Route::is('corporate.class.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Class</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('corporate.article.index')}}"
-                                   class="{{ Route::is('corporate.article.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Article</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('corporate.item.index')}}"
-                                   class="{{ Route::is('corporate.item.*') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Items</p>
-                                </a>
-                            </li>
-
-
-                            <li class="nav-item">
-                                <a href="{{route('corporate.account-code.index')}}"
-                                   class="{{ Route::is('corporate.account-code.*') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Account Code</p>
-                                </a>
-                            </li>
-
-                        </ul>
-                    </li>
-                @if(Auth::user()->man_no == '76285')
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">
-                            <i class="nav-icon fas fa-folder-open"></i>
-                            <p>
-                                Directorate
-                                <i class="right fas fa-angle-left"></i>
-                            </p>
-                        </a>
-
-                        <ul class="nav nav-treeview">
-
-                            <li class="nav-item">
-                                <a href="{{route('directorate.group.index')}}"
-                                   class="{{ Route::is('directorate.group.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Group</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('directorate.sub-group.index')}}"
-                                   class="{{ Route::is('directorate.sub-group.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Sub Group</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('directorate.class.index')}}"
-                                   class="{{ Route::is('directorate.class.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Class</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('directorate.article.index')}}"
-                                   class="{{ Route::is('directorate.article.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Article</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('directorate.item.index')}}"
-                                   class="{{ Route::is('directorate.item.*') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Items</p>
-                                </a>
-                            </li>
-
-                        </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">
-                            <i class="nav-icon fas fa-folder-open"></i>
-                            <p>
-                                BU/CC
-                                <i class="right fas fa-angle-left"></i>
-                            </p>
-                        </a>
-
-                        <ul class="nav nav-treeview">
-
-                            <li class="nav-item">
-                                <a href="{{route('bu-cc.group.index')}}"
-                                   class="{{ Route::is('bu-cc.group.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Group</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('bu-cc.sub-group.index')}}"
-                                   class="{{ Route::is('bu-cc.sub-group.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Sub Group</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('bu-cc.class.index')}}"
-                                   class="{{ Route::is('bu-cc.class.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Class</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('bu-cc.article.index')}}"
-                                   class="{{ Route::is('bu-cc.article.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Article</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('bu-cc.item.index')}}"
-                                   class="{{ Route::is('bu-cc.item.*') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Items</p>
-                                </a>
-                            </li>
-
-                        </ul>
-                    </li>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">
-                            <i class="nav-icon fas fa-folder"></i>
-                            <p>
-                                Accounts
-                                <i class="right fas fa-angle-left"></i>
-                            </p>
-                        </a>
-
-                        <ul class="nav nav-treeview">
-
-                            <li class="nav-item">
-                                <a href="{{route('reporting-line-category.index')}}"
-                                   class="{{ Route::is('reporting-line-category.*') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon"></i>
-                                    <p>Report line Category</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('reporting-line.index')}}"
-                                   class="{{ Route::is('reporting-line.*') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon"></i>
-                                    <p>Reporting Line</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('accounts.index')}}"
-                                   class="{{ Route::is('accounts.*') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon"></i>
-                                    <p>Accounts</p>
-                                </a>
-                            </li>
-
-                        </ul>
-                    </li>
-
-                    <li class="nav-header text-bold">Aggregation by Submission</li>
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">
-                            <i class="nav-icon fas fa-folder-open"></i>
-                            <p>
-                                Corporate
-                                <i class="right fas fa-angle-left"></i>
-                            </p>
-                        </a>
-
-                        <ul class="nav nav-treeview">
-
-                            <li class="nav-item">
-                                <a href="{{route('submission.corporate.group.index')}}"
-                                   class="{{ Route::is('submission.corporate.group.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Group</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('submission.corporate.sub-group.index')}}"
-                                   class="{{ Route::is('submission.corporate.sub-group.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Sub Group</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('submission.corporate.class.index')}}"
-                                   class="{{ Route::is('submission.corporate.class.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Class</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('submission.corporate.article.index')}}"
-                                   class="{{ Route::is('submission.corporate.article.index') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Article</p>
-                                </a>
-                            </li>
-
-
-                        </ul>
-                    </li>
-                @endif
-
-{{--                @if(Auth::user()->man_no == 76285)--}}
-                <li class="nav-header text-bold">Submissions</li>
-
-                    <li class="nav-item">
-                        <a href="#" class="nav-link">
-                            <i class="nav-icon fas fa-folder-open"></i>
-                            <p>
-                                Corporate
-                                <i class="right fas fa-angle-left"></i>
-                            </p>
-                        </a>
-
-                        <ul class="nav nav-treeview">
-
-                            <li class="nav-item">
-                                <a href="{{route('submission.article.index')}}"
-                                   class="{{ Route::is('submission.article.*') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Article</p>
-                                </a>
-                            </li>
-
-                            <li class="nav-item">
-                                <a href="{{route('submission.account.index')}}"
-                                   class="{{ Route::is('submission.account.*') ? 'active' : '' }} nav-link">
-                                    <i class="far fa-circle nav-icon text-green"></i>
-                                    <p>Account</p>
-                                </a>
-                            </li>
-
-                            {{--                        <li class="nav-item">--}}
-                            {{--                            <a href="{{route('schedule.item.index')}}"--}}
-                            {{--                               class="{{ Route::is('schedule.item.*') ? 'active' : '' }} nav-link">--}}
-                            {{--                                <i class="far fa-circle nav-icon text-green"></i>--}}
-                            {{--                                <p>Items</p>--}}
-                            {{--                            </a>--}}
-                            {{--                        </li>--}}
-
-                        </ul>
-                    </li>
-{{--                @endif--}}
-
-
-                <li class="nav-header text-bold">Schedule</li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="nav-icon fas fa-folder-open"></i>
-                        <p>
-                            Article
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>
-
-                    <ul class="nav nav-treeview">
-
+                @foreach ($menu as $item)
+                    @if (isset($item['header']))
+                        <li class="nav-header text-bold text-uppercase">{{ $item['header'] }}</li>
+                    @elseif (isset($item['children']))
+                        @php
+                            $children = array_values(array_filter($item['children'], $exists));
+                            $open = collect($children)->contains($isActive);
+                        @endphp
+                        @continue(count($children) === 0)
+                        <li class="nav-item {{ $open ? 'menu-open' : '' }}">
+                            <a href="#" class="nav-link {{ $open ? 'active' : '' }}">
+                                <i class="nav-icon {{ $item['icon'] }}"></i>
+                                <p>
+                                    {{ $item['label'] }}
+                                    <i class="right fas fa-angle-left"></i>
+                                </p>
+                            </a>
+                            <ul class="nav nav-treeview">
+                                @foreach ($children as $child)
+                                    <li class="nav-item">
+                                        <a href="{{ route($child['route']) }}" class="nav-link {{ $isActive($child) ? 'active' : '' }}"
+                                           @if ($isActive($child)) aria-current="page" @endif>
+                                            <i class="far fa-circle nav-icon text-green"></i>
+                                            <p>{{ $child['label'] }}</p>
+                                        </a>
+                                    </li>
+                                @endforeach
+                            </ul>
+                        </li>
+                    @elseif ($exists($item))
                         <li class="nav-item">
-                            <a href="{{route('schedule.group.index')}}"
-                               class="{{ Route::is('schedule.group.*') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Group</p>
+                            <a href="{{ route($item['route']) }}" class="nav-link {{ $isActive($item) ? 'active' : '' }}"
+                               @if ($isActive($item)) aria-current="page" @endif>
+                                <i class="nav-icon {{ $item['icon'] }}"></i>
+                                <p>
+                                    {{ $item['label'] }}
+                                    @isset($item['badge'])
+                                        <span class="right badge {{ $item['badge_class'] ?? 'badge-info' }}">{{ $item['badge'] }}</span>
+                                    @endisset
+                                </p>
                             </a>
                         </li>
-
-                        <li class="nav-item">
-                            <a href="{{route('schedule.sub-group.index')}}"
-                               class="{{ Route::is('schedule.sub-group.*') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Sub Group</p>
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a href="{{route('schedule.class.index')}}"
-                               class="{{ Route::is('schedule.class.*') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Class</p>
-                            </a>
-                        </li>
-
-                        <li class="nav-item">
-                            <a href="{{route('schedule.article.index')}}"
-                               class="{{ Route::is('schedule.article.*') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Article</p>
-                            </a>
-                        </li>
-
-{{--                        <li class="nav-item">--}}
-{{--                            <a href="{{route('schedule.item.index')}}"--}}
-{{--                               class="{{ Route::is('schedule.item.*') ? 'active' : '' }} nav-link">--}}
-{{--                                <i class="far fa-circle nav-icon text-green"></i>--}}
-{{--                                <p>Items</p>--}}
-{{--                            </a>--}}
-{{--                        </li>--}}
-
-                    </ul>
-                </li>
-                <li class="nav-item">
-                    <a href="#" class="nav-link">
-                        <i class="nav-icon fas fa-folder-open"></i>
-                        <p>
-                            Account
-                            <i class="right fas fa-angle-left"></i>
-                        </p>
-                    </a>
-
-                    <ul class="nav nav-treeview">
-
-                        <li class="nav-item">
-                            <a href="{{route('schedule.account.index')}}"
-                               class="{{ Route::is('schedule.account.*') ? 'active' : '' }} nav-link">
-                                <i class="far fa-circle nav-icon text-green"></i>
-                                <p>Account Code</p>
-                            </a>
-                        </li>
-
-
-
-                    </ul>
-                </li>
-
+                    @endif
+                @endforeach
             </ul>
         </nav>
         <!-- /.sidebar-menu -->

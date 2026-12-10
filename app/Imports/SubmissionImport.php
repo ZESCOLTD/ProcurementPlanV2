@@ -23,6 +23,7 @@ use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithEvents;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithValidation;
 use Maatwebsite\Excel\Events\AfterChunk;
 
@@ -35,11 +36,21 @@ class SubmissionImport implements
     WithBatchInserts,
     WithChunkReading,
     WithCalculatedFormulas,
-    WithEvents
+    WithEvents,
+    WithMultipleSheets
 {
 
 
     use Importable, SkipsErrors, SkipsFailures;
+
+    /**
+     * Without this, Laravel Excel runs the import against EVERY sheet in the workbook.
+     * Only the first sheet ("Data") holds rows; Instructions / Valid Codes are reference only.
+     */
+    public function sheets(): array
+    {
+        return [0 => $this];
+    }
 
     // track what this chunk did
     public int $successRows = 0;
@@ -380,8 +391,8 @@ class SubmissionImport implements
             if ($date !== false) {
                 $errors = \DateTime::getLastErrors();
 
-                // Ensure strict match (no partial parsing)
-                if ($errors['warning_count'] === 0 && $errors['error_count'] === 0) {
+                // Ensure strict match (no partial parsing). PHP 8.2+ returns false when there were no errors.
+                if ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0)) {
                     return $date->format('Y-m-d'); // normalize
                 }
             }

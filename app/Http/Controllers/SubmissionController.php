@@ -2,11 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Imports\SubmissionAccountBasedImport;
-use App\Imports\SubmissionImport;
 use App\Models\Submission;
+use App\Support\SubmissionTemplate;
+use App\Support\SubmissionUpload\ErrorWorkbook;
+use App\Support\SubmissionUpload\Staging;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Redirect;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx as XlsxWriter;
+use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class SubmissionController extends Controller
 {
@@ -39,35 +41,11 @@ class SubmissionController extends Controller
     {
     }
 
+    // The upload pages themselves are the Livewire component App\Http\Livewire\Submission\Upload\Uploader
+
     public function ArticleImportView()
     {
         return view('submission.article.upload.show');
-    }
-
-    public function ArticleImport()
-    {
-        ini_set('max_execution_time', 0); // 0 = Unlimited
-        ini_set('upload_max_filesize', 0); // 0 = Unlimited
-        ini_set('post_max_size', 0); // 0 = Unlimited
-        ini_set('memory_limit', '2G'); // 0 = Unlimited
-        ini_set('max_input_time', 0); // 0 = Unlimited
-        ini_set('xdebug.max_nesting_level', 1000);
-
-        $file = request()->file('file');
-
-        $import = new SubmissionImport();
-        $import->import($file);
-
-//        dd($import->errors());
-//        dd($import->failures());
-
-        if ($import->failures()->isNotEmpty()) {
-            return back()->withFailures($import->failures());
-        }
-
-        //return back()
-        return Redirect::route('submission.article.upload.show')
-            ->with('message', 'Procurement Plan Article excel uploaded successfully');
     }
 
     public function AccountImportView()
@@ -75,29 +53,64 @@ class SubmissionController extends Controller
         return view('submission.account.upload.show');
     }
 
-    public function AccountImport()
+    public function ProjectImportView()
     {
-        ini_set('max_execution_time', 0); // 0 = Unlimited
-        ini_set('upload_max_filesize', 0); // 0 = Unlimited
-        ini_set('post_max_size', 0); // 0 = Unlimited
-        ini_set('memory_limit', '2G'); // 0 = Unlimited
-        ini_set('max_input_time', 0); // 0 = Unlimited
-        ini_set('xdebug.max_nesting_level', 1000);
+        return view('submission.project.upload.show');
+    }
 
-        $file = request()->file('file');
+    public function ArticleTemplate()
+    {
+        return $this->downloadTemplate('article');
+    }
 
-        $import = new SubmissionAccountBasedImport();
-        $import->import($file);
+    public function AccountTemplate()
+    {
+        return $this->downloadTemplate('account');
+    }
 
-//        dd($import->errors());
-//        dd($import->failures());
+    public function ProjectTemplate()
+    {
+        return $this->downloadTemplate('project');
+    }
 
-        if ($import->failures()->isNotEmpty()) {
-            return back()->withFailures($import->failures());
-        }
+    /**
+     * Generated on every request, so it always matches the current import rules.
+     */
+    private function downloadTemplate(string $kind): StreamedResponse
+    {
+        $spreadsheet = SubmissionTemplate::make($kind, SubmissionTemplate::reference());
 
-        //return back()
-        return Redirect::route('submission.account.upload.show')
-            ->with('message', 'Procurement Plan Account excel uploaded successfully');
+        return response()->streamDownload(function () use ($spreadsheet) {
+            (new XlsxWriter($spreadsheet))->save('php://output');
+            $spreadsheet->disconnectWorksheets();
+        }, SubmissionTemplate::fileName($kind), [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'no-store',
+        ]);
+    }
+
+    /**
+     * The rows of an upload that failed the checks, laid out like the template so they can be
+     * corrected and uploaded again. Only the person who uploaded the file can download it.
+     */
+    public function UploadErrors(string $token): StreamedResponse
+    {
+        ini_set('memory_limit', '1G');
+
+        $staging = Staging::find($token, auth()->id());
+        abort_unless($staging && $staging->has('errors.jsonl'), 404, 'This list of rows is no longer available. Please upload the file again.');
+
+        $kind = $staging->meta()['kind'] ?? null;
+        abort_unless(in_array($kind, SubmissionTemplate::KINDS, true), 404);
+
+        $spreadsheet = ErrorWorkbook::build($kind, $staging, SubmissionTemplate::reference());
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            (new XlsxWriter($spreadsheet))->save('php://output');
+            $spreadsheet->disconnectWorksheets();
+        }, ErrorWorkbook::fileName($kind), [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Cache-Control' => 'no-store',
+        ]);
     }
 }

@@ -19,6 +19,9 @@ class User extends Authenticatable implements LdapAuthenticatable
 //    use \OwenIt\Auditing\Auditable;
     use AuthenticatesWithLdap;
 
+    /** The auth provider's model is the LDAP one, so tell Spatie which guard this user belongs to. */
+    protected string $guard_name = 'web';
+
     /**
      * The attributes that are mass assignable.
      *

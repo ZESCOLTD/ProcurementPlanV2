@@ -25,9 +25,15 @@ Auth::routes(['reset' => false, 'register' => false]);
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 Route::middleware(['auth'])->group(function () {
+    Route::view('/profile', 'profile')->name('profile');
+    Route::view('/profile/{manNo}', 'profile')->where('manNo', '[A-Za-z0-9._-]+')->name('profile.show');
     Route::get('/budget/index', \App\Http\Livewire\Budget\BudgetIndex::class)->name('budget.index');
-    Route::get('/budget/create', \App\Http\Livewire\Budget\BudgetForm::class)->name('budget.create');
-    Route::get('/budget/{budget}/edit', \App\Http\Livewire\Budget\BudgetForm::class)->name('budget.edit');
+    Route::get('/budget/create', \App\Http\Livewire\Budget\BudgetForm::class)->middleware('permission:budgets.manage')->name('budget.create');
+    Route::get('/budget/{budget}/edit', \App\Http\Livewire\Budget\BudgetForm::class)->middleware('permission:budgets.manage')->name('budget.edit');
+
+    // Administration: users and roles (see config/access.php)
+    Route::get('/admin/users', \App\Http\Livewire\Admin\UserIndex::class)->middleware('permission:users.view,users.manage')->name('admin.users');
+    Route::get('/admin/roles', \App\Http\Livewire\Admin\RoleIndex::class)->middleware('permission:roles.manage')->name('admin.roles');
 });
 
 
@@ -170,10 +176,27 @@ Route::middleware(['auth','needs.budget'])->prefix('submission')->group(function
     Route::get('/submission/account/{submission}/edit', App\Http\Livewire\Submission\Account\AccountForm::class)->name('submission.account.edit');
 
     Route::get('/submission/article/upload/show', [\App\Http\Controllers\SubmissionController::class, 'ArticleImportView'])->name('submission.article.upload.show');
-    Route::post('/submission/article/upload/import', [\App\Http\Controllers\SubmissionController::class, 'ArticleImport'])->name('submission.article.upload.import');
+    Route::get('/submission/article/upload/template', [\App\Http\Controllers\SubmissionController::class, 'ArticleTemplate'])->name('submission.article.upload.template');
+
+    // Rows that failed the checks of an upload (article, account or project), as a fixable Excel file
+    Route::get('/submission/upload/{token}/errors', [\App\Http\Controllers\SubmissionController::class, 'UploadErrors'])
+        ->where('token', '[a-f0-9]{32}')->name('submission.upload.errors');
 
     Route::get('/submission/account/upload/show', [\App\Http\Controllers\SubmissionController::class, 'AccountImportView'])->name('submission.account.upload.show');
-    Route::post('/submission/account/upload/import', [\App\Http\Controllers\SubmissionController::class, 'AccountImport'])->name('submission.account.upload.import');
+    Route::get('/submission/account/upload/template', [\App\Http\Controllers\SubmissionController::class, 'AccountTemplate'])->name('submission.account.upload.template');
+});
+
+// Project based submissions. The template and the upload page work without the new column;
+// only the pages that read or write submissions.project_code are behind project.ready.
+Route::middleware(['auth', 'needs.budget'])->prefix('submission')->group(function () {
+    Route::get('/submission/project/upload/show', [\App\Http\Controllers\SubmissionController::class, 'ProjectImportView'])->name('submission.project.upload.show');
+    Route::get('/submission/project/upload/template', [\App\Http\Controllers\SubmissionController::class, 'ProjectTemplate'])->name('submission.project.upload.template');
+});
+
+Route::middleware(['auth', 'needs.budget', 'project.ready'])->prefix('submission')->group(function () {
+    Route::get('/submission/project/index', App\Http\Livewire\Submission\Project\ProjectIndex::class)->name('submission.project.index');
+    Route::get('/submission/project/create', App\Http\Livewire\Submission\Project\ProjectForm::class)->name('submission.project.create');
+    Route::get('/submission/project/{submission}/edit', App\Http\Livewire\Submission\Project\ProjectForm::class)->name('submission.project.edit');
 });
 
 

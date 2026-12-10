@@ -1,6 +1,6 @@
 @props([
     'kind', 'title', 'codeLabel', 'dataset', 'budgetTotal', 'hasSearchFilters',
-    'classification' => [], 'editRoute' => null,
+    'classification' => [], 'editRoute' => null, 'uploadRoute' => null, 'templateRoute' => null,
 ])
 
 @php
@@ -13,7 +13,7 @@
     <div class="mr-3 mb-2">
         <h2 class="h4 font-weight-bold mb-2">{{ $title }}</h2>
         <nav class="nav nav-pills" aria-label="Submission lists">
-            @foreach (['article' => 'Articles', 'account' => 'Accounts'] as $list => $label)
+            @foreach (['article' => 'Articles', 'account' => 'Accounts', 'project' => 'Projects'] as $list => $label)
                 <a class="nav-link py-1 px-3 mr-1 {{ $list === $kind ? 'active bg-success' : 'text-secondary' }}"
                    href="{{ route('submission.' . $list . '.index') }}"
                    @if ($list === $kind) aria-current="page" @endif>{{ $label }}</a>
@@ -104,6 +104,7 @@
                                 <summary class="text-primary">Item details</summary>
                                 <dl class="border-left bg-light pl-3 py-2 mt-2 mb-0">
                                     @foreach ([
+                                        'Budget year' => filled($item->budget_year) ? $item->budget_year : null,
                                         'Annual tag' => $item->annual_tag,
                                         'Version' => $item->version,
                                         ...($kind === 'article' ? [
@@ -136,7 +137,7 @@
                         @if ($editRoute)
                             <td class="text-right">
                                 <a class="btn btn-sm btn-outline-secondary" href="{{ route($editRoute, $item) }}"
-                                   aria-label="Edit account {{ $item->account_code }}">Edit</a>
+                                   aria-label="Edit {{ $kind }} {{ $item->{$codeAttribute} }}"><i class="fas fa-pen mr-1" aria-hidden="true"></i>Edit</a>
                             </td>
                         @endif
                     </tr>
@@ -151,6 +152,16 @@
                             </p>
                             @if ($hasSearchFilters)
                                 <button type="button" class="btn btn-link btn-sm" wire:click="clearFilters">Clear filters</button>
+                            @elseif ($uploadRoute && !$activeClassification)
+                                <p class="text-muted small mb-3">Fill in the Excel template and upload it, or add items one by one.</p>
+                                <a class="btn btn-success btn-sm" href="{{ route($uploadRoute) }}">
+                                    <i class="fas fa-file-import mr-1" aria-hidden="true"></i> Upload from Excel
+                                </a>
+                                @if ($templateRoute)
+                                    <a class="btn btn-outline-secondary btn-sm ml-1" href="{{ route($templateRoute) }}">
+                                        <i class="fas fa-download mr-1" aria-hidden="true"></i> Download template
+                                    </a>
+                                @endif
                             @endif
                         </td>
                     </tr>

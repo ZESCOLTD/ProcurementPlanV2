@@ -96,6 +96,23 @@ class ImportJob implements ShouldQueue
                 'finished_at' => now(),
             ]);
 
+        } catch (\Throwable $e) {
+            // Unreadable/corrupt file, DB outage, etc. Record it so the run never stays stuck on "running".
+            Log::error('ImportJob failed', ['path' => $this->uploadFile, 'exception' => $e]);
+
+            $run->failures()->create([
+                'row_number' => 0,
+                'attribute' => 'file',
+                'errors' => ['The file could not be imported. Make sure it is a valid .xlsx file created from the template.'],
+                'values' => [],
+                'kind' => 'file',
+            ]);
+
+            $run->update([
+                'status' => 'failed',
+                'exception' => $e->getMessage(),
+                'finished_at' => now(),
+            ]);
         }
     }
 

@@ -19,6 +19,7 @@ use Maatwebsite\Excel\Concerns\WithBatchInserts;
 use Maatwebsite\Excel\Concerns\WithCalculatedFormulas;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Maatwebsite\Excel\Concerns\WithMultipleSheets;
 use Maatwebsite\Excel\Concerns\WithValidation;
 
 class SubmissionAccountBasedImport implements ToModel,
@@ -28,10 +29,32 @@ class SubmissionAccountBasedImport implements ToModel,
     WithValidation,
     WithBatchInserts,
     WithChunkReading,
-    WithCalculatedFormulas
+    WithCalculatedFormulas,
+    WithMultipleSheets
 {
 
     use Importable, SkipsErrors, SkipsFailures;
+
+    /**
+     * Without this, Laravel Excel runs the import against EVERY sheet in the workbook.
+     * Only the first sheet ("Data") holds rows; Instructions / Valid Codes are reference only.
+     */
+    public function sheets(): array
+    {
+        return [0 => $this];
+    }
+
+    /** Column (and Excel heading slug) holding the code this import is keyed on. */
+    protected function codeColumn(): string
+    {
+        return 'account_code';
+    }
+
+    /** Human label used in validation messages. */
+    protected function codeLabel(): string
+    {
+        return 'Account Code';
+    }
 
     /**
      * @param array $row
@@ -71,7 +94,7 @@ class SubmissionAccountBasedImport implements ToModel,
 //                'reporting_line' => $this->trimText($foundAccount->reporting_line),
 //                'account_id' => $this->trimText($foundAccount->account_id),
 //                'account_code' => $this->trimText($foundAccount->account_code),
-                'account_code' => $this->trimText($row['account_code']),
+                $this->codeColumn() => $this->trimText($row[$this->codeColumn()]),
 //                'account_name' => $this->trimText($foundAccount->account_name),
 
                 'price_map' => 0,
@@ -122,8 +145,8 @@ class SubmissionAccountBasedImport implements ToModel,
             $data['capex_budget_id'] = trim($data['capex_budget_id']);
         }
 
-        if (isset($data['account_code'])) {
-            $data['account_code'] = trim($data['account_code']);
+        if (isset($data[$this->codeColumn()])) {
+            $data[$this->codeColumn()] = trim($data[$this->codeColumn()]);
         }
 
         if (isset($data['source_of_funds'])) {
@@ -197,7 +220,7 @@ class SubmissionAccountBasedImport implements ToModel,
         $row = [
             'bu_code' => $this->trimText($data['bu_code'] ?? ''),
             'cc_code' => $this->trimText($data['cc_code'] ?? ''),
-            'account_code' => $this->trimText($data['account_code'] ?? ''),
+            $this->codeColumn() => $this->trimText($data[$this->codeColumn()] ?? ''),
             'budget_amount' => (double)$this->trimText($data['budget_amount'] ?? 0),
         ];
 
@@ -217,7 +240,7 @@ class SubmissionAccountBasedImport implements ToModel,
             '*.procurement_description' => ['required', 'string'],
 //            '*.procurement_description' => ['required','string','unique:procurement_plans,procurement_description'],
 //            '*.account_code' => ['required', 'string', 'exists:account_codes,account_code',
-            '*.account_code' => ['required', 'string',
+            '*.' . $this->codeColumn() => ['required', 'string',
                 function ($attribute, $value, $fail) {
                     // $attribute looks like "3.article_code"
                     $index = (int)explode('.', $attribute)[0];
@@ -233,12 +256,12 @@ class SubmissionAccountBasedImport implements ToModel,
                     $exists = DB::table('submissions')
                         ->where('bu_code', $row['bu_code'])
                         ->where('cc_code', $row['cc_code'])
-                        ->where('account_code', $row['account_code'])
+                        ->where($this->codeColumn(), $row[$this->codeColumn()])
                         ->where('budget_amount', $row['budget_amount'])
                         ->exists();
 
                     if ($exists) {
-                        $fail('Duplicate entry detected for BU, CC, Account Code and Budget Amount.');
+                        $fail('Duplicate entry detected for BU, CC, ' . $this->codeLabel() . ' and Budget Amount.');
                     }
                 }
             ],
@@ -276,7 +299,7 @@ class SubmissionAccountBasedImport implements ToModel,
                 $key = implode('|', [
                     $this->trimText($row['bu_code']),
                     $this->trimText($row['cc_code']),
-                    $this->trimText($row['account_code']),
+                    $this->trimText($row[$this->codeColumn()]),
                     (double)$this->trimText($row['budget_amount']),
                 ]);
 
@@ -295,15 +318,18 @@ class SubmissionAccountBasedImport implements ToModel,
 
     public function customValidationMessages()
     {
+        $code = $this->codeColumn();
+        $label = $this->codeLabel();
+
         return [
+            "{$code}.required" => "The {$label} is required.",
+            "{$code}.string" => "The {$label} is invalid.",
+            "{$code}.exists" => "The {$label} does not exist.",
             'procurement_description.required' => 'The Procurement Description is required.',
             'procurement_description.string' => 'The Procurement Description must be alphanumeric.',
             'procurement_description.unique' => 'The Procurement Description has already been taken.',
             'bu_code.required' => 'The BU Code is required.',
             'cc_code.required' => 'The CC Code is required.',
-            'account_code.required' => 'The Account Code is required.',
-            'account_code.string' => 'The Account Code is invalid.',
-            'account_code.exists' => 'The Account Code does not exist.',
 
             'source_of_funds.required' => 'The Source of Funds is required.',
             'source_of_funds.string' => 'The Source of Funds must be alphanumeric.',
@@ -346,8 +372,8 @@ class SubmissionAccountBasedImport implements ToModel,
             if ($date !== false) {
                 $errors = \DateTime::getLastErrors();
 
-                // Ensure strict match (no partial parsing)
-                if ($errors['warning_count'] === 0 && $errors['error_count'] === 0) {
+                // Ensure strict match (no partial parsing). PHP 8.2+ returns false when there were no errors.
+                if ($errors === false || ($errors['warning_count'] === 0 && $errors['error_count'] === 0)) {
                     return $date->format('Y-m-d'); // normalize
                 }
             }
