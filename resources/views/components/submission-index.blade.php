@@ -1,12 +1,13 @@
 @props([
     'kind', 'title', 'codeLabel', 'dataset', 'budgetTotal', 'hasSearchFilters',
+    'filterCounts' => [], 'filtersTooLong' => false,
     'classification' => [], 'editRoute' => null, 'uploadRoute' => null, 'templateRoute' => null,
 ])
 
 @php
     $codeAttribute = $kind . '_code';
     $activeClassification = array_filter($classification, 'filled');
-    $resultUpdates = 'searchTerm, searchTermBusinessUnit, searchTermCostUnit, clearFilters, gotoPage, nextPage, previousPage';
+    $resultUpdates = 'searchTerm, searchTermBusinessUnit, searchTermCostUnit, searchTermStaff, clearFilters, filterByStaff, gotoPage, nextPage, previousPage';
 @endphp
 
 <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
@@ -49,22 +50,38 @@
     <div class="card-header bg-light pt-3 pb-2">
         <div class="row align-items-end">
             @foreach ([
-                'searchTerm' => $codeLabel,
-                'searchTermBusinessUnit' => 'Business unit code',
-                'searchTermCostUnit' => 'Cost unit code',
-            ] as $field => $label)
+                'searchTerm' => [$codeLabel, 'e.g. ' . ($kind === 'article' ? 'A1001, A1002' : ($kind === 'account' ? '5100, 5200' : 'P-01, P-02'))],
+                'searchTermBusinessUnit' => ['Business unit code', 'e.g. 1409100, 1501400, 1501401'],
+                'searchTermCostUnit' => ['Cost unit code', 'e.g. 1409101, 1501402'],
+                'searchTermStaff' => ['Uploaded by (staff no.)', 'e.g. 76285, 80311'],
+            ] as $field => [$label, $placeholder])
+                @php $values = $filterCounts[$field] ?? 0; @endphp
                 <div class="col-sm-6 col-lg-3 mb-2">
                     <label class="mb-1" for="{{ $kind }}-filter-{{ $field }}">{{ $label }}</label>
                     <input id="{{ $kind }}-filter-{{ $field }}" class="form-control" type="search"
+                           placeholder="{{ $placeholder }}" autocomplete="off"
                            wire:model.live.debounce.500ms="{{ $field }}">
+                    @if ($values > 1)
+                        <small class="text-success">{{ number_format($values) }} values</small>
+                    @endif
                 </div>
             @endforeach
-
-            <div class="col-sm-6 col-lg-3 mb-2">
-                <button type="button" class="btn btn-outline-secondary" wire:click="clearFilters"
-                        @disabled(!$hasSearchFilters)>Clear filters</button>
-            </div>
         </div>
+
+        <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
+            <div class="small text-muted mr-3 mb-1">
+                Type one value, or several separated by commas or spaces. Paste a column from Excel to filter by many.
+                End a value with <code>*</code> to match the start (e.g. <code>1409*</code>).
+            </div>
+            <button type="button" class="btn btn-outline-secondary btn-sm mb-1" wire:click="clearFilters"
+                    @disabled(!$hasSearchFilters)>Clear filters</button>
+        </div>
+
+        @if ($filtersTooLong)
+            <div class="alert alert-warning py-2 small mb-2" role="alert">
+                Only the first {{ number_format(\App\Support\ListFilter::LIMIT) }} values of a box are used. Split a longer list into two searches.
+            </div>
+        @endif
 
         @if ($activeClassification)
             <div class="small mb-2">
@@ -97,6 +114,13 @@
                             @if ($kind === 'article' && filled($item->article_description))
                                 <div class="small mt-1">{{ $item->article_description }}</div>
                             @endif
+                            @if (filled($item->created_by_name) || filled($item->created_by_man_no))
+                                <button type="button" class="btn btn-link btn-sm p-0 mt-1 text-left text-muted"
+                                        wire:click="filterByStaff({{ $item->getKey() }})"
+                                        title="Show everything uploaded by this person">
+                                    <i class="far fa-user mr-1" aria-hidden="true"></i>{{ filled($item->created_by_name) ? $item->created_by_name : $item->created_by_man_no }}
+                                </button>
+                            @endif
                         </th>
                         <td class="text-break">
                             {{ filled($item->procurement_description) ? $item->procurement_description : '—' }}
@@ -118,6 +142,9 @@
                                         'Contract execution' => $item->contract_execution_at?->format('d M Y'),
                                         'Contract completion' => $item->contract_completion_at?->format('d M Y'),
                                         'Contract duration' => $item->contract_duration,
+                                        'Uploaded by' => filled($item->created_by_man_no) || filled($item->created_by_name)
+                                            ? trim($item->created_by_name . ' (' . $item->created_by_man_no . ')')
+                                            : null,
                                     ] as $label => $value)
                                         <dt>{{ $label }}</dt>
                                         <dd class="mb-2">{{ filled($value) ? $value : '—' }}</dd>

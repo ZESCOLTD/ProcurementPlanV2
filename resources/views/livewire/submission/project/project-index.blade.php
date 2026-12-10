@@ -10,10 +10,18 @@
 
     <x-submission-index kind="project" title="Projects" code-label="Project code"
                         :dataset="$dataset" :budget-total="$budgetTotal" :has-search-filters="$hasSearchFilters"
+                        :filter-counts="$filterCounts" :filters-too-long="$filtersTooLong"
                         edit-route="submission.project.edit"
                         upload-route="submission.project.upload.show"
                         template-route="submission.project.upload.template">
         <x-slot:actions>
+            <button type="button" class="btn btn-outline-secondary mr-2 mb-2"
+                    wire:click="download" wire:loading.attr="disabled" wire:target="download">
+                <i class="fas fa-file-export mr-1" wire:loading.remove wire:target="download" aria-hidden="true"></i>
+                <span wire:loading.remove wire:target="download">Export Excel</span>
+                <span wire:loading wire:target="download">Exporting…</span>
+            </button>
+
             <x-submission-import-menu kind="project" />
 
             <a class="btn btn-success mb-2" href="{{ route('submission.project.create') }}">

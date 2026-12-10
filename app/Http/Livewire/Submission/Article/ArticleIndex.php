@@ -2,7 +2,8 @@
 
 namespace App\Http\Livewire\Submission\Article;
 
-use App\Exports\SubmissionArticleExport;
+use App\Exports\SubmissionListExport;
+use App\Http\Livewire\Submission\Concerns\FiltersSubmissions;
 use App\Jobs\ImportJob;
 use App\Models\ImportRun;
 use App\Models\Submission;
@@ -20,7 +21,7 @@ class ArticleIndex extends Component
 {
     use WithPagination;
     use WithFileUploads;
-
+    use FiltersSubmissions;
     public $batchId;
     public $importFile;
     public $importFilePath;
@@ -32,10 +33,7 @@ class ArticleIndex extends Component
     public $percent = 0;
 
 
-    public $searchTerm;
     public $directorates = [];
-    public $searchTermBusinessUnit;
-    public $searchTermCostUnit;
 
     public $codeGroup;
     public $codeSubGroup;
@@ -43,40 +41,10 @@ class ArticleIndex extends Component
 
     protected $paginationTheme = 'bootstrap';
 
-    protected $queryString = [
-        'searchTerm' => ['except' => '']
-    ];
-
     public $importFailures = [];
-
-
-    public function updatingSearchTerm()
-    {
-        $this->resetPage();
-    }
-
-    public function updatingSearchTermBusinessUnit()
-    {
-        $this->resetPage();
-    }
-
-    public function updatingSearchTermCostUnit()
-    {
-        $this->resetPage();
-    }
-
-    public function clearFilters()
-    {
-        $this->reset('searchTerm', 'searchTermBusinessUnit', 'searchTermCostUnit');
-        $this->resetPage();
-    }
 
     public function mount($codeGroup = null, $codeSubGroup = null, $codeClass = null)
     {
-        $this->searchTerm = null;
-        $this->searchTermBusinessUnit = null;
-        $this->searchTermCostUnit = null;
-
         $this->codeGroup = $codeGroup ?? null;
         $this->codeSubGroup = $codeSubGroup ?? null;
         $this->codeClass = $codeClass ?? null;
@@ -86,57 +54,30 @@ class ArticleIndex extends Component
         $query = $this->filteredArticles();
         $dataset = $query->clone()->orderBy('id')->paginate();
         $budgetTotal = $query->sum('budget_amount');
-        $hasSearchFilters = filled($this->searchTerm)
-            || filled($this->searchTermBusinessUnit)
-            || filled($this->searchTermCostUnit);
+        $hasSearchFilters = $this->hasListFilters();
 
-        return view('livewire.submission.article.article-index', compact('dataset', 'budgetTotal', 'hasSearchFilters'));
+        return view('livewire.submission.article.article-index', compact('dataset', 'budgetTotal', 'hasSearchFilters') + $this->filterSummary());
     }
 
+    /** Everything the filters match, not just the page on screen. */
     public function download()
     {
         return Excel::download(
-            new SubmissionArticleExport($this->filteredArticles()->orderBy('id')),
-            'submission-articles.xlsx'
+            new SubmissionListExport($this->filteredArticles()->orderBy('id'), 'article'),
+            'submission-articles-' . now()->format('Ymd-His') . '.xlsx'
         );
     }
 
     private function filteredArticles(): Builder
     {
-        return Submission::query()
-            ->whereNotNull('article_code')
-//            ->where('annual_tag', session()->get('current_budget'))
-//            ->where('version', session()->get('version'))
-            ->when($this->codeGroup, function ($query) {
-                return $query
-                    ->where('code_group', $this->codeGroup);
-            })
-            ->when($this->codeSubGroup, function ($query) {
-                return $query
-                    ->where('code_subgroup', $this->codeSubGroup);
-            })
-            ->when($this->codeClass, function ($query) {
-                return $query
-                    ->where('code_class', $this->codeClass);
-            })
-            ->when(filled($this->searchTerm), function ($query) {
-                return $query
-                    ->where(DB::raw("LOWER(article_code)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
-//                    ->orWhere(DB::raw("LOWER(article_description)"), "LIKE", "%" . strtolower(trim($this->searchTerm)) . "%")
-                    ;
-            })
-            ->when(filled($this->searchTermBusinessUnit), function ($query) {
-                return $query
-                    ->where(DB::raw("LOWER(bu_code)"), "LIKE", "%" . strtolower(trim($this->searchTermBusinessUnit)) . "%")
-//                    ->orWhere(DB::raw("LOWER(bu_name)"), "LIKE", "%" . strtolower(trim($this->searchTermBusinessUnit)) . "%")
-                    ;
-            })
-            ->when(filled($this->searchTermCostUnit), function ($query) {
-                return $query
-                    ->where(DB::raw("LOWER(cc_code)"), "LIKE", "%" . strtolower(trim($this->searchTermCostUnit)) . "%")
-//                    ->orWhere(DB::raw("LOWER(cc_name)"), "LIKE", "%" . strtolower(trim($this->searchTermCostUnit)) . "%")
-                    ;
-            });
+        return $this->applyListFilters(
+            Submission::query()
+                ->whereNotNull('article_code')
+                ->when($this->codeGroup, fn ($query) => $query->where('code_group', $this->codeGroup))
+                ->when($this->codeSubGroup, fn ($query) => $query->where('code_subgroup', $this->codeSubGroup))
+                ->when($this->codeClass, fn ($query) => $query->where('code_class', $this->codeClass)),
+            'article_code'
+        );
     }
 
 //    public function import()
