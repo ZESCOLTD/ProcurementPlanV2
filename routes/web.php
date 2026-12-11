@@ -169,6 +169,10 @@ Route::middleware(['auth','needs.budget'])->prefix('schedule')->group(function (
 Route::middleware(['auth','needs.budget'])->prefix('submission')->group(function () {
     Route::get('/submission/all/index', App\Http\Livewire\Submission\All\AllIndex::class)->name('submission.all.index');
 
+    // Excel file of a list; the list page parks its filters and sends the browser here.
+    Route::get('/submission/export/{token}', [\App\Http\Controllers\SubmissionExportController::class, 'download'])
+        ->where('token', '[a-f0-9]{32}')->name('submission.export.download');
+
     Route::get('/submission/article/index', App\Http\Livewire\Submission\Article\ArticleIndex::class)->name('submission.article.index');
     Route::get('/submission/article/create', App\Http\Livewire\Submission\Article\ArticleForm::class)->name('submission.article.create');
     Route::get('/submission/article/{submission}/edit', App\Http\Livewire\Submission\Article\ArticleForm::class)->name('submission.article.edit');

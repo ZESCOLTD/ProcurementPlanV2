@@ -2,12 +2,10 @@
 
 namespace App\Http\Livewire\Submission\Article;
 
-use App\Exports\SubmissionListExport;
 use App\Http\Livewire\Submission\Concerns\FiltersSubmissions;
 use App\Jobs\ImportJob;
 use App\Models\ImportRun;
-use App\Models\Submission;
-use Illuminate\Database\Eloquent\Builder;
+use App\Support\SubmissionList;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -15,7 +13,6 @@ use Illuminate\Support\Facades\Storage;
 use Livewire\Component;
 use Livewire\WithFileUploads;
 use Livewire\WithPagination;
-use Maatwebsite\Excel\Facades\Excel;
 
 class ArticleIndex extends Component
 {
@@ -52,32 +49,36 @@ class ArticleIndex extends Component
     public function render()
     {
         $query = $this->filteredArticles();
-        $dataset = $query->clone()->orderBy('id')->paginate();
+        $dataset = SubmissionList::ordered($query->clone(), 'article', $this->sort)->paginate();
         $budgetTotal = $query->sum('budget_amount');
         $hasSearchFilters = $this->hasListFilters();
 
         return view('livewire.submission.article.article-index', compact('dataset', 'budgetTotal', 'hasSearchFilters') + $this->filterSummary());
     }
 
-    /** Everything the filters match, not just the page on screen. */
-    public function download()
+    protected function exportKind(): string
     {
-        return Excel::download(
-            new SubmissionListExport($this->filteredArticles()->orderBy('id'), 'article'),
-            'submission-articles-' . now()->format('Ymd-His') . '.xlsx'
-        );
+        return 'article';
     }
 
-    private function filteredArticles(): Builder
+    /** The page and the Excel download narrow by the same group, subgroup and class. */
+    protected function listFilters(): array
     {
-        return $this->applyListFilters(
-            Submission::query()
-                ->whereNotNull('article_code')
-                ->when($this->codeGroup, fn ($query) => $query->where('code_group', $this->codeGroup))
-                ->when($this->codeSubGroup, fn ($query) => $query->where('code_subgroup', $this->codeSubGroup))
-                ->when($this->codeClass, fn ($query) => $query->where('code_class', $this->codeClass)),
-            'article_code'
-        );
+        return [
+            'search' => $this->searchTerm,
+            'bu' => $this->searchTermBusinessUnit,
+            'cc' => $this->searchTermCostUnit,
+            'staff' => $this->searchTermStaff,
+            'group' => $this->codeGroup,
+            'subgroup' => $this->codeSubGroup,
+            'class' => $this->codeClass,
+            'sort' => $this->sort,
+        ];
+    }
+
+    private function filteredArticles()
+    {
+        return SubmissionList::query('article', $this->listFilters());
     }
 
 //    public function import()

@@ -2,14 +2,12 @@
 
 namespace App\Http\Livewire\AggregationCorporate\AccountCode;
 
-use App\Exports\SubmissionListExport;
-use App\Models\Submission;
 use App\Support\ListFilter;
-use Illuminate\Database\Eloquent\Builder;
+use App\Support\SubmissionExporter;
+use App\Support\SubmissionList;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Livewire\WithPagination;
-use Maatwebsite\Excel\Facades\Excel;
 
 class AccountIndex extends Component
 {
@@ -24,7 +22,16 @@ class AccountIndex extends Component
     #[Url(as: 'cc', except: '')]
     public string $searchTermCostUnit = '';
 
+    /** One of SubmissionList::sortOptions(). Empty keeps account code order. */
+    #[Url(as: 'sort', except: '')]
+    public string $sort = '';
+
     protected $paginationTheme = 'bootstrap';
+
+    public function updatingSort(): void
+    {
+        $this->resetPage();
+    }
 
     public function updatingSearchTerm(): void
     {
@@ -51,7 +58,7 @@ class AccountIndex extends Component
     {
         $query = $this->filteredAccounts();
 
-        $dataset = $query->clone()->orderBy('account_code')->orderBy('id')->paginate();
+        $dataset = SubmissionList::ordered($query->clone(), 'account', $this->sort, ['account_code', 'id'])->paginate();
         $datasetStats = $query->clone();
 
         return view('livewire.aggregation-corporate.account-code.account-index', [
@@ -63,29 +70,32 @@ class AccountIndex extends Component
                 'searchTermBusinessUnit' => ListFilter::count($this->searchTermBusinessUnit),
                 'searchTermCostUnit' => ListFilter::count($this->searchTermCostUnit),
             ],
+            'sortOptions' => SubmissionList::sortOptions('account', 'Account code order'),
         ]);
     }
 
-    /** Everything the filters match, not just the page on screen. */
+    /** Everything the filters match, not just the page on screen (built and streamed at the download address). */
     public function download()
     {
-        ini_set('memory_limit', '-1');
-        ini_set('max_execution_time', '0');
+        $token = SubmissionExporter::stash('account', $this->listFilters(), 'Corporate-aggregation-account-codes');
 
-        return Excel::download(
-            new SubmissionListExport($this->filteredAccounts()->orderBy('account_code')->orderBy('id'), 'account'),
-            'Corporate-aggregation-account-codes-' . now()->format('Ymd-His') . '.xlsx'
-        );
+        return $this->redirect(route('submission.export.download', $token, false));
     }
 
-    private function filteredAccounts(): Builder
+    /** Business and cost unit boxes here also match the unit name. */
+    private function listFilters(): array
     {
-        $query = Submission::query()->whereNotNull('account_code');
+        return [
+            'search' => $this->searchTerm,
+            'bu' => $this->searchTermBusinessUnit,
+            'cc' => $this->searchTermCostUnit,
+            'names' => true,
+            'sort' => $this->sort,
+        ];
+    }
 
-        ListFilter::apply($query, 'account_code', $this->searchTerm);
-        ListFilter::apply($query, 'bu_code', $this->searchTermBusinessUnit, ['bu_name']);
-        ListFilter::apply($query, 'cc_code', $this->searchTermCostUnit, ['cc_name']);
-
-        return $query;
+    private function filteredAccounts()
+    {
+        return SubmissionList::query('account', $this->listFilters());
     }
 }

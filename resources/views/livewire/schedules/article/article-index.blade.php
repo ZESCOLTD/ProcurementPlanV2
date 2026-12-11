@@ -44,7 +44,7 @@
                     <div class="col-md-3">
                         <label>Article</label>
                         <div class="input-group">
-                            <input wire:model.debounce.500ms="searchTerm"
+                            <input wire:model.live.debounce.500ms="searchTerm"
                                    type="search"
                                    class="form-control"
                                    placeholder="Search by Article"
@@ -132,6 +132,10 @@
 
 
                 <div class="row">
+                    <div class="col-md-3">
+                        <x-sort-select :options="$sortOptions" wire:model.live="sort" />
+                    </div>
+
                     <div class="col-md-3">
 
                         <label>Is Refined</label>

@@ -10,7 +10,7 @@
 
     <x-submission-index kind="article" title="Articles" code-label="Article code"
                         :dataset="$dataset" :budget-total="$budgetTotal" :has-search-filters="$hasSearchFilters"
-                        :filter-counts="$filterCounts" :filters-too-long="$filtersTooLong"
+                        :filter-counts="$filterCounts" :filters-too-long="$filtersTooLong" :sort-options="$sortOptions"
                         :classification="['Group' => $codeGroup, 'Subgroup' => $codeSubGroup, 'Class' => $codeClass]"
                         upload-route="submission.article.upload.show"
                         edit-route="submission.article.edit"

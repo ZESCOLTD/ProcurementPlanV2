@@ -124,6 +124,10 @@
 
                     </div>
 
+                    <div class="col-md-3">
+                        <x-sort-select :options="$sortOptions" id="account-code-sort" wire:model.live="sort" />
+                    </div>
+
                     <div class="col-md-3 d-flex align-items-end">
                         <button type="button" class="btn btn-outline-secondary" wire:click="clearFilters"
                                 @disabled(!$hasFilters)>Clear filters</button>

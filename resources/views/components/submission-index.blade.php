@@ -1,6 +1,6 @@
 @props([
     'kind', 'title', 'codeLabel', 'dataset', 'budgetTotal', 'hasSearchFilters',
-    'filterCounts' => [], 'filtersTooLong' => false,
+    'filterCounts' => [], 'filtersTooLong' => false, 'sortOptions' => [],
     'classification' => [], 'editRoute' => null, 'uploadRoute' => null, 'templateRoute' => null,
     'types' => [],
 ])
@@ -11,7 +11,7 @@
     $rowKindOf = fn ($item) => filled($item->article_code) ? 'article' : (filled($item->account_code) ? 'account' : 'project');
     $typeBadges = ['article' => 'badge-primary', 'account' => 'badge-info', 'project' => 'badge-warning'];
     $activeClassification = array_filter($classification, 'filled');
-    $resultUpdates = 'searchTerm, searchTermBusinessUnit, searchTermCostUnit, searchTermStaff, searchType, clearFilters, filterByStaff, gotoPage, nextPage, previousPage';
+    $resultUpdates = 'searchTerm, searchTermBusinessUnit, searchTermCostUnit, searchTermStaff, searchType, sort, clearFilters, filterByStaff, gotoPage, nextPage, previousPage';
     $columnCount = 5 + ($editRoute ? 1 : 0) + ($isAll ? 1 : 0);
 @endphp
 
@@ -81,6 +81,12 @@
                             <option value="{{ $type }}">{{ $typeLabel }}</option>
                         @endforeach
                     </select>
+                </div>
+            @endif
+
+            @if ($sortOptions)
+                <div class="col-sm-6 col-lg-3 mb-2">
+                    <x-sort-select :options="$sortOptions" :id="$kind . '-filter-sort'" wire:model.live="sort" />
                 </div>
             @endif
         </div>
