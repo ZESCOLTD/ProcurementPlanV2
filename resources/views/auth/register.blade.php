@@ -1,77 +1,60 @@
-@extends('layouts.app')
+@extends('layouts.guest')
+
+@section('title', __('Register'))
+@section('heading', __('Create an account'))
+@section('subheading', __('Fill in your details to get started.'))
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Register') }}</div>
+    <form method="POST" action="{{ route('register') }}" data-auth-form data-busy="{{ __('Creating account...') }}" novalidate>
+        @csrf
 
-                <div class="card-body">
-                    <form method="POST" action="{{ route('register') }}">
-                        @csrf
-
-                        <div class="row mb-3">
-                            <label for="name" class="col-md-4 col-form-label text-md-end">{{ __('Name') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="name" type="text" class="form-control @error('name') is-invalid @enderror" name="name" value="{{ old('name') }}" required autocomplete="name" autofocus>
-
-                                @error('name')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <label for="email" class="col-md-4 col-form-label text-md-end">{{ __('Email Address') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="email" type="email" class="form-control @error('email') is-invalid @enderror" name="email" value="{{ old('email') }}" required autocomplete="email">
-
-                                @error('email')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <label for="password" class="col-md-4 col-form-label text-md-end">{{ __('Password') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="password" type="password" class="form-control @error('password') is-invalid @enderror" name="password" required autocomplete="new-password">
-
-                                @error('password')
-                                    <span class="invalid-feedback" role="alert">
-                                        <strong>{{ $message }}</strong>
-                                    </span>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <div class="row mb-3">
-                            <label for="password-confirm" class="col-md-4 col-form-label text-md-end">{{ __('Confirm Password') }}</label>
-
-                            <div class="col-md-6">
-                                <input id="password-confirm" type="password" class="form-control" name="password_confirmation" required autocomplete="new-password">
-                            </div>
-                        </div>
-
-                        <div class="row mb-0">
-                            <div class="col-md-6 offset-md-4">
-                                <button type="submit" class="btn btn-primary">
-                                    {{ __('Register') }}
-                                </button>
-                            </div>
-                        </div>
-                    </form>
-                </div>
+        <div class="auth-field">
+            <label for="name">{{ __('Name') }}</label>
+            <div class="auth-input">
+                <i class="fas fa-user lead-icon" aria-hidden="true"></i>
+                <input id="name" type="text" name="name" value="{{ old('name') }}"
+                       class="@error('name') is-invalid @enderror" required autocomplete="name" autofocus>
             </div>
         </div>
-    </div>
-</div>
+
+        <div class="auth-field">
+            <label for="email">{{ __('Email address') }}</label>
+            <div class="auth-input">
+                <i class="fas fa-envelope lead-icon" aria-hidden="true"></i>
+                <input id="email" type="email" name="email" value="{{ old('email') }}"
+                       class="@error('email') is-invalid @enderror" required autocomplete="email">
+            </div>
+        </div>
+
+        <div class="auth-field">
+            <label for="password">{{ __('Password') }}</label>
+            <div class="auth-input">
+                <i class="fas fa-lock lead-icon" aria-hidden="true"></i>
+                <input id="password" type="password" name="password"
+                       class="@error('password') is-invalid @enderror" required minlength="8" autocomplete="new-password">
+                <button type="button" class="auth-toggle" data-toggle-password="password" aria-label="{{ __('Show password') }}">
+                    <i class="fas fa-eye" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="auth-field">
+            <label for="password-confirm">{{ __('Confirm password') }}</label>
+            <div class="auth-input">
+                <i class="fas fa-lock lead-icon" aria-hidden="true"></i>
+                <input id="password-confirm" type="password" name="password_confirmation" required minlength="8" autocomplete="new-password">
+                <button type="button" class="auth-toggle" data-toggle-password="password-confirm" aria-label="{{ __('Show password') }}">
+                    <i class="fas fa-eye" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <button type="submit" class="auth-btn">
+            <i class="fas fa-user-plus" aria-hidden="true"></i> {{ __('Register') }}
+        </button>
+
+        <div class="auth-links">
+            <a href="{{ route('login') }}">{{ __('Already have an account? Sign in') }}</a>
+        </div>
+    </form>
 @endsection

@@ -247,6 +247,8 @@ class Aggregation
         }
 
         // One plan: "year|version". Empty keeps every plan, as the pages always did.
+        // In these views annual_tag / version hold the plan year / plan version
+        // (see the 2026_12_14 aggregation_corporate_items migration).
         $plan = trim((string)($filters['plan'] ?? ''));
         if ($this->hasPlanFilter() && $plan !== '') {
             [$year, $version] = array_pad(explode('|', $plan, 2), 2, '');

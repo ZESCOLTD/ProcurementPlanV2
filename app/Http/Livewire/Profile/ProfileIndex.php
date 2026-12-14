@@ -8,6 +8,7 @@ use App\Support\SubmissionActivity;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Livewire\Attributes\Locked;
+use Livewire\Attributes\On;
 use Livewire\Component;
 use Throwable;
 
@@ -51,6 +52,12 @@ class ProfileIndex extends Component
         abort_if(! $found, 404);
 
         $this->userId = $found->getKey();
+    }
+
+    /** The submissions manager deleted something: listening is enough to make this card recount. */
+    #[On('submissions-changed')]
+    public function refreshActivity(): void
+    {
     }
 
     public function render()

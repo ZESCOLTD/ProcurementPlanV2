@@ -16,8 +16,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/', function () {
-    return view('auth.login');
-//    return view('welcome');
+    // Someone already signed in goes straight to the dashboard instead of seeing the login page again.
+    return auth()->check() ? redirect()->route('home') : view('auth.login');
 });
 
 Auth::routes(['reset' => false, 'register' => false]);

@@ -1,28 +1,19 @@
-@extends('layouts.app')
+@extends('layouts.guest')
+
+@section('title', __('Verify email'))
+@section('heading', __('Verify your email address'))
+@section('subheading', __('Before continuing, please check your email for a verification link.'))
 
 @section('content')
-<div class="container">
-    <div class="row justify-content-center">
-        <div class="col-md-8">
-            <div class="card">
-                <div class="card-header">{{ __('Verify Your Email Address') }}</div>
+    <form method="POST" action="{{ route('verification.resend') }}" data-auth-form data-busy="{{ __('Sending...') }}">
+        @csrf
 
-                <div class="card-body">
-                    @if (session('resent'))
-                        <div class="alert alert-success" role="alert">
-                            {{ __('A fresh verification link has been sent to your email address.') }}
-                        </div>
-                    @endif
+        <p class="mb-3" style="color: var(--muted); font-size: .95rem;">
+            {{ __('If you did not receive the email, we can send you another.') }}
+        </p>
 
-                    {{ __('Before proceeding, please check your email for a verification link.') }}
-                    {{ __('If you did not receive the email') }},
-                    <form class="d-inline" method="POST" action="{{ route('verification.resend') }}">
-                        @csrf
-                        <button type="submit" class="btn btn-link p-0 m-0 align-baseline">{{ __('click here to request another') }}</button>.
-                    </form>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+        <button type="submit" class="auth-btn">
+            <i class="fas fa-paper-plane" aria-hidden="true"></i> {{ __('Send another link') }}
+        </button>
+    </form>
 @endsection
