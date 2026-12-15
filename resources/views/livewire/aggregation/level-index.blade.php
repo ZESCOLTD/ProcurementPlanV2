@@ -13,7 +13,7 @@
         $hasUnits = $aggregation->hasUnitFilters();
         $hasDirectorate = $aggregation->hasDirectorateFilter();
         $hasPlan = $aggregation->hasPlanFilter();
-        $resultUpdates = 'searchTerm, plan, searchTermBusinessUnit, searchTermCostUnit, searchTermDirectorate, sort, clearFilters, gotoPage, nextPage, previousPage';
+        $resultUpdates = 'searchTerm, plan, useSelectedPlan, searchTermBusinessUnit, searchTermCostUnit, searchTermDirectorate, sort, clearFilters, gotoPage, nextPage, previousPage';
         $columnCount = count($columns) + ($drillLabel ? 1 : 0);
         $quantity = fn ($value) => is_numeric($value) ? rtrim(rtrim(number_format((float) $value, 2), '0'), '.') : '—';
         $money = fn ($value) => is_numeric($value) ? number_format((float) $value, 2) : '—';
@@ -23,6 +23,7 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
         <div class="mr-3 mb-2">
             <h2 class="h4 font-weight-bold mb-1">{{ $heading }}: {{ $lowerTitle }}</h2>
+            <div class="text-muted">{{ $planLabel }}</div>
             @if ($scope)
                 <div class="small">
                     @foreach ($scope as $parameter => $code)
@@ -46,6 +47,10 @@
             </button>
         </div>
     </div>
+
+    @if ($hasPlan)
+        @include('livewire.aggregation.partials.plan-bar')
+    @endif
 
     <div class="row">
         @foreach ([
@@ -115,18 +120,6 @@
                     </div>
                 @endif
 
-                @if ($hasPlan)
-                    <div class="col-sm-6 col-lg-3 mb-2">
-                        <label class="mb-1" for="aggregation-plan">Budget year and version</label>
-                        <select id="aggregation-plan" class="form-control" wire:model.live="plan">
-                            <option value="">All plans</option>
-                            @foreach ($plans as $option)
-                                <option value="{{ $option['value'] }}">{{ $option['label'] }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                @endif
-
                 <div class="col-sm-6 col-lg-3 mb-2">
                     <x-sort-select :options="$sortOptions" id="aggregation-sort" wire:model.live="sort" />
                 </div>
@@ -188,6 +181,29 @@
                                                 @else
                                                     {{ filled($description) ? $description : (filled($code) ? '' : '—') }}
                                                 @endif
+                                            </div>
+                                        </td>
+                                        @break
+
+                                    @case('code')
+                                        <td>
+                                            @if (filled($item->{$keys[0]} ?? null))
+                                                <span class="badge badge-light border">{{ $item->{$keys[0]} }}</span>
+                                            @else
+                                                <span class="text-muted">Not specified</span>
+                                            @endif
+                                        </td>
+                                        @break
+
+                                    @case('share')
+                                        @php $share = $budgetTotal > 0 ? round((float) ($item->{$keys[0]} ?? 0) / $budgetTotal * 100, 1) : 0; @endphp
+                                        <td style="min-width: 120px;">
+                                            <div class="d-flex align-items-center">
+                                                <div class="progress flex-grow-1 mr-2" style="height: 6px;">
+                                                    <div class="progress-bar bg-success" role="progressbar" style="width: {{ min(100, $share) }}%"
+                                                         aria-valuenow="{{ $share }}" aria-valuemin="0" aria-valuemax="100"></div>
+                                                </div>
+                                                <span class="small text-muted text-nowrap">{{ $share }}%</span>
                                             </div>
                                         </td>
                                         @break

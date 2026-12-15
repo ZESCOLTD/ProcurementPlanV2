@@ -18,8 +18,11 @@ trait ListsAggregation
     #[Url(except: '')]
     public string $searchTerm = '';
 
-    /** One plan, "year|version" (corporate views). Empty shows every plan. */
-    #[Url(as: 'plan', except: '')]
+    /**
+     * One plan, "year|version". It starts on the plan picked on the Budget year page; empty means
+     * all plans. An empty value stays in the address so "All plans" survives a reload.
+     */
+    #[Url(as: 'plan')]
     public string $plan = '';
 
     #[Url(as: 'bu', except: '')]
@@ -57,6 +60,11 @@ trait ListsAggregation
         $this->codeSubGroup = $codeSubGroup;
         $this->codeClass = $codeClass;
         $this->codeArticle = $codeArticle;
+
+        // A plan in the address (even an empty one, "All plans") wins; otherwise start on the selected plan.
+        if (!request()->query->has('plan')) {
+            $this->plan = Aggregation::currentPlan();
+        }
     }
 
     public function updatingSearchTerm(): void
@@ -91,13 +99,15 @@ trait ListsAggregation
 
     public function clearFilters(): void
     {
-        $this->reset($this->filterProperties());
+        $this->reset(array_values(array_diff($this->filterProperties(), ['plan'])));
+        $this->plan = Aggregation::currentPlan();
         $this->resetPage();
     }
 
     protected function aggregation(): Aggregation
     {
-        return Aggregation::make($this->family(), $this->level());
+        // Every link the page builds (drill down, back, tabs) stays on the plan chosen here.
+        return Aggregation::make($this->family(), $this->level())->withPlan($this->plan);
     }
 
     /** Properties that hold a filter box on this page (the sort is not a filter). */
@@ -141,12 +151,6 @@ trait ListsAggregation
             $filters['directorate'] = $this->searchTermDirectorate;
         }
 
-        // Views that list one budget only keep to the budget the user picked.
-        if ($aggregation->isSessionScoped()) {
-            $filters['year'] = session()->get('current_budget');
-            $filters['version'] = session()->get('version');
-        }
-
         return $filters;
     }
 
@@ -160,9 +164,14 @@ trait ListsAggregation
         ];
     }
 
+    /** True when the filter boxes (or a plan other than the selected one) narrow the list. */
     protected function hasFilters(): bool
     {
         foreach ($this->filterProperties() as $property) {
+            if ($property === 'plan') {
+                continue; // the plan has its own "back to the selected plan" link
+            }
+
             if (filled($this->{$property})) {
                 return true;
             }
@@ -192,6 +201,9 @@ trait ListsAggregation
             'budgetTotal' => $budgetTotal,
             'hasFilters' => $this->hasFilters(),
             'plans' => $aggregation->plans(),
+            'planLabel' => Aggregation::planLabel($this->plan),
+            'currentPlan' => Aggregation::currentPlan(),
+            'sections' => $aggregation->sections(),
             'directorates' => $aggregation->directorates($filters),
             'sortOptions' => $aggregation->sortOptions(),
             'scope' => array_filter($scope, fn ($code) => filled($code)),
@@ -201,6 +213,13 @@ trait ListsAggregation
             'searchExample' => $aggregation->searchExample(),
             'filterCounts' => $this->filterCounts(),
         ]);
+    }
+
+    /** Back to the plan picked on the Budget year page. */
+    public function useSelectedPlan(): void
+    {
+        $this->plan = Aggregation::currentPlan();
+        $this->resetPage();
     }
 
     /** How many values each box holds, so a pasted list can say "12 values". */

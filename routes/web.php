@@ -55,7 +55,17 @@ Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(functio
 
     Route::get('/corporate/item/index', App\Http\Livewire\AggregationCorporate\Item\ItemIndex::class)->name('corporate.item.index');
 
-    Route::get('/corporate/account-code/index', App\Http\Livewire\AggregationCorporate\AccountCode\AccountIndex::class)->name('corporate.account-code.index');
+    // The old account code page is now the Accounts section (rolled up per account code).
+    Route::get('/corporate/account-code/index', fn () => redirect()->route('corporate.account.index', request()->query()))->name('corporate.account-code.index');
+
+    Route::get('/corporate/dashboard', App\Http\Livewire\AggregationCorporate\Dashboard\DashboardIndex::class)->name('corporate.dashboard');
+    Route::get('/corporate/account/index', App\Http\Livewire\AggregationCorporate\Account\AccountIndex::class)->name('corporate.account.index');
+});
+
+Route::middleware(['auth','needs.budget','project.ready'])->prefix('aggregation')->group(function () {
+    Route::get('/corporate/project/index', App\Http\Livewire\AggregationCorporate\Project\ProjectIndex::class)->name('corporate.project.index');
+    Route::get('/directorate/project/index', App\Http\Livewire\AggregationDirectorate\Project\ProjectIndex::class)->name('directorate.project.index');
+    Route::get('/bu-cc/project/index', App\Http\Livewire\AggregationBUCC\Project\ProjectIndex::class)->name('bu-cc.project.index');
 });
 
 Route::middleware(['auth','needs.budget'])->prefix('submission-aggregation')->group(function () {
@@ -94,6 +104,9 @@ Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(functio
         ->name('directorate.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index');
 
     Route::get('/directorate/item/index', App\Http\Livewire\AggregationDirectorate\Item\ItemIndex::class)->name('directorate.item.index');
+
+    Route::get('/directorate/dashboard', App\Http\Livewire\AggregationDirectorate\Dashboard\DashboardIndex::class)->name('directorate.dashboard');
+    Route::get('/directorate/account/index', App\Http\Livewire\AggregationDirectorate\Account\AccountIndex::class)->name('directorate.account.index');
 });
 
 Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(function () {
@@ -113,10 +126,15 @@ Route::middleware(['auth','needs.budget'])->prefix('aggregation')->group(functio
         ->name('bu-cc.group.codeGroup.sub-group.codeSubGroup.class.codeClass.article.codeArticle.item.index');
 
     Route::get('/bu-cc/item/index', App\Http\Livewire\AggregationBUCC\Item\ItemIndex::class)->name('bu-cc.item.index');
+
+    Route::get('/bu-cc/dashboard', App\Http\Livewire\AggregationBUCC\Dashboard\DashboardIndex::class)->name('bu-cc.dashboard');
+    Route::get('/bu-cc/account/index', App\Http\Livewire\AggregationBUCC\Account\AccountIndex::class)->name('bu-cc.account.index');
 });
 
 
 //ACCOUNT
+Route::middleware(['auth','needs.budget'])->get('/analysis/index', App\Http\Livewire\Analysis\AnalysisIndex::class)->name('analysis.index');
+
 Route::middleware(['auth','needs.budget'])->prefix('schedule')->group(function () {
 Route::get('/reporting-line-category/index',\App\Http\Livewire\Accounts\ReportingLineCategory\ReportingLineCategoryIndex::class)->name('reporting-line-category.index');
 Route::get('/reporting-line/index', \App\Http\Livewire\Accounts\ReportingLine\ReportingLineIndex::class)->name('reporting-line.index');

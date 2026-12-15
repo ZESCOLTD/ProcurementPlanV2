@@ -29,7 +29,7 @@ class AllIndex extends Component
 
     public function clearFilters(): void
     {
-        $this->reset('searchTerm', 'searchTermBusinessUnit', 'searchTermCostUnit', 'searchTermStaff', 'searchType');
+        $this->reset('searchTerm', 'searchTermBusinessUnit', 'searchTermCostUnit', 'searchTermDirectorate', 'searchTermStaff', 'searchType');
         $this->resetPage();
     }
 
@@ -44,6 +44,7 @@ class AllIndex extends Component
             'search' => $this->searchTerm,
             'bu' => $this->searchTermBusinessUnit,
             'cc' => $this->searchTermCostUnit,
+            'directorate' => $this->searchTermDirectorate,
             'staff' => $this->searchTermStaff,
             'type' => $this->searchType,
             'sort' => $this->sort,
@@ -70,6 +71,7 @@ class AllIndex extends Component
             || filled($this->searchTerm)
             || filled($this->searchTermBusinessUnit)
             || filled($this->searchTermCostUnit)
+            || filled($this->searchTermDirectorate)
             || filled($this->searchTermStaff);
     }
 }

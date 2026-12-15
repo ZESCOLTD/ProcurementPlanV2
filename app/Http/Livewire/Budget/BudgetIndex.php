@@ -72,13 +72,47 @@ class BudgetIndex extends Component
             ->orderBy('version', 'desc')
             ->paginate(self::PER_PAGE);
 
+        $figures = $this->figures($dataset->getCollection());
+        $currentYear = session('current_budget');
+        $currentVersion = session('version');
+
         return view('livewire.budget.budget-index', [
             'dataset' => $dataset,
-            'figures' => $this->figures($dataset->getCollection()),
-            'currentYear' => session('current_budget'),
-            'currentVersion' => session('version'),
+            'figures' => $figures,
+            'latestVersions' => $this->latestVersions($dataset->getCollection()),
+            'currentYear' => $currentYear,
+            'currentVersion' => $currentVersion,
+            'currentStats' => $figures[trim((string)$currentYear) . '|' . trim((string)$currentVersion)] ?? null,
+            'thisYear' => (string)now()->year,
             'canAdd' => Access::allows(Auth::user(), 'budgets.manage'),
         ]);
+    }
+
+    /**
+     * The highest version of each year shown, so the newest plan of a year can be marked. Looked up
+     * across all versions of the year, not just the ones on this page.
+     *
+     * @return array<string, string> year => highest version
+     */
+    private function latestVersions($budgets): array
+    {
+        $years = $budgets->pluck('year')->filter(fn($year) => filled($year))->unique()->values()->all();
+
+        if ($years === []) {
+            return [];
+        }
+
+        try {
+            return Budget::query()
+                ->whereIn('year', $years)
+                ->selectRaw('year AS plan_year, MAX(version) AS top_version')
+                ->groupByRaw('year')
+                ->get()
+                ->mapWithKeys(fn($row) => [trim((string)$row->plan_year) => trim((string)$row->top_version)])
+                ->all();
+        } catch (Throwable) {
+            return [];
+        }
     }
 
     /**
@@ -107,7 +141,7 @@ class BudgetIndex extends Component
 
             $rows = Submission::query()
                 ->whereIn(DB::raw($yearSql), $years)
-                ->selectRaw("{$yearSql} AS year_tag, {$versionSql} AS plan_version, COUNT(*) AS item_count, SUM(budget_amount) AS budget_sum")
+                ->selectRaw("{$yearSql} AS year_tag, {$versionSql} AS plan_version, COUNT(*) AS item_count, SUM(budget_amount) AS budget_sum, MAX(created_at) AS last_at")
                 ->groupByRaw("{$yearSql}, {$versionSql}")
                 ->get();
         } catch (Throwable) {
@@ -122,9 +156,24 @@ class BudgetIndex extends Component
             $figures[$key] = [
                 'items' => (int)$row->item_count,
                 'budget' => (float)$row->budget_sum,
+                'last' => $this->lastActivity($row->last_at ?? null),
             ];
         }
 
         return $figures;
+    }
+
+    /** "3 days ago" style text for the newest submission of a plan; null when unknown. */
+    private function lastActivity(mixed $value): ?string
+    {
+        if (blank($value)) {
+            return null;
+        }
+
+        try {
+            return \Illuminate\Support\Carbon::parse($value)->diffForHumans();
+        } catch (Throwable) {
+            return null;
+        }
     }
 }

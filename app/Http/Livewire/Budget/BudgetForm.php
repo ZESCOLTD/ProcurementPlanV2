@@ -26,6 +26,12 @@ class BudgetForm extends Component
 
     public string $version = '1';
 
+    /** What submissions of this plan are saved with as their annual tag (uploads, forms, downloads). */
+    public string $annualTag = '';
+
+    /** While true the annual tag follows the year as it is typed; typing a different tag stops that. */
+    public bool $tagFollowsYear = true;
+
     public function mount(Budget $budget): void
     {
         $this->authorizeManage();
@@ -35,12 +41,15 @@ class BudgetForm extends Component
             $this->name = (string)$budget->name;
             $this->year = (string)$budget->year;
             $this->version = (string)$budget->version;
+            $this->annualTag = trim((string)($budget->annual_tag ?? '')) ?: $this->year;
+            $this->tagFollowsYear = $this->annualTag === $this->year;
 
             return;
         }
 
         // A sensible starting point: next year's plan, first version.
         $this->year = (string)(now()->year + 1);
+        $this->annualTag = $this->year;
         $this->name = $this->year . ' Procurement Plan';
     }
 
@@ -55,6 +64,7 @@ class BudgetForm extends Component
         return [
             'name' => ['required', 'string', 'max:255'],
             'year' => ['required', 'integer', 'between:2000,2100'],
+            'annualTag' => ['required', 'string', 'max:20', 'regex:/^[A-Za-z0-9][A-Za-z0-9 ._\/-]*$/'],
             'version' => [
                 'required', 'integer', 'between:1,99',
                 Rule::unique('budgets', 'version')
@@ -71,6 +81,9 @@ class BudgetForm extends Component
             'year.required' => 'Enter the budget year.',
             'year.integer' => 'The year must be a number, for example 2027.',
             'year.between' => 'The year must be between 2000 and 2100.',
+            'annualTag.required' => 'Enter the annual tag, for example 2027.',
+            'annualTag.max' => 'The annual tag can be at most 20 characters.',
+            'annualTag.regex' => 'The annual tag can only use letters, numbers, spaces and . _ / -',
             'version.required' => 'Enter the plan version.',
             'version.integer' => 'The version must be a whole number, for example 1.',
             'version.between' => 'The version must be between 1 and 99.',
@@ -82,6 +95,14 @@ class BudgetForm extends Component
     {
         if (in_array($property, ['year', 'version'], true)) {
             $this->resetValidation(['year', 'version']);
+        }
+
+        if ($property === 'year' && $this->tagFollowsYear) {
+            $this->annualTag = trim($this->year);
+        }
+
+        if ($property === 'annualTag') {
+            $this->tagFollowsYear = trim($this->annualTag) === trim($this->year);
         }
     }
 
@@ -115,12 +136,18 @@ class BudgetForm extends Component
         $this->name = trim($this->name);
         $this->year = trim($this->year);
         $this->version = trim($this->version);
+        $this->annualTag = trim($this->annualTag);
 
         $this->validate();
 
         $budget = $this->budgetId ? Budget::query()->findOrFail($this->budgetId) : new Budget();
 
         $budget->name = $this->name;
+
+        // Before the migration has run the column does not exist, and nothing can be saved to it.
+        if (BudgetStamp::plansTagged()) {
+            $budget->annual_tag = $this->annualTag;
+        }
 
         // The year and version cannot change under existing submissions; the name always can.
         if (! $budget->exists || $this->submissionCount() === 0) {
@@ -171,6 +198,7 @@ class BudgetForm extends Component
             'editing' => $this->budgetId !== null,
             'used' => $used,
             'locked' => $used > 0,
+            'tagReady' => BudgetStamp::plansTagged(),
         ]);
     }
 }

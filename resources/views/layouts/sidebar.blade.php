@@ -18,6 +18,14 @@
         ], $levels);
     };
 
+    // An aggregation: its overview first, the five levels, then the account and project sections.
+    $aggregationMenu = fn (string $prefix) => array_values(array_filter(array_merge(
+        [['label' => 'Dashboard', 'route' => "$prefix.dashboard", 'match' => ["$prefix.dashboard"]]],
+        $tier($prefix),
+        [['label' => 'Accounts', 'route' => "$prefix.account.index", 'match' => ["$prefix.account.*", $prefix === 'corporate' ? 'corporate.account-code.*' : "$prefix.account.*"]]],
+        [$projectsReady ? ['label' => 'Projects', 'route' => "$prefix.project.index", 'match' => ["$prefix.project.*"]] : null]
+    )));
+
     $menu = [
         ['header' => 'Overview'],
         ['label' => 'Dashboard', 'icon' => 'fas fa-tachometer-alt', 'route' => 'home', 'match' => ['home']],
@@ -38,12 +46,13 @@
         ['header' => 'Aggregation'],
         [
             'label' => 'Corporate', 'icon' => 'fas fa-building',
-            'children' => array_merge($tier('corporate'), [
-                ['label' => 'Account Code', 'route' => 'corporate.account-code.index', 'match' => ['corporate.account-code.*']],
-            ]),
+            'children' => $aggregationMenu('corporate'),
         ],
-        $isAdmin ? ['label' => 'Directorate', 'icon' => 'fas fa-sitemap', 'children' => $tier('directorate')] : null,
-        $isAdmin ? ['label' => 'BU/CC', 'icon' => 'fas fa-network-wired', 'children' => $tier('bu-cc')] : null,
+        $isAdmin ? ['label' => 'Directorate', 'icon' => 'fas fa-sitemap', 'children' => $aggregationMenu('directorate')] : null,
+        $isAdmin ? ['label' => 'BU/CC', 'icon' => 'fas fa-network-wired', 'children' => $aggregationMenu('bu-cc')] : null,
+
+        ['header' => 'Analysis'],
+        ['label' => 'Submission analysis', 'icon' => 'fas fa-search-dollar', 'route' => 'analysis.index', 'match' => ['analysis.*']],
 
         ['header' => 'Schedule'],
         [

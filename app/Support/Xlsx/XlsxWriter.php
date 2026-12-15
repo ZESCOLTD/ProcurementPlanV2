@@ -59,6 +59,19 @@ class XlsxWriter
 
     private string $sheetName;
 
+    /** @var array<int, array{0: string, 1: mixed}>|null label and value rows of the optional second sheet */
+    private ?array $summary = null;
+
+    /**
+     * Add a second sheet, "Summary", of label / value rows (what the file holds, the filters, who
+     * made it). Without this the workbook has the one data sheet, as before.
+     *
+     * @param array<int, array{0: string, 1: mixed}> $rows a one-item row ["Heading"] is written bold
+     */
+    public function setSummary(array $rows): void
+    {
+        $this->summary = $rows;
+    }
     /**
      * @param array<int, array{0: string, 1: string, 2: int|float}> $columns heading, type (TEXT, NUMBER, MONEY), width
      */
@@ -193,6 +206,9 @@ class XlsxWriter
         $zip->addFromString('xl/styles.xml', $this->styles());
         $zip->addFile($this->sheetPath, 'xl/worksheets/sheet1.xml');
 
+        if ($this->summary !== null) {
+            $zip->addFromString('xl/worksheets/sheet2.xml', $this->summarySheet());
+        }
         // The sheet is a huge, very repetitive text: the fastest deflate level shrinks it almost as
         // well as the default and takes a fraction of the time.
         if (method_exists($zip, 'setCompressionName')) {
@@ -295,12 +311,17 @@ class XlsxWriter
 
     private function contentTypes(): string
     {
+        $summary = $this->summary !== null
+            ? '<Override PartName="/xl/worksheets/sheet2.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+            : '';
+
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
             . '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
             . '<Default Extension="xml" ContentType="application/xml"/>'
             . '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>'
             . '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>'
+            . $summary
             . '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'
             . '</Types>';
     }
@@ -319,7 +340,8 @@ class XlsxWriter
 
         return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
             . '<workbook xmlns="' . self::NS . '" xmlns:r="' . self::REL_NS . '">'
-            . '<sheets><sheet name="' . $name . '" sheetId="1" r:id="rId1"/></sheets>'
+            . '<sheets><sheet name="' . $name . '" sheetId="1" r:id="rId1"/>'
+            . ($this->summary !== null ? '<sheet name="Summary" sheetId="2" r:id="rId3"/>' : '') . '</sheets>'
             . '<definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'' . $name . '\'!$A$1:$'
             . $lastColumn . '$' . $this->rows . '</definedName></definedNames>'
             . '</workbook>';
@@ -331,7 +353,42 @@ class XlsxWriter
             . '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
             . '<Relationship Id="rId1" Type="' . self::REL_NS . '/worksheet" Target="worksheets/sheet1.xml"/>'
             . '<Relationship Id="rId2" Type="' . self::REL_NS . '/styles" Target="styles.xml"/>'
+            . ($this->summary !== null ? '<Relationship Id="rId3" Type="' . self::REL_NS . '/worksheet" Target="worksheets/sheet2.xml"/>' : '')
             . '</Relationships>';
+    }
+
+    /** The Summary sheet: labels in bold in the first column, values next to them. */
+    private function summarySheet(): string
+    {
+        $xml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+            . '<worksheet xmlns="' . self::NS . '">'
+            . '<cols><col min="1" max="1" width="26" customWidth="1"/><col min="2" max="2" width="60" customWidth="1"/></cols>'
+            . '<sheetData>';
+
+        foreach (array_values($this->summary ?? []) as $index => $line) {
+            $row = $index + 1;
+            $label = (string)($line[0] ?? '');
+            $xml .= '<row r="' . $row . '">';
+
+            if ($label !== '') {
+                $xml .= '<c r="A' . $row . '" s="' . self::STYLE_HEADER . '" t="inlineStr"><is>' . ($label[0] === ' ' ? '<t xml:space="preserve">' : '<t>') . self::escape($label) . '</t></is></c>';
+            }
+
+            $value = $line[1] ?? null;
+
+            if ($value !== null && $value !== '') {
+                if (is_int($value) || is_float($value)) {
+                    $style = !empty($line[2]) ? ' s="' . self::STYLE_MONEY . '"' : '';
+                    $xml .= '<c r="B' . $row . '"' . $style . '><v>' . json_encode((float)$value) . '</v></c>';
+                } else {
+                    $xml .= '<c r="B' . $row . '" t="inlineStr"><is><t xml:space="preserve">' . self::escape((string)$value) . '</t></is></c>';
+                }
+            }
+
+            $xml .= '</row>';
+        }
+
+        return $xml . '</sheetData></worksheet>';
     }
 
     private function styles(): string

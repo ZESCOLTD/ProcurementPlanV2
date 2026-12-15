@@ -2,7 +2,7 @@
     'kind', 'title', 'codeLabel', 'dataset', 'budgetTotal', 'hasSearchFilters',
     'filterCounts' => [], 'filtersTooLong' => false, 'sortOptions' => [],
     'classification' => [], 'editRoute' => null, 'uploadRoute' => null, 'templateRoute' => null,
-    'types' => [],
+    'types' => [], 'directorates' => [],
 ])
 
 @php
@@ -11,7 +11,7 @@
     $rowKindOf = fn ($item) => filled($item->article_code) ? 'article' : (filled($item->account_code) ? 'account' : 'project');
     $typeBadges = ['article' => 'badge-primary', 'account' => 'badge-info', 'project' => 'badge-warning'];
     $activeClassification = array_filter($classification, 'filled');
-    $resultUpdates = 'searchTerm, searchTermBusinessUnit, searchTermCostUnit, searchTermStaff, searchType, sort, clearFilters, filterByStaff, gotoPage, nextPage, previousPage';
+    $resultUpdates = 'searchTerm, searchTermBusinessUnit, searchTermCostUnit, searchTermDirectorate, searchTermStaff, searchType, sort, clearFilters, filterByStaff, gotoPage, nextPage, previousPage';
     $columnCount = 5 + ($editRoute ? 1 : 0) + ($isAll ? 1 : 0);
 @endphp
 
@@ -72,6 +72,16 @@
                 </div>
             @endforeach
 
+            <div class="col-sm-6 col-lg-3 mb-2">
+                <label class="mb-1" for="{{ $kind }}-filter-searchTermDirectorate">Directorate</label>
+                <select id="{{ $kind }}-filter-searchTermDirectorate" class="form-control" wire:model.live="searchTermDirectorate">
+                    <option value="">All directorates</option>
+                    @foreach ($directorates as $directorate)
+                        <option value="{{ $directorate }}">{{ $directorate }}</option>
+                    @endforeach
+                </select>
+            </div>
+
             @if ($isAll)
                 <div class="col-sm-6 col-lg-3 mb-2">
                     <label class="mb-1" for="{{ $kind }}-filter-searchType">Type</label>
@@ -113,6 +123,17 @@
                 @endforeach
             </div>
         @endif
+    </div>
+
+    <div class="position-relative">
+    {{-- Spinner over the table while a filter, sort or page change is being applied --}}
+    <div wire:loading.flex wire:target="{{ $resultUpdates }}"
+         class="align-items-start justify-content-center position-absolute w-100 h-100"
+         style="top: 0; left: 0; z-index: 5; background: rgba(255, 255, 255, 0.7); padding-top: 6rem;" role="status">
+        <div class="text-center text-success">
+            <i class="fas fa-spinner fa-spin fa-3x" aria-hidden="true"></i>
+            <div class="font-weight-bold mt-2">Applying filters…</div>
+        </div>
     </div>
 
     <div class="table-responsive" style="max-height: 65vh;" tabindex="0" role="region" aria-label="Scrollable {{ strtolower($title) }} table">
@@ -232,6 +253,7 @@
             </tbody>
         </table>
     </div>
+    </div>
 
     <div class="card-footer bg-white d-flex flex-wrap align-items-center justify-content-between">
         <div class="small text-muted mr-3" role="status">
@@ -243,7 +265,7 @@
                     {{ number_format($dataset->total()) }} matching items
                 @endif
             </span>
-            <span wire:loading wire:target="{{ $resultUpdates }}">Updating results…</span>
+            <span wire:loading wire:target="{{ $resultUpdates }}"><i class="fas fa-spinner fa-spin mr-1" aria-hidden="true"></i>Updating results…</span>
         </div>
 
         @if ($dataset->hasPages())

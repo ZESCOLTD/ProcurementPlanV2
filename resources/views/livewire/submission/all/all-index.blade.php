@@ -10,7 +10,7 @@
 
     <x-submission-index kind="all" title="All submissions" code-label="Code"
                         :dataset="$dataset" :budget-total="$budgetTotal" :has-search-filters="$hasSearchFilters"
-                        :filter-counts="$filterCounts" :filters-too-long="$filtersTooLong" :sort-options="$sortOptions"
+                        :filter-counts="$filterCounts" :filters-too-long="$filtersTooLong" :sort-options="$sortOptions" :directorates="$directorateOptions"
                         :types="$types"
                         edit-route="per-row">
         <x-slot:actions>

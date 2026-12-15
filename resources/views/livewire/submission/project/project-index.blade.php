@@ -10,7 +10,7 @@
 
     <x-submission-index kind="project" title="Projects" code-label="Project code"
                         :dataset="$dataset" :budget-total="$budgetTotal" :has-search-filters="$hasSearchFilters"
-                        :filter-counts="$filterCounts" :filters-too-long="$filtersTooLong" :sort-options="$sortOptions"
+                        :filter-counts="$filterCounts" :filters-too-long="$filtersTooLong" :sort-options="$sortOptions" :directorates="$directorateOptions"
                         edit-route="submission.project.edit"
                         upload-route="submission.project.upload.show"
                         template-route="submission.project.upload.template">

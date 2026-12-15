@@ -23,8 +23,10 @@ class QueryExport
      * @param Builder $query already filtered, limited to the exported columns and ordered
      * @param array<int, array{0: string, 1: string, 2: int|float}> $columns heading, XlsxWriter type, width
      * @param Closure(object): array $values one row of the query as the cell values, in column order
+     * @param Closure(int): array|null $summary called once every row is written, with the row count; returns the
+     *                                          label / value rows of a second "Summary" sheet
      */
-    public static function write(Builder $query, array $columns, string $sheetName, Closure $values): string
+    public static function write(Builder $query, array $columns, string $sheetName, Closure $values, ?Closure $summary = null): string
     {
         $directory = self::directory();
         $writer = new XlsxWriter($sheetName, $columns, $directory);
@@ -36,6 +38,10 @@ class QueryExport
                 if (!$writer->addRow($values($row))) {
                     break; // Excel's row limit
                 }
+            }
+
+            if ($summary !== null) {
+                $writer->setSummary($summary($writer->dataRows()));
             }
 
             $writer->save($output);

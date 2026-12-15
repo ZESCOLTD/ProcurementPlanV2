@@ -91,7 +91,26 @@ Breadcrumbs::for('corporate.item.index', function ($trail) {
 Breadcrumbs::for('corporate.account-code.index', function ($trail) {
     $trail->push('Corporate Account Codes', route('corporate.account-code.index'));
 });
+
+// Overview and the account / project sections of the three aggregations
+foreach (['corporate' => 'Corporate', 'directorate' => 'Directorate', 'bu-cc' => 'BU CC'] as $family => $label) {
+    Breadcrumbs::for($family . '.dashboard', function ($trail) use ($family, $label) {
+        $trail->push($label . ' Overview', route($family . '.dashboard'));
+    });
+
+    Breadcrumbs::for($family . '.account.index', function ($trail) use ($family, $label) {
+        $trail->push($label . ' Accounts', route($family . '.account.index'));
+    });
+
+    Breadcrumbs::for($family . '.project.index', function ($trail) use ($family, $label) {
+        $trail->push($label . ' Projects', route($family . '.project.index'));
+    });
+}
 //END OF CORPORATE
+
+Breadcrumbs::for('analysis.index', function ($trail) {
+    $trail->push('Submission analysis', route('analysis.index'));
+});
 
 //SUBMISSION CORPORATE
 Breadcrumbs::for('submission.corporate.group.index', function ($trail) {

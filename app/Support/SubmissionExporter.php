@@ -31,6 +31,9 @@ class SubmissionExporter
         }
     }
 
+    /** @var array<string, string>|null tag of each plan, keyed "year|version" */
+    private ?array $planTags = null;
+
     /** Park the filters of a list for the download address. Returns the token to put in it. */
     public static function stash(string $kind, array $filters, ?string $filePrefix = null): string
     {
@@ -179,6 +182,10 @@ class SubmissionExporter
 
             $value = $row->{$column} ?? null;
 
+            if ($column === 'annual_tag') {
+                $value = $this->annualTagOf($row, $value);
+            }
+
             if ($type === 'date') {
                 $value = QueryExport::plainDate($value);
             } elseif ($value !== null && !is_scalar($value)) {
@@ -189,6 +196,26 @@ class SubmissionExporter
         }
 
         return $values;
+    }
+
+    /**
+     * The annual tag of the plan a row was submitted under, so a download shows the tag set on the
+     * plan. A plan without a tag uses its year (as when saving); rows with no plan keep the tag
+     * they were saved with (the calendar year they were uploaded in).
+     *
+     * @param object $row
+     */
+    private function annualTagOf($row, mixed $saved): mixed
+    {
+        $year = trim((string)($row->budget_year ?? ''));
+
+        if ($year === '') {
+            return $saved;
+        }
+
+        $this->planTags ??= BudgetStamp::planTags();
+
+        return $this->planTags[$year . '|' . trim((string)($row->budget_version ?? ''))] ?? $year;
     }
 
     /** The article, account or project code of a row, whichever it has. @param object $row */

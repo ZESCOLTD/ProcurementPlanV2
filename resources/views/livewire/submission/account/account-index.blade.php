@@ -10,7 +10,7 @@
 
     <x-submission-index kind="account" title="Accounts" code-label="Account code"
                         :dataset="$dataset" :budget-total="$budgetTotal" :has-search-filters="$hasSearchFilters"
-                        :filter-counts="$filterCounts" :filters-too-long="$filtersTooLong" :sort-options="$sortOptions"
+                        :filter-counts="$filterCounts" :filters-too-long="$filtersTooLong" :sort-options="$sortOptions" :directorates="$directorateOptions"
                         edit-route="submission.account.edit"
                         upload-route="submission.account.upload.show"
                         template-route="submission.account.upload.template">

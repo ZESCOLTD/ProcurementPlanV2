@@ -13,7 +13,7 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * The list pages and their Excel download both build their rows here, so a download always holds
  * exactly what the table is showing.
  *
- * Filters (all optional): search (the code), bu, cc, staff, type (combined list only),
+ * Filters (all optional): search (the code), bu, cc, directorate (the directorate of the business unit), staff, type (combined list only),
  * group, subgroup, class (article list only), names (also match business / cost unit names),
  * sort (one of sortOptions(); applied by ordered(), not by query(), so sums stay plain).
  */
@@ -65,7 +65,36 @@ class SubmissionList
         ListFilter::apply($query, 'cc_code', (string)($filters['cc'] ?? ''), $names ? ['cc_name'] : []);
         ListFilter::apply($query, 'created_by_man_no', (string)($filters['staff'] ?? ''), ['created_by_name']);
 
+        $directorate = trim((string)($filters['directorate'] ?? ''));
+
+        if ($directorate !== '') {
+            $query->where('directorate', $directorate);
+        }
+
         return $query;
+    }
+
+    /**
+     * The directorates that have submissions, for the directorate filter.
+     *
+     * @return string[]
+     */
+    public static function directorates(): array
+    {
+        try {
+            return Submission::query()
+                ->whereNotNull('directorate')
+                ->distinct()
+                ->orderBy('directorate')
+                ->pluck('directorate')
+                ->map(fn ($name) => trim((string)$name))
+                ->filter()
+                ->unique()
+                ->values()
+                ->all();
+        } catch (\Throwable) {
+            return [];
+        }
     }
 
     /** Types the combined list can show on this database (projects need the project_code column). */

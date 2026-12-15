@@ -171,7 +171,7 @@
                                 @if (filled($meta['budget_year'] ?? null))
                                     <br>
                                     <i class="far fa-calendar-alt text-success"></i>
-                                    These items will be saved under the <strong>{{ $meta['budget_year'] }}</strong> budget year{{ filled($meta['budget_version'] ?? null) ? ', version ' . $meta['budget_version'] : '' }}.
+                                    These items will be saved under the <strong>{{ $meta['budget_year'] }}</strong> budget year{{ filled($meta['budget_version'] ?? null) ? ', version ' . $meta['budget_version'] : '' }}{{ filled($meta['year'] ?? null) ? ', annual tag ' . $meta['year'] : '' }}.
                                     <a href="{{ route('budget.index') }}">Change</a> (then upload the file again).
                                 @endif
                             </p>

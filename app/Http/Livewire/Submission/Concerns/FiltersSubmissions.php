@@ -24,6 +24,10 @@ trait FiltersSubmissions
     #[Url(as: 'cc', except: '')]
     public string $searchTermCostUnit = '';
 
+    /** The directorate of the business unit (see Directorates). Empty shows every directorate. */
+    #[Url(as: 'directorate', except: '')]
+    public string $searchTermDirectorate = '';
+
     /** Staff number(s) of the person who uploaded; a single value also matches their name. */
     #[Url(as: 'staff', except: '')]
     public string $searchTermStaff = '';
@@ -57,9 +61,14 @@ trait FiltersSubmissions
         $this->resetPage();
     }
 
+    public function updatingSearchTermDirectorate(): void
+    {
+        $this->resetPage();
+    }
+
     public function clearFilters(): void
     {
-        $this->reset('searchTerm', 'searchTermBusinessUnit', 'searchTermCostUnit', 'searchTermStaff');
+        $this->reset('searchTerm', 'searchTermBusinessUnit', 'searchTermCostUnit', 'searchTermDirectorate', 'searchTermStaff');
         $this->resetPage();
     }
 
@@ -84,6 +93,7 @@ trait FiltersSubmissions
             'search' => $this->searchTerm,
             'bu' => $this->searchTermBusinessUnit,
             'cc' => $this->searchTermCostUnit,
+            'directorate' => $this->searchTermDirectorate,
             'staff' => $this->searchTermStaff,
             'sort' => $this->sort,
         ];
@@ -106,13 +116,14 @@ trait FiltersSubmissions
         return filled($this->searchTerm)
             || filled($this->searchTermBusinessUnit)
             || filled($this->searchTermCostUnit)
+            || filled($this->searchTermDirectorate)
             || filled($this->searchTermStaff);
     }
 
     /**
      * What the filter boxes need to show: how many values each holds, and whether a list was cut.
      *
-     * @return array{filterCounts: array<string,int>, filtersTooLong: bool, sortOptions: array<string,string>}
+     * @return array{filterCounts: array<string,int>, filtersTooLong: bool, sortOptions: array<string,string>, directorateOptions: string[]}
      */
     protected function filterSummary(): array
     {
@@ -127,6 +138,7 @@ trait FiltersSubmissions
             'filterCounts' => array_map(fn ($value) => ListFilter::count($value), $boxes),
             'filtersTooLong' => collect($boxes)->contains(fn ($value) => ListFilter::exceedsLimit($value)),
             'sortOptions' => SubmissionList::sortOptions($this->exportKind()),
+            'directorateOptions' => SubmissionList::directorates(),
         ];
     }
 }

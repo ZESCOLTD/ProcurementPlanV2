@@ -2,6 +2,7 @@
 
 namespace App\Support;
 
+use App\Http\Middleware\EnsureProjectSubmissionsReady;
 use App\Models\AggregationBUCCArticle;
 use App\Models\AggregationBUCCClass;
 use App\Models\AggregationBUCCGroup;
@@ -17,28 +18,49 @@ use App\Models\AggregationDirectorateClass;
 use App\Models\AggregationDirectorateGroup;
 use App\Models\AggregationDirectorateItem;
 use App\Models\AggregationDirectorateSubGroup;
+use App\Models\Budget;
+use App\Models\SubmissionRollup;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Query\Builder as QueryBuilder;
+use Illuminate\Support\Facades\DB;
 use InvalidArgumentException;
 use Throwable;
 
 /**
  * Everything the aggregation pages share: group, sub group, class, article and item, for the
- * corporate, business unit / cost unit and directorate views of the budget.
+ * corporate, business unit / cost unit and directorate views of the budget, plus the account code
+ * and project sections (rolled up from the submissions themselves).
  *
  * The page and its Excel download both build their rows through query() and ordered(), so a
  * download always holds exactly what the table shows for the same filters and the same sort.
  *
- * Filters (all optional): search, plan (corporate), businessUnit and costUnit (where the level has
- * them), directorate (directorate views), year and version (views limited to the budget the user
- * picked), sort (one of sortOptions()).
+ * Filters (all optional): search, plan ("year|version"; every view starts on the plan the user
+ * picked on the Budget year page, empty means all plans), businessUnit and costUnit (where the
+ * level has them), directorate (directorate views), sort (one of sortOptions()).
  */
 class Aggregation
 {
     /** Top to bottom. The position is the depth: a level is narrowed by every code above it. */
     public const LEVELS = ['group', 'subgroup', 'class', 'article', 'item'];
 
+    /** Sections that are not part of the group > item hierarchy: one row per account code or project. */
+    public const SECTIONS = ['account', 'project'];
+
     public const FAMILIES = ['corporate', 'bucc', 'directorate'];
+
+    /** Level => the part of its route name (the route is "<family routes>.<segment>.index"). */
+    private const SEGMENTS = [
+        'group' => 'group',
+        'subgroup' => 'sub-group',
+        'class' => 'class',
+        'article' => 'article',
+        'item' => 'item',
+        'account' => 'account',
+        'project' => 'project',
+    ];
+
+    /** Route parameter names, in the order the codes are given to route(). */
+    private const ROUTE_PARAMETERS = ['codeGroup', 'codeSubGroup', 'codeClass', 'codeArticle'];
 
     /** Route parameter => column, in the same order as LEVELS. */
     private const SCOPE_COLUMNS = [
@@ -62,16 +84,18 @@ class Aggregation
         'class' => 'Classes',
         'article' => 'Articles',
         'item' => 'Items',
+        'account' => 'Accounts',
+        'project' => 'Projects',
     ];
 
     /**
      * What each view of the budget has.
      *
      * models: one table or view per level. routes: the start of its route names.
-     * plans: the plan filter (all budget years and versions are listed). session: only the budget
-     * the user picked is listed. unitLevels / directorateLevels / currencyLevels: the levels that
-     * show business and cost unit, directorate, and currency columns. dimensionsFirst: those
-     * columns come before the group columns instead of after.
+     * plans: the plan filter (all budget years and versions are listed). unitLevels /
+     * directorateLevels / currencyLevels: the levels that show business and cost unit, directorate,
+     * and currency columns. dimensionsFirst: those columns come before the group columns instead of
+     * after.
      */
     private const CONFIG = [
         'corporate' => [
@@ -86,7 +110,6 @@ class Aggregation
                 'item' => AggregationCorporateItem::class,
             ],
             'plans' => true,
-            'session' => false,
             'unitLevels' => ['item'],
             'directorateLevels' => ['item'],
             'directorateFilter' => false,
@@ -105,9 +128,8 @@ class Aggregation
                 'article' => AggregationBUCCArticle::class,
                 'item' => AggregationBUCCItem::class,
             ],
-            'plans' => false,
-            'session' => true,
-            'unitLevels' => self::LEVELS,
+            'plans' => true,
+            'unitLevels' => [...self::LEVELS, ...self::SECTIONS],
             'directorateLevels' => [],
             'directorateFilter' => false,
             'currencyLevels' => self::LEVELS,
@@ -125,16 +147,18 @@ class Aggregation
                 'article' => AggregationDirectorateArticle::class,
                 'item' => AggregationDirectorateItem::class,
             ],
-            'plans' => false,
-            'session' => true,
+            'plans' => true,
             'unitLevels' => [],
-            'directorateLevels' => self::LEVELS,
+            'directorateLevels' => [...self::LEVELS, ...self::SECTIONS],
             'directorateFilter' => true,
             'currencyLevels' => self::LEVELS,
             'dimensionsFirst' => true,
             'unitCost' => false,
         ],
     ];
+
+    /** The plan ("year|version") the page is on, so the links it builds keep it. Null: links carry no plan. */
+    private ?string $plan = null;
 
     private function __construct(private string $family, private string $level)
     {
@@ -146,16 +170,53 @@ class Aggregation
             throw new InvalidArgumentException("Unknown aggregation [$family].");
         }
 
-        if (!in_array($level, self::LEVELS, true)) {
+        if (!in_array($level, [...self::LEVELS, ...self::SECTIONS], true)) {
             throw new InvalidArgumentException("Unknown aggregation level [$level].");
         }
 
         return new self($family, $level);
     }
 
+    /** Make every link this builds (drill down, back, sections) stay on the given plan. */
+    public function withPlan(?string $plan): self
+    {
+        $this->plan = $plan;
+
+        return $this;
+    }
+
     public function level(): string
     {
         return $this->level;
+    }
+
+    /** True for the account and project sections, which are rolled up from submissions. */
+    public function isRollup(): bool
+    {
+        return in_array($this->level, self::SECTIONS, true);
+    }
+
+    /** The plan the signed-in user picked on the Budget year page, as "year|version" (empty when none). */
+    public static function currentPlan(): string
+    {
+        $year = trim((string)session('current_budget'));
+
+        return $year === '' ? '' : $year . '|' . trim((string)session('version'));
+    }
+
+    /** "2027 · version 1", or "All plans" for an empty plan. */
+    public static function planLabel(?string $plan): string
+    {
+        $plan = trim((string)$plan);
+
+        if ($plan === '') {
+            return 'All plans';
+        }
+
+        [$year, $version] = array_pad(explode('|', $plan, 2), 2, '');
+        $version = trim($version);
+
+        return trim($year) . ($version !== '' ? ' · version ' . $version : '');
     }
 
     public function title(): string
@@ -172,12 +233,6 @@ class Aggregation
     public function hasPlanFilter(): bool
     {
         return $this->setting('plans');
-    }
-
-    /** True when only the budget year and version the user picked are listed. */
-    public function isSessionScoped(): bool
-    {
-        return $this->setting('session');
     }
 
     public function hasUnitFilters(): bool
@@ -197,6 +252,8 @@ class Aggregation
             'group' => 'Group code or description',
             'subgroup' => 'Sub group code or description',
             'class' => 'Class code or description',
+            'account' => 'Account code',
+            'project' => 'Project code',
             default => 'Article code or description',
         };
     }
@@ -207,6 +264,8 @@ class Aggregation
             'group' => 'e.g. 01, 02 or "furniture"',
             'subgroup' => 'e.g. 04, 05 or "vehicles"',
             'class' => 'e.g. 01, 02 or "office"',
+            'account' => 'e.g. 1112300 or 51*',
+            'project' => 'e.g. 20205M',
             default => 'e.g. 010401-0184 or "paper"',
         };
     }
@@ -217,6 +276,10 @@ class Aggregation
      */
     public function query(array $scope = [], array $filters = []): Builder
     {
+        if ($this->isRollup()) {
+            return $this->rollup($filters);
+        }
+
         $depth = $this->depth();
         $config = self::HIERARCHY[$this->level] ?? self::HIERARCHY['article'];
 
@@ -236,30 +299,17 @@ class Aggregation
             $position++;
         }
 
-        if ($this->isSessionScoped()) {
-            if (filled($filters['year'] ?? null)) {
-                $query->where('annual_tag', $filters['year']);
-            }
-
-            if (filled($filters['version'] ?? null)) {
-                $query->where('version', $filters['version']);
-            }
-        }
-
-        // One plan: "year|version". Empty keeps every plan, as the pages always did.
+        // One plan: "year|version". Empty keeps every plan.
         // In these views annual_tag / version hold the plan year / plan version
         // (see the 2026_12_14 aggregation_corporate_items migration).
-        $plan = trim((string)($filters['plan'] ?? ''));
-        if ($this->hasPlanFilter() && $plan !== '') {
-            [$year, $version] = array_pad(explode('|', $plan, 2), 2, '');
+        [$year, $version] = $this->planParts($filters['plan'] ?? '');
 
-            if (trim($year) !== '') {
-                $query->where('annual_tag', trim($year));
-            }
+        if ($year !== '') {
+            $query->where('annual_tag', $year);
+        }
 
-            if (trim($version) !== '') {
-                $query->where('version', trim($version));
-            }
+        if ($version !== '') {
+            $query->where('version', $version);
         }
 
         ListFilter::apply($query, $config[1], $filters['search'] ?? '', [$config[2]]);
@@ -275,6 +325,86 @@ class Aggregation
         }
 
         return $query;
+    }
+
+    /** @return array{0: string, 1: string} year and version of a "year|version" plan (empty strings when not given) */
+    private function planParts(mixed $plan): array
+    {
+        [$year, $version] = array_pad(explode('|', trim((string)$plan), 2), 2, '');
+
+        return [trim($year), trim($version)];
+    }
+
+    /**
+     * One row per account code or project (and per plan and unit), added up from the submissions.
+     * The grouping is done in SQL as a sub query, so the page can count and page it like a view.
+     *
+     * @param array<string, mixed> $filters
+     */
+    private function rollup(array $filters): Builder
+    {
+        $column = $this->level === 'project' ? 'project_code' : 'account_code';
+        $year = BudgetStamp::yearExpression();
+        $version = BudgetStamp::versionExpression();
+
+        $select = ["{$year} AS annual_tag", "{$version} AS version"];
+        $group = [$year, $version];
+
+        foreach ($this->rollupDimensions() as $dimension) {
+            $select[] = $dimension;
+            $group[] = $dimension;
+        }
+
+        array_push($select, $column, 'COUNT(*) AS item_count', 'SUM(quantity) AS quantity', 'SUM(budget_amount) AS budget_amount');
+        $group[] = $column;
+
+        $inner = DB::table('submissions')
+            ->whereNull('deleted_at')
+            ->whereNotNull($column)
+            ->selectRaw(implode(', ', $select))
+            ->groupByRaw(implode(', ', $group));
+
+        [$planYear, $planVersion] = $this->planParts($filters['plan'] ?? '');
+
+        if ($planYear !== '') {
+            $inner->whereRaw("{$year} = ?", [$planYear]);
+        }
+
+        if ($planVersion !== '') {
+            $inner->whereRaw("{$version} = ?", [$planVersion]);
+        }
+
+        $query = SubmissionRollup::query()->fromSub($inner, 'rollup');
+
+        ListFilter::apply($query, $column, $filters['search'] ?? '');
+
+        if ($this->hasUnitFilters()) {
+            ListFilter::apply($query, 'bu_code', $filters['businessUnit'] ?? '', ['bu_name']);
+            ListFilter::apply($query, 'cc_code', $filters['costUnit'] ?? '', ['cc_name']);
+        }
+
+        $directorate = trim((string)($filters['directorate'] ?? ''));
+        if ($this->hasDirectorateFilter() && $directorate !== '') {
+            $query->where('directorate', $directorate);
+        }
+
+        return $query;
+    }
+
+    /** @return string[] columns a rolled up section is split by, besides the plan and the code */
+    private function rollupDimensions(): array
+    {
+        $dimensions = [];
+
+        if ($this->showsOn('unitLevels')) {
+            array_push($dimensions, 'bu_code', 'bu_name', 'cc_code', 'cc_name');
+        }
+
+        if ($this->showsOn('directorateLevels')) {
+            $dimensions[] = 'directorate';
+        }
+
+        return $dimensions;
     }
 
     /**
@@ -299,6 +429,32 @@ class Aggregation
      */
     public function sortOptions(): array
     {
+        if ($this->isRollup()) {
+            $code = $this->level === 'project' ? 'project_code' : 'account_code';
+            $label = $this->level === 'project' ? 'Project' : 'Account';
+
+            $options = [
+                '' => 'Default order',
+                'budget_amount:desc' => 'Budget amount: high to low',
+                'budget_amount:asc' => 'Budget amount: low to high',
+                'item_count:desc' => 'Items: most to fewest',
+                'item_count:asc' => 'Items: fewest to most',
+                $code . ':asc' => $label . ' code: A to Z',
+                $code . ':desc' => $label . ' code: Z to A',
+            ];
+
+            if ($this->hasUnitFilters()) {
+                $options['bu_code:asc'] = 'Business unit: A to Z';
+                $options['cc_code:asc'] = 'Cost unit: A to Z';
+            }
+
+            if ($this->hasDirectorateFilter()) {
+                $options['directorate:asc'] = 'Directorate: A to Z';
+            }
+
+            return $options;
+        }
+
         [$label, $code, $description] = self::HIERARCHY[$this->level] ?? self::HIERARCHY['article'];
 
         $options = [
@@ -331,7 +487,8 @@ class Aggregation
     }
 
     /**
-     * The budget years and versions that hold data, for the plan filter.
+     * The budget years and versions to choose from: the ones that hold data, the plans set up on the
+     * Budget year page, and the plan in use (even before anything is submitted into it).
      *
      * @return array<int, array{value: string, label: string}>
      */
@@ -341,32 +498,46 @@ class Aggregation
             return [];
         }
 
-        try {
-            return AggregationCorporateGroup::query()
-                ->select('annual_tag', 'version')
-                ->distinct()
-                ->orderBy('annual_tag', 'desc')
-                ->orderBy('version', 'desc')
-                ->get()
-                ->map(function ($row) {
-                    $year = trim((string)$row->annual_tag);
-                    $version = trim((string)$row->version);
+        $plans = [];
+        $add = function (mixed $year, mixed $version) use (&$plans) {
+            $year = trim((string)$year);
+            $version = trim((string)$version);
 
-                    return [
-                        'value' => $year . '|' . $version,
-                        'label' => $year . ($version !== '' ? ' · version ' . $version : ''),
-                    ];
-                })
-                ->all();
+            if ($year !== '') {
+                $plans[$year . '|' . $version] = [$year, $version];
+            }
+        };
+
+        try {
+            foreach (AggregationCorporateGroup::query()->select('annual_tag', 'version')->distinct()->get() as $row) {
+                $add($row->annual_tag, $row->version);
+            }
         } catch (Throwable) {
-            return [];
+            // the list is only a convenience: fall through to the plans that are known otherwise
         }
+
+        try {
+            foreach (Budget::query()->get(['year', 'version']) as $budget) {
+                $add($budget->year, $budget->version);
+            }
+        } catch (Throwable) {
+        }
+
+        [$currentYear, $currentVersion] = $this->planParts(self::currentPlan());
+        $add($currentYear, $currentVersion);
+
+        uasort($plans, fn (array $a, array $b) => strnatcmp($b[0], $a[0]) ?: strnatcmp($b[1], $a[1]));
+
+        return array_values(array_map(
+            fn (string $value) => ['value' => $value, 'label' => self::planLabel($value)],
+            array_keys($plans)
+        ));
     }
 
     /**
      * The directorates that have rows, for the directorate filter.
      *
-     * @param array<string, mixed> $filters year and version limit the list to the budget in use
+     * @param array<string, mixed> $filters plan limits the list to that budget year and version
      * @return string[]
      */
     public function directorates(array $filters = []): array
@@ -375,12 +546,14 @@ class Aggregation
             return [];
         }
 
+        [$year, $version] = $this->planParts($filters['plan'] ?? '');
+
         try {
             $model = $this->setting('models')['group'];
 
             return $model::query()
-                ->when(filled($filters['year'] ?? null), fn ($query) => $query->where('annual_tag', $filters['year']))
-                ->when(filled($filters['version'] ?? null), fn ($query) => $query->where('version', $filters['version']))
+                ->when($year !== '', fn ($query) => $query->where('annual_tag', $year))
+                ->when($version !== '', fn ($query) => $query->where('version', $version))
                 ->whereNotNull('directorate')
                 ->distinct()
                 ->orderBy('directorate')
@@ -459,7 +632,8 @@ class Aggregation
      * Columns of the table on screen.
      *
      * type "plan": budget year and version; "pair": a code with its description (the level's own
-     * pair links to the level below); "text"; "currency"; "number"; "money".
+     * pair links to the level below); "code": a code on its own; "text"; "currency"; "number";
+     * "money"; "share": the row's part of the budget of all matching rows.
      *
      * @return array<int, array{label: string, type: string, keys: string[], drill?: bool, align?: string}>
      */
@@ -476,6 +650,17 @@ class Aggregation
 
         if ($this->showsOn('directorateLevels')) {
             $dimensions[] = ['label' => 'Directorate', 'type' => 'text', 'keys' => ['directorate']];
+        }
+
+        if ($this->isRollup()) {
+            $code = $this->level === 'project' ? 'project_code' : 'account_code';
+
+            return array_merge($columns, $dimensions, [
+                ['label' => $this->level === 'project' ? 'Project code' : 'Account code', 'type' => 'code', 'keys' => [$code]],
+                ['label' => 'Items', 'type' => 'number', 'keys' => ['item_count'], 'align' => 'right'],
+                ['label' => 'Budget (ZMW)', 'type' => 'money', 'keys' => ['budget_amount'], 'align' => 'right'],
+                ['label' => 'Share', 'type' => 'share', 'keys' => ['budget_amount']],
+            ]);
         }
 
         $hierarchy = [];
@@ -501,6 +686,7 @@ class Aggregation
         }
 
         $columns[] = ['label' => 'Budget (ZMW)', 'type' => 'money', 'keys' => ['budget_amount'], 'align' => 'right'];
+        $columns[] = ['label' => 'Share', 'type' => 'share', 'keys' => ['budget_amount']];
 
         return $columns;
     }
@@ -526,6 +712,16 @@ class Aggregation
 
         if ($this->showsOn('directorateLevels')) {
             $dimensions[] = ['Directorate', 'directorate', 'text'];
+        }
+
+        if ($this->isRollup()) {
+            $code = $this->level === 'project' ? 'project_code' : 'account_code';
+
+            return array_merge($columns, $dimensions, [
+                [$this->level === 'project' ? 'Project code' : 'Account code', $code, 'text'],
+                ['Items', 'item_count', 'number'],
+                ['Budget amount (ZMW)', 'budget_amount', 'number'],
+            ]);
         }
 
         $hierarchy = [];
@@ -556,14 +752,39 @@ class Aggregation
         return $columns;
     }
 
-    public function fileName(): string
+    /** Name of the Excel file: the view, the section, the plan and when it was made. */
+    public function fileName(?string $plan = null): string
     {
-        return $this->setting('file') . '-' . strtolower($this->title()) . '-' . now()->format('Ymd-His') . '.xlsx';
+        $plan = trim((string)$plan);
+        $label = $plan === '' ? 'all-plans' : strtolower(preg_replace('/[^A-Za-z0-9]+/', '-', trim(str_replace('|', ' v', $plan))) ?? '');
+
+        return $this->setting('file') . '-' . strtolower($this->title()) . '-' . trim($label, '-') . '-' . now()->format('Ymd-His') . '.xlsx';
+    }
+
+    /** The sheet name and title of the file, e.g. "Directorate aggregation: articles". */
+    public function reportTitle(): string
+    {
+        return $this->heading() . ': ' . strtolower($this->title());
     }
 
     /** @return string[] columns of the default order */
     private function defaultOrder(): array
     {
+        if ($this->isRollup()) {
+            $columns = [$this->level === 'project' ? 'project_code' : 'account_code'];
+
+            if ($this->hasUnitFilters()) {
+                array_push($columns, 'bu_code', 'cc_code');
+            }
+
+            if ($this->hasDirectorateFilter()) {
+                $columns[] = 'directorate';
+            }
+
+            // The plan last, so a code keeps one steady place when several plans are listed
+            return array_merge($columns, ['annual_tag', 'version']);
+        }
+
         $columns = array_slice(
             ['code_group', 'code_subgroup', 'code_class', 'article_code'],
             0,
@@ -579,7 +800,7 @@ class Aggregation
             $columns[] = 'directorate';
         }
 
-        return $columns;
+        return array_merge($columns, ['annual_tag', 'version']);
     }
 
     /** @return array<string, array{0: string, 1: string, 2: string}> */
@@ -605,8 +826,71 @@ class Aggregation
         return self::CONFIG[$this->family][$key];
     }
 
-    private function route(string $name, array $parameters = []): string
+    private function route(string $name, array $parameters = [], array $query = []): string
     {
-        return route($this->setting('routes') . '.' . $name, $parameters);
+        // Codes are given in order; name them so the plan can ride along as a query string.
+        $named = array_combine(array_slice(self::ROUTE_PARAMETERS, 0, count($parameters)), array_values($parameters)) ?: [];
+
+        if ($this->plan !== null) {
+            $named['plan'] = $this->plan;
+        }
+
+        return route($this->setting('routes') . '.' . $name, $named + $query);
+    }
+
+    /**
+     * Address of a page of this view (for the overview's links), e.g. link('group.index', [], ['bu' => '1409100']).
+     *
+     * @param string[] $codes group, sub group, class, article codes the route needs, in that order
+     * @param array<string, string> $query extra filters for the page (bu, cc, directorate, search ...)
+     */
+    public function link(string $name, array $codes = [], array $query = []): string
+    {
+        return $this->route($name, $codes, $query);
+    }
+
+    /**
+     * The pages of this view, for the tabs on top of every page: overview, the five levels, and the
+     * account and project sections.
+     *
+     * @return array<int, array{key: string, label: string, url: string, active: bool}>
+     */
+    public function sections(): array
+    {
+        $sections = [[
+            'key' => 'dashboard',
+            'label' => 'Overview',
+            'url' => $this->route('dashboard'),
+            'active' => false,
+        ]];
+
+        $levels = [...self::LEVELS, 'account'];
+
+        if (EnsureProjectSubmissionsReady::isReady()) {
+            $levels[] = 'project';
+        }
+
+        foreach ($levels as $level) {
+            $sections[] = [
+                'key' => $level,
+                'label' => self::TITLES[$level],
+                'url' => $this->route(self::SEGMENTS[$level] . '.index'),
+                'active' => $level === $this->level,
+            ];
+        }
+
+        return $sections;
+    }
+
+    /** The overview page of this view. */
+    public function dashboardUrl(): string
+    {
+        return $this->route('dashboard');
+    }
+
+    /** The page of one section (group ... project) of this view. */
+    public function sectionUrl(string $level): string
+    {
+        return $this->route((self::SEGMENTS[$level] ?? 'group') . '.index');
     }
 }

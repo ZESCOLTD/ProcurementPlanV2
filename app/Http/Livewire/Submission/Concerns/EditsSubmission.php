@@ -6,6 +6,7 @@ use App\Models\BudgetSystem\OrganogramMappingView;
 use App\Models\FundSource;
 use App\Models\Submission;
 use App\Support\BudgetStamp;
+use App\Support\Directorates;
 use Carbon\Carbon;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Auth;
@@ -85,7 +86,7 @@ trait EditsSubmission
         $this->submission = $submission;
 
         if (!$submission->exists) {
-            $this->submission->annual_tag = now()->format('Y');
+            $this->submission->annual_tag = BudgetStamp::annualTag();
             $this->submission->version = 1;
             $this->submission->bu_code = Auth::user()->bu_code ?? null;
             $this->submission->cc_code = Auth::user()->cc_code ?? null;
@@ -288,6 +289,7 @@ trait EditsSubmission
         $model->fill($data);
         $model->bu_name = $this->unitName('bu_code', 'bu_description', $model->bu_code);
         $model->cc_name = $this->unitName('cc_code', 'cc_description', $model->cc_code);
+        $model->directorate = Directorates::forUnit($model->bu_code, $model->cc_code) ?? $model->directorate;
 
         if (!$this->beforeSave($model, $data)) {
             return;
@@ -377,7 +379,8 @@ trait EditsSubmission
         if ($model->exists) {
             $prefix = 'updated';
         } else {
-            $model->annual_tag = now()->format('Y');
+            // The annual tag set on the selected plan (Budget year page), not the calendar year.
+            $model->annual_tag = BudgetStamp::annualTag();
             $model->version = 1;
 
             // Remember which plan was selected when this item was entered (no-op before the migration)

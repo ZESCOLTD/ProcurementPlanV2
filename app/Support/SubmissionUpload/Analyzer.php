@@ -3,6 +3,7 @@
 namespace App\Support\SubmissionUpload;
 
 use App\Support\BudgetStamp;
+use App\Support\Directorates;
 use App\Support\SubmissionTemplate;
 use DateTime;
 use Illuminate\Support\Str;
@@ -56,7 +57,8 @@ class Analyzer
     public function analyse(string $path, string $fileName, Staging $staging, mixed $userId): array
     {
         $rows = $this->read($path);
-        $year = $this->year ?? now()->format('Y');
+        // The annual tag comes from the plan selected on the Budget year page (set when the plan was added).
+        $year = $this->year ?? BudgetStamp::annualTag();
 
         // The plan selected on the Budget year page right now. It is fixed here, so what the
         // preview shows is what gets saved even if another tab switches plan before "Upload".
@@ -561,6 +563,7 @@ class Analyzer
                 'bu_name' => $buName,
                 'cc_code' => $norm['cc_code'],
                 'cc_name' => $ccName,
+                'directorate' => Directorates::forUnit($norm['bu_code'], $norm['cc_code']),
                 'user_department' => $this->sanitize($norm['department']),
             ];
     }

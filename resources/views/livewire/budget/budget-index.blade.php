@@ -53,10 +53,22 @@
                 <div class="h5 mb-0 font-weight-bold">
                     {{ $currentYear }} plan{{ filled($currentVersion) ? ', version ' . $currentVersion : '' }}
                 </div>
+                @if ($currentStats)
+                    <div class="small text-muted mt-1">
+                        {{ number_format($currentStats['items']) }} {{ \Illuminate\Support\Str::plural('item', $currentStats['items']) }}
+                        &middot; ZMW {{ number_format($currentStats['budget'], 2) }}
+                        @if ($currentStats['last'])
+                            &middot; last submission {{ $currentStats['last'] }}
+                        @endif
+                    </div>
+                @endif
             </div>
-            <a class="btn btn-outline-success mt-2 mt-sm-0" href="{{ route('home') }}">
-                Continue to dashboard <i class="fas fa-arrow-right ml-1" aria-hidden="true"></i>
-            </a>
+            <div class="mt-2 mt-sm-0">
+                <a class="btn btn-success" href="{{ route('submission.article.index') }}">
+                    Open submissions <i class="fas fa-arrow-right ml-1" aria-hidden="true"></i>
+                </a>
+                <a class="btn btn-outline-success" href="{{ route('home') }}">Dashboard</a>
+            </div>
         </div>
     @else
         <div class="callout callout-warning">
@@ -85,6 +97,8 @@
                 @php
                     $current = $isCurrent($item);
                     $stats = $figures[trim((string)$item->year) . '|' . trim((string)$item->version)] ?? null;
+                    $isLatest = ($latestVersions[trim((string)$item->year)] ?? null) === trim((string)$item->version);
+                    $tag = trim((string)($item->annual_tag ?? ''));
                 @endphp
                 <div class="col-md-6 col-xl-4" wire:key="budget-{{ $item->id }}">
                     <div class="card shadow-sm h-100 {{ $current ? 'card-success card-outline' : '' }}">
@@ -93,35 +107,52 @@
                                 <div>
                                     <div class="display-4 font-weight-bold mb-0" style="line-height: 1">{{ $item->year ?? '—' }}</div>
                                     <div class="text-muted">{{ $item->name ?: 'Budget' }}</div>
-                                    @if ($canAdd)
-                                        <a class="small" href="{{ route('budget.edit', $item->id) }}"><i class="fas fa-edit mr-1" aria-hidden="true"></i>Edit</a>
-                                    @endif
                                 </div>
                                 <div class="text-right">
                                     <span class="badge badge-light border">Version {{ $item->version ?? '—' }}</span>
                                     @if ($current)
                                         <div class="mt-1"><span class="badge badge-success"><i class="fas fa-check mr-1" aria-hidden="true"></i> In use</span></div>
                                     @endif
+                                    @if ($isLatest && ($latestVersions[trim((string)$item->year)] ?? '1') !== '1')
+                                        <div class="mt-1"><span class="badge badge-info">Latest version</span></div>
+                                    @endif
                                 </div>
+                            </div>
+
+                            <div class="small text-muted">
+                                @if ($tag !== '')
+                                    <span class="mr-2" title="Saved on every row submitted to this plan"><i class="fas fa-tag mr-1" aria-hidden="true"></i>Annual tag <b>{{ $tag }}</b></span>
+                                @endif
+                                @if ((string)$item->year === $thisYear)
+                                    <span class="badge badge-warning">Current calendar year</span>
+                                @endif
                             </div>
 
                             <div class="row text-center border-top pt-3 mt-3">
                                 @if ($stats)
                                     <div class="col-6">
                                         <div class="h5 mb-0">{{ number_format($stats['items']) }}</div>
-                                        <div class="text-muted small">Items</div>
+                                        <div class="text-muted small">{{ \Illuminate\Support\Str::plural('Item', $stats['items']) }}</div>
                                     </div>
                                     <div class="col-6">
                                         <div class="h5 mb-0">{{ number_format($stats['budget'], 2) }}</div>
                                         <div class="text-muted small">Budget (ZMW)</div>
                                     </div>
+                                    @if ($stats['last'])
+                                        <div class="col-12 text-muted small mt-2">Last submission {{ $stats['last'] }}</div>
+                                    @endif
                                 @else
                                     <div class="col-12 text-muted small">Nothing submitted yet</div>
                                 @endif
                             </div>
                         </div>
 
-                        <div class="card-footer bg-white">
+                        <div class="card-footer bg-white d-flex">
+                            @if ($canAdd)
+                                <a class="btn btn-outline-secondary mr-2" href="{{ route('budget.edit', $item->id) }}" title="Edit this plan" aria-label="Edit {{ $item->year }} version {{ $item->version }}">
+                                    <i class="fas fa-edit" aria-hidden="true"></i>
+                                </a>
+                            @endif
                             @if ($current)
                                 <a class="btn btn-success btn-block" href="{{ route('submission.article.index') }}">
                                     Open submissions <i class="fas fa-arrow-right ml-1" aria-hidden="true"></i>

@@ -64,10 +64,30 @@
                         </div>
 
                         @if (filled($year) && filled($version) && ! $errors->has('year') && ! $errors->has('version'))
-                            <div class="text-muted small">
+                            <div class="text-muted small mb-3">
                                 This will appear as <b>{{ $year }} plan, version {{ $version }}</b>.
                             </div>
                         @endif
+
+                        <div class="form-group">
+                            <label for="budget-annual-tag">Annual tag</label>
+                            <input id="budget-annual-tag" type="text" wire:model.live.debounce.400ms="annualTag" maxlength="20" autocomplete="off"
+                                   @disabled(! $tagReady)
+                                   class="form-control @error('annualTag') is-invalid @enderror"
+                                   placeholder="e.g. {{ filled($year) ? $year : now()->year + 1 }}">
+                            @error('annualTag') <span class="invalid-feedback d-block">{{ $message }}</span> @enderror
+                            @if ($tagReady)
+                                <small class="form-text text-muted">
+                                    Saved as the annual tag on everything submitted to this plan: uploads, forms and the Excel downloads.
+                                    It follows the year unless you type something different.
+                                    @if ($locked) Items already saved keep the tag they have. @endif
+                                </small>
+                            @else
+                                <small class="form-text text-warning">
+                                    Not available yet: run <code>php artisan migrate</code> to add it.
+                                </small>
+                            @endif
+                        </div>
 
                         @error('delete')
                             <div class="alert alert-danger mt-3 mb-0">{{ $message }}</div>

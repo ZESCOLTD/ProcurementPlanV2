@@ -68,6 +68,7 @@ class ArticleIndex extends Component
             'search' => $this->searchTerm,
             'bu' => $this->searchTermBusinessUnit,
             'cc' => $this->searchTermCostUnit,
+            'directorate' => $this->searchTermDirectorate,
             'staff' => $this->searchTermStaff,
             'group' => $this->codeGroup,
             'subgroup' => $this->codeSubGroup,
