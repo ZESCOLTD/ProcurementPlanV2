@@ -49,6 +49,19 @@
         .pf-bar > span { display: block; height: 100%; }
     </style>
 
+    {{-- ====================================================== Find people --}}
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
+        <div class="text-muted small mb-1">
+            @if ($isOwner) My profile @else Viewing a colleague&rsquo;s profile @endif
+            @unless ($isOwner)
+                &middot; <a href="{{ route('profile') }}">back to my profile</a>
+            @endunless
+        </div>
+        <div class="mb-1 w-100 w-md-auto" style="max-width:420px; flex: 1 1 280px">
+            <livewire:profile.profile-search />
+        </div>
+    </div>
+
     {{-- ============================================================ Hero --}}
     <div class="card border-0 shadow-sm overflow-hidden">
         <div class="pf-banner"></div>
@@ -75,8 +88,8 @@
                 @if (filled($user->email))
                     <a class="pf-chip" href="mailto:{{ $user->email }}"><i class="fas fa-envelope"></i>{{ $user->email }}</a>
                 @endif
-                @if ($isOwner && filled($user->mobile_no))
-                    <span class="pf-chip" title="Only you can see this"><i class="fas fa-phone"></i>{{ $user->mobile_no }}</span>
+                @if ($seeAll && filled($user->mobile_no))
+                    <span class="pf-chip" title="{{ $isOwner ? 'Only you can see this' : 'Private: visible to you because of your role' }}"><i class="fas fa-phone"></i>{{ $user->mobile_no }}</span>
                 @endif
                 @if (filled($user->station))<span class="pf-chip"><i class="fas fa-map-marker-alt"></i>{{ $user->station }}</span>@endif
                 @if (filled($user->grade))<span class="pf-chip"><i class="fas fa-layer-group"></i>Grade {{ $user->grade }}</span>@endif
@@ -106,6 +119,34 @@
     </div>
 
     <div class="row">
+        {{-- ====================================================== Private details (role based) --}}
+        @if ($seeAll && ! $isOwner)
+            <div class="col-12 mt-3">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-white">
+                        <h3 class="card-title font-weight-bold"><i class="fas fa-user-lock mr-1"></i> Private details</h3>
+                        <small class="text-muted ml-2">Visible to you because of your role</small>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <dl class="pf-dl col-md-6">
+                                <dt>NRC</dt><dd>{{ $val($user->nrc) }}</dd>
+                                <dt>Date of birth</dt><dd>{{ $day($user->dob) }}</dd>
+                                <dt>Sex</dt><dd>{{ $val($user->sex) }}</dd>
+                                <dt>Phone</dt><dd>{{ $val($user->mobile_no) }}</dd>
+                            </dl>
+                            <dl class="pf-dl col-md-6">
+                                <dt>Job code</dt><dd>{{ $val($user->job_code) }}</dd>
+                                <dt>Group type</dt><dd>{{ $val($user->group_type) }}</dd>
+                                <dt>Contract</dt><dd>{{ $val($user->contract_type) }}</dd>
+                                <dt>Contract period</dt><dd>{{ $day($user->con_wef_date) }} &ndash; {{ $day($user->con_wet_date) }}</dd>
+                            </dl>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        @endif
+
         {{-- ====================================================== Activity --}}
         <div class="col-12">
             @if (! $hasManNo)
@@ -126,7 +167,7 @@
             @else
                 <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white pb-0 border-bottom-0">
-                        @if ($isOwner)
+                        @if ($canManageSubmissions)
                             <ul class="nav nav-tabs pf-tabs border-bottom-0">
                                 <li class="nav-item">
                                     <a class="nav-link" :class="{ active: tab === 'recent' }" x-on:click.prevent="tab = 'recent'">
@@ -187,7 +228,7 @@
                                         <td class="text-right text-nowrap">{{ number_format($item['budget'], 2) }}</td>
                                         <td class="text-nowrap">{{ $item['at']?->format('d M Y') ?? '—' }}</td>
                                         <td class="text-right">
-                                            @if ($isOwner && in_array($item['kind'], ['article', 'account', 'project'], true))
+                                            @if ($canManageSubmissions && in_array($item['kind'], ['article', 'account', 'project'], true))
                                                 <a href="{{ route('submission.' . $item['kind'] . '.edit', $item['id']) }}"
                                                    class="btn btn-xs btn-outline-secondary">Edit</a>
                                             @endif
@@ -199,15 +240,15 @@
                         </div>
                         <div class="card-footer bg-white text-muted small">
                             Showing the {{ $recent->count() }} most recent of {{ number_format($activity['items']) }} items.
-                            @if ($isOwner)
+                            @if ($canManageSubmissions)
                                 <a href="#" x-on:click.prevent="tab = 'manage'">Manage or delete by plan</a>
                             @endif
                         </div>
                     </div>
 
-                    @if ($isOwner)
+                    @if ($canManageSubmissions)
                         <div x-show="tab === 'manage'" style="display:none">
-                            <livewire:profile.my-submissions />
+                            <livewire:profile.my-submissions :man-no="$user->man_no" :key="'subs-' . $user->man_no" />
                         </div>
                     @endif
                 </div>

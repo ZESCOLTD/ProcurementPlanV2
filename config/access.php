@@ -20,7 +20,7 @@ return [
      * Staff man numbers made Super Admin by `access:install`. Until somebody holds the Super Admin
      * role in the database they are also treated as Super Admin, so nobody can be locked out.
      */
-    'bootstrap_admins' => ['76285'],
+    'bootstrap_admins' => ['76285', '76297'],
 
     /* Every permission the application checks, grouped for the Roles screen. name => description */
     'permissions' => [
@@ -32,6 +32,10 @@ return [
             'users.manage' => 'Assign roles to users, suspend and restore users',
             'roles.manage' => 'Create, edit and delete roles',
         ],
+        'Profiles and submissions' => [
+            'profiles.view-all' => 'See everything on anyone\'s profile, including private details',
+            'submissions.manage-all' => 'View, edit and delete any user\'s submissions from their profile',
+        ],
     ],
 
     /*
@@ -41,6 +45,10 @@ return [
     'roles' => [
         'Super Admin' => [
             'description' => 'Everything, including users and roles.',
+            'permissions' => '*',
+        ],
+        'System Admin' => [
+            'description' => 'Runs the system: users, roles, budget years and every user\'s submissions. Cannot give or remove Super Admin.',
             'permissions' => '*',
         ],
         'Budget Administrator' => [

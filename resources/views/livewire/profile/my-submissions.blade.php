@@ -14,7 +14,7 @@
                 @endif
 
                 @if ($plans === [])
-                    <p class="text-muted mb-0">You have no submissions left.</p>
+                    <p class="text-muted mb-0">{{ $isOwn ? 'You have' : 'This person has' }} no submissions left.</p>
                 @else
                     <p class="text-muted small mb-2">
                         Pick a plan to see only that plan&rsquo;s submissions, then tick the ones to remove.
@@ -83,7 +83,7 @@
                             <div class="col-sm-5 mb-2">
                                 <label class="small text-muted mb-0">One {{ $scopeNow }} only</label>
                                 <select class="form-control form-control-sm" wire:model.live="code">
-                                    <option value="">All my {{ $scopeNow }}s ({{ count($codes) }})</option>
+                                    <option value="">All {{ $isOwn ? 'my' : 'their' }} {{ $scopeNow }}s ({{ count($codes) }})</option>
                                     @foreach ($codes as $option)
                                         <option value="{{ $option['code'] }}">{{ $option['code'] }}{{ $option['name'] !== '' ? ' - ' . $option['name'] : '' }} ({{ $option['items'] }})</option>
                                     @endforeach

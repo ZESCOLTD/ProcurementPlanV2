@@ -1,6 +1,8 @@
 @php
     $user = Auth::user();
-    $isAdmin = trim((string)($user?->man_no)) === '76285';
+    $isAdmin = trim((string)($user?->man_no)) === '76285' || \App\Support\Access::isSuperAdmin($user);
+    $canUsers = \App\Support\Access::allowsAny($user, 'users.view', 'users.manage');
+    $canRoles = \App\Support\Access::allows($user, 'roles.manage');
     $budgetYear = session('current_budget');
     $planVersion = session('version');
     $projectsReady = \App\Http\Middleware\EnsureProjectSubmissionsReady::isReady();
@@ -68,6 +70,10 @@
             'label' => 'Corporate', 'icon' => 'fas fa-layer-group',
             'children' => $tier('submission.corporate', ['group', 'sub-group', 'class', 'article']),
         ] : null,
+
+        ($canUsers || $canRoles) ? ['header' => 'Administration'] : null,
+        $canUsers ? ['label' => 'Users', 'icon' => 'fas fa-users-cog', 'route' => 'admin.users', 'match' => ['admin.users']] : null,
+        $canRoles ? ['label' => 'Roles', 'icon' => 'fas fa-user-shield', 'route' => 'admin.roles', 'match' => ['admin.roles']] : null,
     ];
 
     $menu = array_values(array_filter($menu));

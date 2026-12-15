@@ -3,6 +3,7 @@
 namespace App\Http\Livewire\Profile;
 
 use App\Models\Submission;
+use App\Support\Access;
 use App\Support\BudgetStamp;
 use App\Support\ListFilter;
 use App\Support\SubmissionActivity;
@@ -11,6 +12,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Livewire\Attributes\Locked;
 use Livewire\Component;
 use Livewire\WithPagination;
 use Throwable;
@@ -22,7 +24,8 @@ use Throwable;
  *
  * Removal is permanent (the rows are deleted, not just hidden), because the aggregation pages read
  * the submissions table and a hidden row would still be counted there. Every query is limited to
- * rows created by the signed-in user, whatever the browser sends.
+ * rows created by the profile's owner, whatever the browser sends. The owner is the signed-in user,
+ * unless the viewer holds the submissions.manage-all permission (checked on every query).
  */
 class MySubmissions extends Component
 {
@@ -60,8 +63,13 @@ class MySubmissions extends Component
 
     public ?string $failure = null;
 
-    public function mount(): void
+    /** Whose submissions these are; empty means the signed-in user's own. */
+    #[Locked]
+    public string $ownerManNo = '';
+
+    public function mount(?string $manNo = null): void
     {
+        $this->ownerManNo = trim((string)$manNo);
         $this->manNo();
     }
 
@@ -166,8 +174,9 @@ class MySubmissions extends Component
             return;
         }
 
-        Log::info('Submissions removed by their owner', [
+        Log::info('Submissions removed', [
             'user' => $this->manNo(),
+            'removed_by' => trim((string)Auth::user()?->man_no),
             'deleted' => $deleted,
             'plan' => $this->plan,
             'scope' => $this->scope(),
@@ -226,6 +235,7 @@ class MySubmissions extends Component
             'budget' => (float)($totals->budget_sum ?? 0),
             'selectedCount' => $this->allMatching ? $total : count($this->selected),
             'planLabel' => $this->planLabel($this->plan),
+            'isOwn' => $this->isOwn(),
         ]);
     }
 
@@ -233,14 +243,23 @@ class MySubmissions extends Component
 
     private function manNo(): string
     {
-        $manNo = trim((string)Auth::user()?->man_no);
+        $own = trim((string)Auth::user()?->man_no);
+        $manNo = $this->ownerManNo !== '' ? $this->ownerManNo : $own;
 
         abort_if($manNo === '', 403);
+
+        // Someone else's rows: only with the permission, checked again on every request.
+        abort_if($manNo !== $own && ! Access::allows(Auth::user(), 'submissions.manage-all'), 403);
 
         return $manNo;
     }
 
-    /** Only ever the signed-in user's own rows. */
+    private function isOwn(): bool
+    {
+        return $this->manNo() === trim((string)Auth::user()?->man_no);
+    }
+
+    /** Only ever this profile's rows: the user's own, or the chosen person's for those allowed. */
     private function base(): Builder
     {
         return Submission::query()->where('created_by_man_no', $this->manNo());

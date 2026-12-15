@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Profile;
 
 use App\Models\Submission;
 use App\Models\User;
+use App\Support\Access;
 use App\Support\SubmissionActivity;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
@@ -20,8 +21,9 @@ use Throwable;
  *
  * Anyone signed in can open a colleague's profile (/profile/{man no}) and sees the public part:
  * name, job title, organisation, email and submission activity. Employment details, NRC, date of
- * birth and phone number are private: they are only rendered when the viewer is the owner, and the
- * view never receives them otherwise.
+ * birth and phone number are private: they are only rendered when the viewer is the owner (or holds
+ * the profiles.view-all permission, e.g. a Super Admin), and the view never receives them otherwise.
+ * Whoever holds submissions.manage-all can also review and delete that person's submissions.
  */
 class ProfileIndex extends Component
 {
@@ -69,10 +71,14 @@ class ProfileIndex extends Component
         abort_if(! $user, 404);
 
         $manNo = trim((string)($user->man_no));
+        $seeAll = $isOwner || Access::allows($viewer, 'profiles.view-all');
+        $manageAll = ! $isOwner && $manNo !== '' && Access::allows($viewer, 'submissions.manage-all');
 
         return view('livewire.profile.profile-index', [
             'isOwner' => $isOwner,
-            'user' => $this->present($user, $isOwner),
+            'seeAll' => $seeAll,
+            'canManageSubmissions' => $isOwner || $manageAll,
+            'user' => $this->present($user, $seeAll),
             'initials' => $this->initials((string)($user?->name ?: $user?->username)),
             'status' => $this->status($user),
             'roles' => $this->roles($user),
@@ -82,10 +88,10 @@ class ProfileIndex extends Component
         ]);
     }
 
-    /** Private fields are stripped for everyone except the owner. */
-    private function present(User $user, bool $isOwner): User
+    /** Private fields are stripped unless the viewer may see everything. */
+    private function present(User $user, bool $seeAll): User
     {
-        if ($isOwner) {
+        if ($seeAll) {
             return $user;
         }
 
