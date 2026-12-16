@@ -12,9 +12,9 @@
                         :dataset="$dataset" :budget-total="$budgetTotal" :has-search-filters="$hasSearchFilters"
                         :filter-counts="$filterCounts" :filters-too-long="$filtersTooLong" :sort-options="$sortOptions" :directorates="$directorateOptions"
                         :classification="['Group' => $codeGroup, 'Subgroup' => $codeSubGroup, 'Class' => $codeClass]"
-                        upload-route="submission.article.upload.show"
+                        upload-route="submission.upload.show"
                         edit-route="submission.article.edit"
-                        template-route="submission.article.upload.template">
+                        template-route="submission.upload.template">
         <x-slot:actions>
             <button type="button" class="btn btn-outline-secondary mr-2 mb-2"
                     wire:click="download" wire:loading.attr="disabled" wire:target="download">

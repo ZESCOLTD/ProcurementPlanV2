@@ -43,47 +43,22 @@ class SubmissionController extends Controller
 
     // The upload pages themselves are the Livewire component App\Http\Livewire\Submission\Upload\Uploader
 
-    public function ArticleImportView()
+    public function ImportView()
     {
-        return view('submission.article.upload.show');
-    }
-
-    public function AccountImportView()
-    {
-        return view('submission.account.upload.show');
-    }
-
-    public function ProjectImportView()
-    {
-        return view('submission.project.upload.show');
-    }
-
-    public function ArticleTemplate()
-    {
-        return $this->downloadTemplate('article');
-    }
-
-    public function AccountTemplate()
-    {
-        return $this->downloadTemplate('account');
-    }
-
-    public function ProjectTemplate()
-    {
-        return $this->downloadTemplate('project');
+        return view('submission.upload.show');
     }
 
     /**
      * Generated on every request, so it always matches the current import rules.
      */
-    private function downloadTemplate(string $kind): StreamedResponse
+    public function Template(): StreamedResponse
     {
-        $spreadsheet = SubmissionTemplate::make($kind, SubmissionTemplate::reference());
+        $spreadsheet = SubmissionTemplate::make(SubmissionTemplate::reference());
 
         return response()->streamDownload(function () use ($spreadsheet) {
             (new XlsxWriter($spreadsheet))->save('php://output');
             $spreadsheet->disconnectWorksheets();
-        }, SubmissionTemplate::fileName($kind), [
+        }, SubmissionTemplate::fileName(), [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Cache-Control' => 'no-store',
         ]);
@@ -100,15 +75,12 @@ class SubmissionController extends Controller
         $staging = Staging::find($token, auth()->id());
         abort_unless($staging && $staging->has('errors.jsonl'), 404, 'This list of rows is no longer available. Please upload the file again.');
 
-        $kind = $staging->meta()['kind'] ?? null;
-        abort_unless(in_array($kind, SubmissionTemplate::KINDS, true), 404);
-
-        $spreadsheet = ErrorWorkbook::build($kind, $staging, SubmissionTemplate::reference());
+        $spreadsheet = ErrorWorkbook::build($staging, SubmissionTemplate::reference());
 
         return response()->streamDownload(function () use ($spreadsheet) {
             (new XlsxWriter($spreadsheet))->save('php://output');
             $spreadsheet->disconnectWorksheets();
-        }, ErrorWorkbook::fileName($kind), [
+        }, ErrorWorkbook::fileName(), [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Cache-Control' => 'no-store',
         ]);

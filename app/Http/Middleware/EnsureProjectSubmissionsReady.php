@@ -19,7 +19,7 @@ class EnsureProjectSubmissionsReady
         if (!self::isReady()) {
             // An upload attempt goes back to the upload page with the reason, not to a bare error page.
             if (!$request->isMethod('GET')) {
-                return redirect()->route('submission.project.upload.show')->withErrors([
+                return redirect()->route('submission.upload.show')->withErrors([
                     'file' => 'Project submissions are not set up on this database yet. Ask the system administrator to run "php artisan migrate", then upload again. Nothing was saved.',
                 ]);
             }

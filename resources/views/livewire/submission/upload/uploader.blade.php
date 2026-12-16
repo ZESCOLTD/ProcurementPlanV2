@@ -1,7 +1,7 @@
 @php
     $money = fn ($value) => number_format((float) $value, 2);
     $count = fn ($value) => number_format((int) $value);
-    $label = $meta['code_label'] ?? ucfirst($kind) . ' Code';
+    $typeBadges = ['article' => 'badge-primary', 'account' => 'badge-info', 'project' => 'badge-warning'];
 @endphp
 
 <div x-data="{
@@ -67,18 +67,10 @@
                     <a class="btn btn-outline-success float-right" href="{{ $backUrl }}">
                         <i class="fa fa-backward"></i> Back
                     </a>
-                    <h4 class="title mb-0">Upload {{ $kindLabel }} Procurement Plan</h4>
+                    <h4 class="title mb-0">Upload Procurement Plan</h4>
                 </div>
 
                 <div class="card-body">
-
-                    @if ($notReady)
-                        <div class="alert alert-warning mb-0" role="alert">
-                            <strong><i class="fa fa-database"></i> Project uploads are not switched on yet.</strong>
-                            <div>The database needs a one-time update before project based items can be saved.
-                                Please ask the system administrator to run <code>php artisan migrate</code>, then come back.</div>
-                        </div>
-                    @else
 
                         {{-- Problems with the file itself --}}
                         @if ($problem)
@@ -94,15 +86,22 @@
 
                         {{-- ============================== CHOOSE ============================== --}}
                         @if ($stage === 'choose')
+                            <div class="alert alert-success py-2" role="status">
+                                <i class="far fa-calendar-alt"></i>
+                                Every row will be saved to <strong>{{ $planLabel }}</strong>, the plan selected in the top bar.
+                                To use another plan, choose it in the top bar before you pick the file.
+                            </div>
+
                             <h5 class="mb-3">How it works</h5>
                             <ol class="pl-3">
                                 <li>Download the template and fill in your data from row 2 downwards. <strong>Always use the latest template.</strong></li>
+                                <li>One file can hold <strong>articles, accounts and projects</strong>: set <strong>ITEM TYPE</strong> on each row and put the matching code in <strong>CODE</strong>.</li>
                                 <li>Save it as an <strong>Excel Workbook (.xlsx)</strong> with no password. Set the access rights (sensitivity) to <strong>ZESCO Confidential External</strong>.</li>
                                 <li>Choose the file. Every row is checked, and <strong>nothing is saved yet</strong>.</li>
                                 <li>Review the preview, fix any rows with errors, then upload the rows that are ready.</li>
                             </ol>
 
-                            <a href="{{ route('submission.' . $kind . '.upload.template') }}" class="btn btn-outline-success mb-3">
+                            <a href="{{ route('submission.upload.template') }}" class="btn btn-outline-success mb-3">
                                 <i class="fa fa-download"></i> Download Template
                             </a>
 
@@ -171,8 +170,8 @@
                                 @if (filled($meta['budget_year'] ?? null))
                                     <br>
                                     <i class="far fa-calendar-alt text-success"></i>
-                                    These items will be saved under the <strong>{{ $meta['budget_year'] }}</strong> budget year{{ filled($meta['budget_version'] ?? null) ? ', version ' . $meta['budget_version'] : '' }}{{ filled($meta['year'] ?? null) ? ', annual tag ' . $meta['year'] : '' }}.
-                                    <a href="{{ route('budget.index') }}">Change</a> (then upload the file again).
+                                    These items will be saved to <strong>{{ $planLabel }}</strong>{{ filled($meta['year'] ?? null) ? ' (annual tag ' . $meta['year'] . ')' : '' }}.
+                                    To use another plan, change it in the top bar and upload the file again.
                                 @endif
                             </p>
 
@@ -272,8 +271,8 @@
                                         </div>
                                         <div class="card-body">
                                             <p class="mb-2">
-                                                A duplicate is a row with the same <strong>BU Code, CC Code, {{ $label }} and Budget Amount</strong>
-                                                as a record already saved for {{ $meta['year'] }}@if ($dupFile > 0), or as another row in your file @endif.
+                                                A duplicate is a row with the same <strong>Item Type, BU Code, CC Code, Code and Budget Amount</strong>
+                                                as a record already saved for {{ $planLabel }}@if ($dupFile > 0), or as another row in your file @endif.
                                                 @if ($dupSaved > 0) <strong>{{ $count($dupSaved) }}</strong> already {{ $dupSaved === 1 ? 'exists' : 'exist' }}. @endif
                                                 @if ($dupFile > 0) <strong>{{ $count($dupFile) }}</strong> {{ $dupFile === 1 ? 'is a repeat' : 'are repeats' }} inside the file. @endif
                                                 What should happen to them?
@@ -297,7 +296,8 @@
                                                     <thead class="thead-light" style="position: sticky; top: 0;">
                                                     <tr>
                                                         <th style="width: 80px;">Excel row</th>
-                                                        <th>{{ $label }}</th>
+                                                        <th>Type</th>
+                                                        <th>Code</th>
                                                         <th>BU</th>
                                                         <th>CC</th>
                                                         <th class="text-right">Budget (ZMW)</th>
@@ -308,6 +308,7 @@
                                                     @foreach ($meta['duplicate_preview'] as $row)
                                                         <tr wire:key="dup-{{ $row['n'] }}">
                                                             <td>{{ $row['n'] }}</td>
+                                                            <td><span class="badge {{ $typeBadges[$row['kind'] ?? ''] ?? 'badge-light' }}">{{ ucfirst($row['kind'] ?? '') }}</span></td>
                                                             <td>{{ $row['code'] }}</td>
                                                             <td>{{ $row['bu'] }}</td>
                                                             <td>{{ $row['cc'] }}</td>
@@ -338,8 +339,9 @@
                                         <thead class="thead-light" style="position: sticky; top: 0;">
                                         <tr>
                                             <th style="width: 80px;">Excel row</th>
+                                            <th>Type</th>
                                             <th>Description</th>
-                                            <th>{{ $label }}</th>
+                                            <th>Code</th>
                                             <th>BU</th>
                                             <th>CC</th>
                                             <th class="text-right">Budget (ZMW)</th>
@@ -350,6 +352,7 @@
                                         @foreach ($meta['ready_preview'] as $row)
                                             <tr wire:key="ready-{{ $row['n'] }}">
                                                 <td>{{ $row['n'] }}</td>
+                                                <td><span class="badge {{ $typeBadges[$row['kind'] ?? ''] ?? 'badge-light' }}">{{ ucfirst($row['kind'] ?? '') }}</span></td>
                                                 <td>{{ $row['description'] }}</td>
                                                 <td>{{ $row['code'] }}</td>
                                                 <td>{{ $row['bu'] }}</td>
@@ -372,6 +375,12 @@
                                 <p class="text-muted small">
                                     Showing the first {{ count($meta['ready_preview']) }} of {{ $count($ready) }} ready rows.
                                     Total budget of ready rows: <strong>ZMW {{ $money($meta['budget_ok']) }}</strong>.
+                                    @if (!empty($meta['kinds']))
+                                        Of these:
+                                        @foreach ($meta['kinds'] as $kindKey => $kindRows)
+                                            <span class="badge {{ $typeBadges[$kindKey] ?? 'badge-light' }}">{{ $count($kindRows) }} {{ \Illuminate\Support\Str::plural($kindKey, $kindRows) }}</span>
+                                        @endforeach
+                                    @endif
                                 </p>
 
                                 <div class="alert alert-success" role="status">
@@ -457,11 +466,10 @@
 
                             <div class="d-flex justify-content-center">
                                 <button type="button" class="btn btn-outline-secondary mr-2" wire:click="another">Upload another file</button>
-                                <a href="{{ $backUrl }}" class="btn btn-success">View {{ strtolower($kindLabel) }} list</a>
+                                <a href="{{ $backUrl }}" class="btn btn-success">View submissions</a>
                             </div>
                         @endif
 
-                    @endif
                 </div>
             </div>
         </div>

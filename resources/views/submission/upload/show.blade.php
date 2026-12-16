@@ -1,5 +1,5 @@
 @extends('layouts.master')
 
 @section('content')
-    <livewire:submission.upload.uploader kind="article" />
+    <livewire:submission.upload.uploader />
 @endsection

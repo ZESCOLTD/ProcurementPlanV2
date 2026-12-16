@@ -29,10 +29,12 @@ interface Lookups
     public function costCentres(array $codes): array;
 
     /**
-     * Saved records for the year that use any of these codes.
+     * Saved records of the plan that use any of these codes. The plan is the budget year and version the
+     * upload is for; when there is none (plan columns not in the database yet) the annual tag is used.
      *
      * @param  string[]  $codes
+     * @param  array{budget_year?: string, budget_version?: ?string}  $plan
      * @return array<int, array{id: int, bu_code: string, cc_code: string, code: string, budget: float}>
      */
-    public function existing(string $codeColumn, string $year, array $codes): array;
+    public function existing(string $codeColumn, string $year, array $codes, array $plan = []): array;
 }

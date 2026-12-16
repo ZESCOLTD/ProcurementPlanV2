@@ -76,22 +76,10 @@
                    href="{{ route('submission.project.index') }}">Projects</a>
                 <div class="dropdown-divider"></div>
                 <h6 class="dropdown-header">Upload</h6>
-                <a class="dropdown-item {{ Route::is('submission.article.upload.show') ? 'active' : '' }}"
-                   href="{{ route('submission.article.upload.show') }}">Upload articles</a>
-                <a class="dropdown-item {{ Route::is('submission.account.upload.show') ? 'active' : '' }}"
-                   href="{{ route('submission.account.upload.show') }}">Upload accounts</a>
-                <a class="dropdown-item {{ Route::is('submission.project.upload.show') ? 'active' : '' }}"
-                   href="{{ route('submission.project.upload.show') }}">Upload projects</a>
-                <div class="dropdown-divider"></div>
-                <h6 class="dropdown-header">Templates</h6>
-                <a class="dropdown-item" href="{{ route('submission.article.upload.template') }}">
-                    <i class="fas fa-download fa-fw mr-1" aria-hidden="true"></i> Article template
-                </a>
-                <a class="dropdown-item" href="{{ route('submission.account.upload.template') }}">
-                    <i class="fas fa-download fa-fw mr-1" aria-hidden="true"></i> Account template
-                </a>
-                <a class="dropdown-item" href="{{ route('submission.project.upload.template') }}">
-                    <i class="fas fa-download fa-fw mr-1" aria-hidden="true"></i> Project template
+                <a class="dropdown-item {{ Route::is('submission.upload.show') ? 'active' : '' }}"
+                   href="{{ route('submission.upload.show') }}">Upload from Excel</a>
+                <a class="dropdown-item" href="{{ route('submission.upload.template') }}">
+                    <i class="fas fa-download fa-fw mr-1" aria-hidden="true"></i> Download template
                 </a>
             </div>
         </li>

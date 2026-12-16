@@ -44,7 +44,7 @@
                     {{ $plan !== '' ? 'Nothing has been submitted for the ' . $planLabel . ' plan' . ($directorate !== '' ? ' in ' . $directorate : '') : 'Nothing has been submitted yet' }}
                 </p>
                 <p class="text-muted">Upload a filled Excel template or add items one at a time.</p>
-                <a class="btn btn-success" href="{{ route('submission.article.upload.show') }}">Upload from Excel</a>
+                <a class="btn btn-success" href="{{ route('submission.upload.show') }}">Upload from Excel</a>
             </div>
         </div>
     @else

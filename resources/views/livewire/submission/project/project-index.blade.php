@@ -12,8 +12,8 @@
                         :dataset="$dataset" :budget-total="$budgetTotal" :has-search-filters="$hasSearchFilters"
                         :filter-counts="$filterCounts" :filters-too-long="$filtersTooLong" :sort-options="$sortOptions" :directorates="$directorateOptions"
                         edit-route="submission.project.edit"
-                        upload-route="submission.project.upload.show"
-                        template-route="submission.project.upload.template">
+                        upload-route="submission.upload.show"
+                        template-route="submission.upload.template">
         <x-slot:actions>
             <button type="button" class="btn btn-outline-secondary mr-2 mb-2"
                     wire:click="download" wire:loading.attr="disabled" wire:target="download">

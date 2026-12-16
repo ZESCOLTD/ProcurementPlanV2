@@ -2,6 +2,7 @@
 
 namespace App\Support\SubmissionUpload;
 
+use App\Http\Middleware\EnsureProjectSubmissionsReady;
 use App\Support\BudgetStamp;
 use App\Support\Directorates;
 use App\Support\SubmissionTemplate;
@@ -17,12 +18,23 @@ use Throwable;
  *
  * The checks are the same as the old direct import (same required fields, same code lookups, same
  * date formats). They run against whole lists of codes at once, so speed does not depend on the
- * number of rows. A "duplicate" is a row with the same BU, CC, code and budget amount as a record
- * already saved for the year, or as another row of the same file.
+ * number of rows. A "duplicate" is a row with the same item type, BU, CC, code and budget amount as a
+ * record already saved for the selected plan, or as another row of the same file.
+ *
+ * One file can hold articles, accounts and projects: the ITEM TYPE of each row decides which code
+ * column it fills and which checks apply. Every row is saved to the plan selected in the top bar,
+ * fixed at the moment the file is checked.
  */
 class Analyzer
 {
     public const MAX_ROWS = 20000;
+
+    /** item type => [submissions column, label used in messages] */
+    private const TYPES = [
+        'article' => ['article_code', 'Article Code'],
+        'account' => ['account_code', 'Account Code'],
+        'project' => ['project_code', 'Project Code'],
+    ];
 
     private const PREVIEW_READY = 15;
     private const PREVIEW_DUPLICATES = 15;
@@ -32,21 +44,9 @@ class Analyzer
 
     private Lookups $lookups;
 
-    private string $codeColumn;
-
-    private string $codeLabel;
-
-    public function __construct(private readonly string $kind, ?Lookups $lookups = null, private readonly ?string $year = null)
+    public function __construct(?Lookups $lookups = null, private readonly ?string $year = null)
     {
-        abort_unless(in_array($kind, SubmissionTemplate::KINDS, true), 404);
-
         $this->lookups = $lookups ?? (app()->bound(Lookups::class) ? app(Lookups::class) : new DbLookups());
-
-        [$this->codeColumn, $this->codeLabel] = match ($kind) {
-            'article' => ['article_code', 'Article Code'],
-            'project' => ['project_code', 'Project Code'],
-            default => ['account_code', 'Account Code'],
-        };
     }
 
     /**
@@ -79,7 +79,7 @@ class Analyzer
             if ($norm['cc_code'] !== null) {
                 $ccCodes[$norm['cc_code']] = true;
             }
-            if ($this->kind === 'article' && $norm['code'] !== null) {
+            if ($norm['kind'] === 'article' && $norm['code'] !== null) {
                 $articleCodes[$norm['code']] = true;
             }
         }
@@ -107,21 +107,21 @@ class Analyzer
             if ($norm['cc_code'] !== null && !array_key_exists($norm['cc_code'], $centres)) {
                 $errors[] = $this->error('cc_code', "CC Code {$norm['cc_code']} was not found. Use a code from the Valid Codes sheet of the template.", $row['cells']);
             }
-            if ($this->kind === 'article' && $norm['code'] !== null && !isset($articles[$norm['code']])) {
-                $errors[] = $this->error('article_code', "Article Code {$norm['code']} does not exist in the article catalogue.", $row['cells']);
+            if ($norm['kind'] === 'article' && $norm['code'] !== null && !isset($articles[$norm['code']])) {
+                $errors[] = $this->error('code', "Article Code {$norm['code']} does not exist in the article catalogue.", $row['cells']);
             }
 
             $rows[$i]['errors'] = $errors;
 
             if (!$errors) {
                 $rows[$i]['data'] = $this->data($norm, $units[$norm['bu_code']] ?? null, $centres[$norm['cc_code']] ?? null, $articles[$norm['code']] ?? null, $year, $stamp);
-                $rows[$i]['key'] = $this->key($norm['bu_code'], $norm['cc_code'], $norm['code'], $norm['budget']);
+                $rows[$i]['key'] = $this->key($norm['kind'], $norm['bu_code'], $norm['cc_code'], $norm['code'], $norm['budget']);
                 $ready[] = $i;
             }
         }
 
-        // 3. Duplicates: against saved records, and inside the file itself
-        $saved = $this->savedRecords($ready, $rows, $year);
+        // 3. Duplicates: against saved records of the selected plan, and inside the file itself
+        $saved = $this->savedRecords($ready, $rows, $year, $stamp);
 
         $first = $last = [];
 
@@ -137,20 +137,19 @@ class Analyzer
 
         $meta = [
             'version' => 1,
-            'kind' => $this->kind,
             'user' => $userId,
             'file' => $fileName,
             'year' => $year,
             'budget_year' => $stamp['budget_year'] ?? null,
             'budget_version' => $stamp['budget_version'] ?? null,
             'checked_at' => now()->toDateTimeString(),
-            'code_label' => $this->codeLabel,
             'rows' => count($rows),
             'ok' => 0,
             'bad' => 0,
             'dup_db' => 0,
             'dup_file' => 0,
             'budget_ok' => 0.0,
+            'kinds' => [],
             'combos' => [],
             'problems' => [],
             'ready_preview' => [],
@@ -158,8 +157,7 @@ class Analyzer
             'error_preview' => [],
         ];
 
-        $headings = SubmissionTemplate::headings($this->kind);
-
+        $headings = SubmissionTemplate::headings();
         foreach ($rows as $row) {
             if ($row['errors']) {
                 $meta['bad']++;
@@ -189,6 +187,7 @@ class Analyzer
             Staging::put($okHandle, ['n' => $row['n'], 'd' => $row['data'], 'db' => $db, 'rep' => $rep, 'sup' => $sup]);
 
             $meta['ok']++;
+            $meta['kinds'][$row['norm']['kind']] = ($meta['kinds'][$row['norm']['kind']] ?? 0) + 1;
             $meta['budget_ok'] += (float)$row['data']['budget_amount'];
             $meta['dup_db'] += $db !== null ? 1 : 0;
             $meta['dup_file'] += $rep ? 1 : 0;
@@ -198,6 +197,7 @@ class Analyzer
 
             $preview = [
                 'n' => $row['n'],
+                'kind' => $row['norm']['kind'],
                 'description' => Str::limit((string)$row['data']['procurement_description'], 90),
                 'code' => $row['norm']['code'],
                 'bu' => $row['norm']['bu_code'],
@@ -270,7 +270,7 @@ class Analyzer
             }
         }
 
-        $required = SubmissionTemplate::headings($this->kind);
+        $required = SubmissionTemplate::headings();
         $missing = array_values(array_diff($required, array_keys($map)));
 
         if ($missing) {
@@ -328,11 +328,14 @@ class Analyzer
             $errors[] = $this->error('procurement_description', 'The Procurement Description is too long (900 characters at most).', $cells);
         }
 
-        $code = $this->text($cells[$this->codeColumn] ?? null);
+        $kind = $this->kindOf($cells['item_type'] ?? null, $errors, $cells);
+        $codeLabel = $kind !== null ? self::TYPES[$kind][1] : 'Code';
+
+        $code = $this->text($cells['code'] ?? null);
         if ($code === null) {
-            $errors[] = $this->error($this->codeColumn, "The {$this->codeLabel} is required.", $cells);
+            $errors[] = $this->error('code', "The {$codeLabel} is required.", $cells);
         } elseif (mb_strlen($code) > 191) {
-            $errors[] = $this->error($this->codeColumn, "The {$this->codeLabel} is too long (191 characters at most).", $cells);
+            $errors[] = $this->error('code', "The {$codeLabel} is too long (191 characters at most).", $cells);
         }
 
         $funds = $this->text($cells['source_of_funds'] ?? null);
@@ -344,7 +347,7 @@ class Analyzer
 
         $quantity = $this->number($cells, 'quantity', 'Quantity', $errors, min: 0, whole: true);
         $unitCost = $this->number($cells, 'unit_cost', 'Unit Cost', $errors, min: 0);
-        $budget = $this->number($cells, 'budget_amount', 'Budget Amount', $errors, min: $this->kind === 'article' ? 1 : null);
+        $budget = $this->number($cells, 'budget_amount', 'Budget Amount', $errors, min: $kind === 'article' ? 1 : null);
 
         $tender = $this->date($cells, 'tender_advertised_at', 'Tender Advertised Date', $errors);
         $execution = $this->date($cells, 'contract_execution_at', 'Contract Execution Date', $errors);
@@ -360,6 +363,7 @@ class Analyzer
         }
 
         return [[
+            'kind' => $kind,
             'description' => $description,
             'code' => $code,
             'funds' => $funds,
@@ -374,6 +378,37 @@ class Analyzer
             'cc_code' => $cc,
             'department' => $department,
         ], $errors];
+    }
+
+    /**
+     * The item type of a row: "Article", "Account" or "Project" (any case, singular or plural).
+     * Records the problem and returns null when it is missing, unknown, or projects are not switched on yet.
+     */
+    private function kindOf(mixed $value, array &$errors, array $cells): ?string
+    {
+        $text = $this->text($value);
+
+        if ($text === null) {
+            $errors[] = $this->error('item_type', 'The Item Type is required. Choose Article, Account or Project.', $cells);
+
+            return null;
+        }
+
+        $kind = rtrim(strtolower($text), 's');
+
+        if (!isset(self::TYPES[$kind])) {
+            $errors[] = $this->error('item_type', 'The Item Type must be Article, Account or Project.', $cells);
+
+            return null;
+        }
+
+        if ($kind === 'project' && !EnsureProjectSubmissionsReady::isReady()) {
+            $errors[] = $this->error('item_type', 'Project uploads are not switched on yet. The database needs a one-time update (php artisan migrate); please ask the system administrator.', $cells);
+
+            return null;
+        }
+
+        return $kind;
     }
 
     /** A required number. Returns it as text so codes are not mangled, or null after recording the problem. */
@@ -524,12 +559,12 @@ class Analyzer
     {
         $data = [
             'annual_tag' => $year,
-            'version' => 1,
+            'version' => $this->versionOf($stamp),
         ] + $stamp + [
             'procurement_description' => $this->sanitize($norm['description']),
         ];
 
-        if ($this->kind === 'article') {
+        if ($norm['kind'] === 'article') {
             $data += [
                 'article_code' => trim((string)$article['code_article']),
                 'article_description' => $this->sanitize(strtoupper((string)($article['description'] ?? ''))) ?: null,
@@ -544,7 +579,7 @@ class Analyzer
             ];
         } else {
             $data += [
-                $this->codeColumn => $norm['code'],
+                self::TYPES[$norm['kind']][0] => $norm['code'],
                 'price_map' => 0,
                 'unit_of_measure' => 0,
             ];
@@ -568,6 +603,14 @@ class Analyzer
             ];
     }
 
+    /** The version number saved on the row: that of the selected plan, or 1 when the plan has no numeric version. */
+    private function versionOf(array $stamp): int
+    {
+        $version = trim((string)($stamp['budget_version'] ?? ''));
+
+        return ctype_digit($version) && (int)$version > 0 ? (int)$version : 1;
+    }
+
     /** Same cleaning the old import applied to free text. */
     public function sanitize(?string $value): ?string
     {
@@ -585,41 +628,43 @@ class Analyzer
     // ------------------------------------------------------------------ duplicates
 
     /** @return array<string, int> duplicate key => id of the newest saved record with it */
-    private function savedRecords(array $ready, array $rows, string $year): array
+    private function savedRecords(array $ready, array $rows, string $year, array $stamp = []): array
     {
         if (!$ready) {
             return [];
         }
 
-        $codes = [];
+        $byKind = [];
         foreach ($ready as $i) {
-            $codes[$rows[$i]['norm']['code']] = true;
-        }
-
-        try {
-            $existing = $this->lookups->existing($this->codeColumn, $year, $this->keys($codes));
-        } catch (Throwable $e) {
-            report($e);
-
-            throw new UploadProblem('Existing records could not be checked for duplicates right now. Nothing was saved. Please try again in a few minutes.');
+            $byKind[$rows[$i]['norm']['kind']][$rows[$i]['norm']['code']] = true;
         }
 
         $saved = [];
 
-        foreach ($existing as $record) {
-            $key = $this->key($record['bu_code'], $record['cc_code'], $record['code'], $record['budget']);
+        foreach ($byKind as $kind => $codes) {
+            try {
+                $existing = $this->lookups->existing(self::TYPES[$kind][0], $year, $this->keys($codes), $stamp);
+            } catch (Throwable $e) {
+                report($e);
 
-            if (!isset($saved[$key]) || $record['id'] > $saved[$key]) {
-                $saved[$key] = $record['id'];
+                throw new UploadProblem('Existing records could not be checked for duplicates right now. Nothing was saved. Please try again in a few minutes.');
+            }
+
+            foreach ($existing as $record) {
+                $key = $this->key($kind, $record['bu_code'], $record['cc_code'], $record['code'], $record['budget']);
+
+                if (!isset($saved[$key]) || $record['id'] > $saved[$key]) {
+                    $saved[$key] = $record['id'];
+                }
             }
         }
 
         return $saved;
     }
 
-    private function key(mixed $bu, mixed $cc, mixed $code, mixed $budget): string
+    private function key(string $kind, mixed $bu, mixed $cc, mixed $code, mixed $budget): string
     {
-        return implode('|', [trim((string)$bu), trim((string)$cc), trim((string)$code), number_format((float)$budget, 2, '.', '')]);
+        return implode('|', [$kind, trim((string)$bu), trim((string)$cc), trim((string)$code), number_format((float)$budget, 2, '.', '')]);
     }
 
     // ------------------------------------------------------------------ small helpers

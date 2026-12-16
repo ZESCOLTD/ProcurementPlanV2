@@ -200,22 +200,20 @@ Route::middleware(['auth','needs.budget'])->prefix('submission')->group(function
     Route::get('/submission/account/create', App\Http\Livewire\Submission\Account\AccountForm::class)->name('submission.account.create');
     Route::get('/submission/account/{submission}/edit', App\Http\Livewire\Submission\Account\AccountForm::class)->name('submission.account.edit');
 
-    Route::get('/submission/article/upload/show', [\App\Http\Controllers\SubmissionController::class, 'ArticleImportView'])->name('submission.article.upload.show');
-    Route::get('/submission/article/upload/template', [\App\Http\Controllers\SubmissionController::class, 'ArticleTemplate'])->name('submission.article.upload.template');
+    // One upload page and one template for articles, accounts and projects (the file says which on each row).
+    // Rows go to the plan selected in the top bar.
+    Route::get('/submission/upload/show', [\App\Http\Controllers\SubmissionController::class, 'ImportView'])->name('submission.upload.show');
+    Route::get('/submission/upload/template', [\App\Http\Controllers\SubmissionController::class, 'Template'])->name('submission.upload.template');
 
-    // Rows that failed the checks of an upload (article, account or project), as a fixable Excel file
+    // Rows that failed the checks of an upload, as a fixable Excel file
     Route::get('/submission/upload/{token}/errors', [\App\Http\Controllers\SubmissionController::class, 'UploadErrors'])
         ->where('token', '[a-f0-9]{32}')->name('submission.upload.errors');
 
-    Route::get('/submission/account/upload/show', [\App\Http\Controllers\SubmissionController::class, 'AccountImportView'])->name('submission.account.upload.show');
-    Route::get('/submission/account/upload/template', [\App\Http\Controllers\SubmissionController::class, 'AccountTemplate'])->name('submission.account.upload.template');
-});
-
-// Project based submissions. The template and the upload page work without the new column;
-// only the pages that read or write submissions.project_code are behind project.ready.
-Route::middleware(['auth', 'needs.budget'])->prefix('submission')->group(function () {
-    Route::get('/submission/project/upload/show', [\App\Http\Controllers\SubmissionController::class, 'ProjectImportView'])->name('submission.project.upload.show');
-    Route::get('/submission/project/upload/template', [\App\Http\Controllers\SubmissionController::class, 'ProjectTemplate'])->name('submission.project.upload.template');
+    // The old per-type addresses (bookmarks, links) lead to the one upload page
+    foreach (['article', 'account', 'project'] as $kind) {
+        Route::redirect("/submission/{$kind}/upload/show", '/submission/submission/upload/show')->name("submission.{$kind}.upload.show");
+        Route::redirect("/submission/{$kind}/upload/template", '/submission/submission/upload/template')->name("submission.{$kind}.upload.template");
+    }
 });
 
 Route::middleware(['auth', 'needs.budget', 'project.ready'])->prefix('submission')->group(function () {

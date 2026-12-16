@@ -2,7 +2,7 @@
 
 namespace App\Http\Livewire\Submission\Upload;
 
-use App\Http\Middleware\EnsureProjectSubmissionsReady;
+use App\Support\Aggregation;
 use App\Support\ExcelUploadGuard;
 use App\Support\SubmissionTemplate;
 use App\Support\SubmissionUpload\Analyzer;
@@ -19,7 +19,8 @@ use Livewire\WithFileUploads;
 use Throwable;
 
 /**
- * Upload page for article, account and project submissions.
+ * The one upload page for articles, accounts and projects. Each row of the file names its own item
+ * type, and every row is saved to the plan selected in the top bar.
  *
  *   choose   pick the Excel file (the browser shows the transfer progress)
  *   checked  every row has been checked; preview, errors, and the duplicate choice. Nothing saved yet.
@@ -30,9 +31,6 @@ use Throwable;
 class Uploader extends Component
 {
     use WithFileUploads;
-
-    #[Locked]
-    public string $kind = 'article';
 
     #[Locked]
     public string $stage = 'choose';
@@ -61,13 +59,6 @@ class Uploader extends Component
 
     public ?string $problem = null;
 
-    public function mount(string $kind): void
-    {
-        abort_unless(in_array($kind, SubmissionTemplate::KINDS, true), 404);
-
-        $this->kind = $kind;
-    }
-
     // ------------------------------------------------------------------ choose + check
 
     public function updatedFile(): void
@@ -75,7 +66,7 @@ class Uploader extends Component
         $this->problem = null;
         $this->resetErrorBag();
 
-        if ($this->stage !== 'choose' || !$this->file || $this->notReady()) {
+        if ($this->stage !== 'choose' || !$this->file) {
             $this->discardTemporaryFile();
 
             return;
@@ -87,10 +78,10 @@ class Uploader extends Component
         $staging = null;
 
         try {
-            ExcelUploadGuard::check($this->file, SubmissionTemplate::headings($this->kind));
+            ExcelUploadGuard::check($this->file, SubmissionTemplate::headings());
 
             $staging = Staging::create();
-            (new Analyzer($this->kind))->analyse(
+            (new Analyzer())->analyse(
                 $this->file->getRealPath(),
                 $this->file->getClientOriginalName(),
                 $staging,
@@ -195,8 +186,9 @@ class Uploader extends Component
             $staging->remove('ok.jsonl');
 
             Log::info('Submission upload saved', [
-                'kind' => $this->kind,
                 'file' => $meta['file'] ?? null,
+                'plan' => ($meta['budget_year'] ?? '') . '|' . ($meta['budget_version'] ?? ''),
+                'kinds' => $meta['kinds'] ?? [],
                 'mode' => $this->runMode,
                 'user' => Auth::user()->man_no ?? Auth::id(),
             ] + $this->tally + ['rows_with_errors' => $meta['bad'] ?? 0]);
@@ -239,27 +231,21 @@ class Uploader extends Component
             }
         }
 
-        $kindLabel = ucfirst($this->kind);
-
         return view('livewire.submission.upload.uploader', [
-            'kindLabel' => $kindLabel,
-            'notReady' => $this->notReady(),
+            'planLabel' => $meta && filled($meta['budget_year'] ?? null)
+                ? Aggregation::planLabel($meta['budget_year'] . '|' . ($meta['budget_version'] ?? ''))
+                : Aggregation::planLabel(Aggregation::currentPlan()),
             'meta' => $meta,
             'outcome' => $meta ? Committer::outcome($meta['combos'] ?? [], $this->mode) : null,
-            'columns' => SubmissionTemplate::columnHints($this->kind),
+            'columns' => SubmissionTemplate::columnHints(),
             'maxMb' => ExcelUploadGuard::MAX_KB / 1024,
             'maxRows' => Analyzer::MAX_ROWS,
             'percent' => ($meta && (int)$meta['ok'] > 0) ? min(100, (int)floor($this->processed / (int)$meta['ok'] * 100)) : 0,
-            'backUrl' => route('submission.' . ($this->notReady() ? 'article' : $this->kind) . '.index'),
+            'backUrl' => route('submission.all.index'),
         ]);
     }
 
     // ------------------------------------------------------------------ helpers
-
-    private function notReady(): bool
-    {
-        return $this->kind === 'project' && !EnsureProjectSubmissionsReady::isReady();
-    }
 
     private function staging(): ?Staging
     {
@@ -288,7 +274,6 @@ class Uploader extends Component
         $ref = strtoupper(Str::random(8));
 
         Log::error("{$what} [{$ref}]", [
-            'kind' => $this->kind,
             'user' => Auth::id(),
             'exception' => $e,
         ]);

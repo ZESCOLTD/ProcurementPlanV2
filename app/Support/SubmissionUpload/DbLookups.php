@@ -4,6 +4,7 @@ namespace App\Support\SubmissionUpload;
 
 use App\Models\BudgetSystem\ArticleCombined;
 use App\Models\Submission;
+use App\Support\BudgetStamp;
 use Illuminate\Support\Facades\DB;
 
 class DbLookups implements Lookups
@@ -45,15 +46,22 @@ class DbLookups implements Lookups
         return $this->units('cc_code', 'cc_description', $codes);
     }
 
-    public function existing(string $codeColumn, string $year, array $codes): array
+    public function existing(string $codeColumn, string $year, array $codes, array $plan = []): array
     {
         $found = [];
+        $planYear = trim((string)($plan['budget_year'] ?? ''));
 
         foreach ($this->chunks($codes) as $chunk) {
-            $rows = Submission::query()
-                ->where('annual_tag', $year)
-                ->whereIn($codeColumn, $chunk)
-                ->get(['id', 'bu_code', 'cc_code', $codeColumn, 'budget_amount']);
+            $query = Submission::query()->whereIn($codeColumn, $chunk);
+
+            if ($planYear !== '') {
+                // Same reading of "the plan of a row" as every list and total in the system
+                BudgetStamp::wherePlan($query, $planYear . '|' . trim((string)($plan['budget_version'] ?? '')));
+            } else {
+                $query->where('annual_tag', $year);
+            }
+
+            $rows = $query->get(['id', 'bu_code', 'cc_code', $codeColumn, 'budget_amount']);
 
             foreach ($rows as $row) {
                 $found[] = [

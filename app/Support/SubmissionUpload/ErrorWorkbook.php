@@ -17,22 +17,22 @@ class ErrorWorkbook
 {
     private const RED = 'FFC7CE';
 
-    public static function fileName(string $kind): string
+    public static function fileName(): string
     {
-        return sprintf('ProcurementPlan-%s-Rows-To-Fix-%s.xlsx', ucfirst($kind), now()->format('Y-m-d_His'));
+        return sprintf('ProcurementPlan-Rows-To-Fix-%s.xlsx', now()->format('Y-m-d_His'));
     }
 
-    public static function build(string $kind, Staging $staging, array $reference = []): Spreadsheet
+    public static function build(Staging $staging, array $reference = []): Spreadsheet
     {
-        $spreadsheet = SubmissionTemplate::make($kind, $reference);
+        $spreadsheet = SubmissionTemplate::make($reference);
         $sheet = $spreadsheet->getSheet(0);
 
-        $headings = SubmissionTemplate::headings($kind);
+        $headings = SubmissionTemplate::headings();
         $labels = array_map(fn($slug) => strtoupper(str_replace('_', ' ', $slug)), $headings);
 
         $messageColumn = count($headings) + 1;
         $rowColumn = count($headings) + 2;
-        $codeColumn = 2; // the second template column is always the code, kept as text
+        $codeColumn = 3; // the third template column is always the code, kept as text
 
         foreach ([$messageColumn => ['ERROR MESSAGES', 80], $rowColumn => ['ROW IN YOUR FILE', 18]] as $column => [$title, $width]) {
             $letter = Coordinate::stringFromColumnIndex($column);

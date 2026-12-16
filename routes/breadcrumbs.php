@@ -373,13 +373,9 @@ Breadcrumbs::for('submission.account.edit', function ($trail, \App\Models\Submis
 
 
 
-Breadcrumbs::for('submission.article.upload.show', function ($trail) {
-    $trail->push('Submission Article', route('submission.article.index'));
-    $trail->push('Upload', route('submission.article.upload.show'));
-});
-Breadcrumbs::for('submission.account.upload.show', function ($trail) {
-    $trail->push('Submission Account', route('submission.account.index'));
-    $trail->push('Upload', route('submission.account.upload.show'));
+Breadcrumbs::for('submission.upload.show', function ($trail) {
+    $trail->push('All Submissions', route('submission.all.index'));
+    $trail->push('Upload', route('submission.upload.show'));
 });
 
 Breadcrumbs::for('submission.project.index', function ($trail) {
@@ -392,8 +388,4 @@ Breadcrumbs::for('submission.project.create', function ($trail) {
 Breadcrumbs::for('submission.project.edit', function ($trail, \App\Models\Submission $submission) {
     $trail->push('Submission Project', route('submission.project.index'));
     $trail->push('Edit', route('submission.project.edit', $submission));
-});
-Breadcrumbs::for('submission.project.upload.show', function ($trail) {
-    $trail->push('Submission Project', route('submission.project.index'));
-    $trail->push('Upload', route('submission.project.upload.show'));
 });

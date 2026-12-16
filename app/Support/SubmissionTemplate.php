@@ -30,24 +30,24 @@ class SubmissionTemplate
 
     private const GREEN = '1E7E34';
 
+    /** The kinds of item one file can hold. The ITEM TYPE column of each row says which one it is. */
     public const KINDS = ['article', 'account', 'project'];
 
-    public static function make(string $kind, array $reference = []): Spreadsheet
+    /** One template for every kind: each row names its own ITEM TYPE and gives the matching CODE. */
+    public static function make(array $reference = []): Spreadsheet
     {
-        abort_unless(in_array($kind, self::KINDS, true), 404);
-
         $funds = self::cleanFunds($reference['funds'] ?? []);
         $units = $reference['units'] ?? [];
-        $columns = self::columns($kind, $funds);
+        $columns = self::columns($funds);
 
         $spreadsheet = new Spreadsheet();
         $spreadsheet->getProperties()
             ->setCreator(config('app.name'))
-            ->setTitle(ucfirst($kind) . ' Procurement Plan Upload Template')
+            ->setTitle('Procurement Plan Upload Template')
             ->setDescription('Generated ' . now()->format('d M Y H:i'));
 
         self::buildDataSheet($spreadsheet->getActiveSheet(), $columns);
-        self::buildInstructionsSheet($spreadsheet->createSheet(), $kind, $columns, !empty($units));
+        self::buildInstructionsSheet($spreadsheet->createSheet(), $columns, !empty($units));
         self::buildReferenceSheet($spreadsheet->createSheet(), $funds, $units);
 
         $spreadsheet->setActiveSheetIndex(0);
@@ -55,9 +55,9 @@ class SubmissionTemplate
         return $spreadsheet;
     }
 
-    public static function fileName(string $kind): string
+    public static function fileName(): string
     {
-        return sprintf('ProcurementPlan-%s-Template-%s.xlsx', ucfirst($kind), now()->format('Y'));
+        return sprintf('ProcurementPlan-Upload-Template-%s.xlsx', now()->format('Y'));
     }
 
     /**
@@ -67,9 +67,9 @@ class SubmissionTemplate
      *
      * @return string[]
      */
-    public static function headings(string $kind): array
+    public static function headings(): array
     {
-        return collect(self::columns($kind, []))
+        return collect(self::columns([]))
             ->map(fn($c) => Str::slug($c['heading'], '_'))
             ->values()
             ->all();
@@ -80,9 +80,9 @@ class SubmissionTemplate
      *
      * @return array<string, array{hint: string, required: bool}>
      */
-    public static function columnHints(string $kind): array
+    public static function columnHints(): array
     {
-        return collect(self::columns($kind, []))
+        return collect(self::columns([]))
             ->mapWithKeys(fn($c) => [$c['heading'] => ['hint' => $c['hint'], 'required' => (bool)$c['required']]])
             ->all();
     }
@@ -123,9 +123,8 @@ class SubmissionTemplate
 
     // ------------------------------------------------------------------ columns
 
-    private static function columns(string $kind, array $funds): array
+    private static function columns(array $funds): array
     {
-        $article = $kind === 'article';
         $year = now()->year;
 
         $dateRule = [
@@ -141,27 +140,29 @@ class SubmissionTemplate
 
         return [
             [
+                'heading' => 'ITEM TYPE', 'width' => 14, 'format' => '@', 'required' => true,
+                'hint' => 'Choose Article, Account or Project from the drop-down. It decides what the CODE column holds.',
+                'example' => 'Article',
+                'rule' => [
+                    'type' => DataValidation::TYPE_LIST,
+                    'operator' => null,
+                    'f1' => '"Article,Account,Project"',
+                    'f2' => null,
+                    'error' => 'Please choose Article, Account or Project.',
+                    'prompt' => null,
+                ],
+            ],
+            [
                 'heading' => 'PROCUREMENT DESCRIPTION', 'width' => 48, 'format' => null, 'required' => true,
                 'hint' => 'Text. What is being procured.',
                 'example' => 'Supply of 33kV power transformers',
                 'rule' => null,
             ],
             [
-                'heading' => match ($kind) {
-                    'article' => 'ARTICLE CODE',
-                    'project' => 'PROJECT CODE',
-                    default => 'ACCOUNT CODE',
-                }, 'width' => 18, 'format' => '@', 'required' => true,
-                'hint' => match ($kind) {
-                    'article' => 'Must exist in the article list. The same BU + CC + Article Code + Budget Amount cannot be uploaded twice.',
-                    'project' => 'Project code, entered as text. The same BU + CC + Project Code + Budget Amount cannot be uploaded twice.',
-                    default => 'Account code, entered as text. The same BU + CC + Account Code + Budget Amount cannot be uploaded twice.',
-                },
-                'example' => match ($kind) {
-                    'article' => '010101-0115',
-                    'project' => 'PRJ-2027-001',
-                    default => '6113030',
-                },
+                'heading' => 'CODE', 'width' => 18, 'format' => '@', 'required' => true,
+                'hint' => 'Entered as text. Article: must exist in the article list. Account: the account code. Project: the project code. '
+                    . 'The same item type + BU + CC + Code + Budget Amount cannot be uploaded twice for a plan.',
+                'example' => '010101-0115',
                 'rule' => null,
             ],
             [
@@ -189,13 +190,9 @@ class SubmissionTemplate
             ],
             [
                 'heading' => 'BUDGET AMOUNT', 'width' => 18, 'format' => '#,##0.00', 'required' => true,
-                'hint' => ($article ? 'Number, at least 1. ' : 'Number. ') . 'Not calculated for you: enter Quantity x Unit Cost.',
+                'hint' => 'Number (articles: at least 1). Not calculated for you: enter Quantity x Unit Cost.',
                 'example' => 50000,
-                'rule' => self::numberRule(
-                    DataValidation::TYPE_DECIMAL,
-                    $article ? '1' : '0',
-                    $article ? 'Budget amount must be a number of 1 or more.' : 'Budget amount must be a number.'
-                ),
+                'rule' => self::numberRule(DataValidation::TYPE_DECIMAL, '0', 'Budget amount must be a number.'),
             ],
             [
                 'heading' => 'TENDER ADVERTISED AT', 'width' => 22, 'format' => 'dd/mm/yyyy', 'required' => true,
@@ -316,14 +313,16 @@ class SubmissionTemplate
         $ws->freezePane('A2');
     }
 
-    private static function buildInstructionsSheet(Worksheet $ws, string $kind, array $columns, bool $hasReferenceCodes): void
+    private static function buildInstructionsSheet(Worksheet $ws, array $columns, bool $hasReferenceCodes): void
     {
         $ws->setTitle('Instructions');
-        $ws->setCellValue('A1', ucfirst($kind) . ' based procurement plan - upload template');
+        $ws->setCellValue('A1', 'Procurement plan - upload template');
         $ws->getStyle('A1')->getFont()->setBold(true)->setSize(14);
 
         $lines = [
             'Enter your data on the "Data" sheet, starting on row 2. Do not rename, move or delete the header row.',
+            'One file can hold articles, accounts and projects together: set ITEM TYPE on every row and put the matching code in CODE.',
+            'Every row is saved to the plan (budget year and version) selected in the top bar of the system when you upload the file.',
             'Only the first sheet ("Data") is uploaded. This sheet and "Valid Codes" are for reference and are ignored.',
             'Dates must be entered as DD/MM/YYYY.',
             'Budget Amount is not calculated for you: enter Quantity x Unit Cost.',
