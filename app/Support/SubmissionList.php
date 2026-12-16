@@ -16,6 +16,10 @@ use Illuminate\Database\Query\Builder as QueryBuilder;
  * Filters (all optional): search (the code), bu, cc, directorate (the directorate of the business unit), staff, type (combined list only),
  * group, subgroup, class (article list only), names (also match business / cost unit names),
  * sort (one of sortOptions(); applied by ordered(), not by query(), so sums stay plain).
+ *
+ * Every list is also narrowed to the plan and directorate chosen in the top bar (see ActiveScope).
+ * scopePlan and scopeDirectorate carry those values into a parked download; without them the
+ * current selection is used.
  */
 class SubmissionList
 {
@@ -65,11 +69,22 @@ class SubmissionList
         ListFilter::apply($query, 'cc_code', (string)($filters['cc'] ?? ''), $names ? ['cc_name'] : []);
         ListFilter::apply($query, 'created_by_man_no', (string)($filters['staff'] ?? ''), ['created_by_name']);
 
-        $directorate = trim((string)($filters['directorate'] ?? ''));
+        $directorate = ActiveScope::directorate();
+
+        // The directorate chosen in the top bar wins over the filter box of the page.
+        if (array_key_exists('scopeDirectorate', $filters)) {
+            $directorate = trim((string)$filters['scopeDirectorate']);
+        }
+
+        if ($directorate === '') {
+            $directorate = trim((string)($filters['directorate'] ?? ''));
+        }
 
         if ($directorate !== '') {
             $query->where('directorate', $directorate);
         }
+
+        BudgetStamp::wherePlan($query, array_key_exists('scopePlan', $filters) ? (string)$filters['scopePlan'] : ActiveScope::plan());
 
         return $query;
     }

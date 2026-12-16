@@ -285,7 +285,18 @@ class Aggregation
 
         /** @var class-string<\Illuminate\Database\Eloquent\Model> $model */
         $model = $this->setting('models')[$this->level];
-        $query = $model::query();
+        $scopeDirectorate = $this->scopeDirectorate($filters);
+
+        if ($scopeDirectorate !== '' && !$this->viewHasDirectorate()) {
+            // These views add the directorates up, so cut them from the items instead.
+            $query = $model::query()->fromSub($this->directorateSource($scopeDirectorate), (new $model())->getTable());
+        } else {
+            $query = $model::query();
+
+            if ($scopeDirectorate !== '') {
+                $query->where('directorate', $scopeDirectorate);
+            }
+        }
 
         $position = 0;
         foreach (self::SCOPE_COLUMNS as $parameter => $column) {
@@ -320,7 +331,7 @@ class Aggregation
         }
 
         $directorate = trim((string)($filters['directorate'] ?? ''));
-        if ($this->hasDirectorateFilter() && $directorate !== '') {
+        if ($this->hasDirectorateFilter() && $directorate !== '' && $scopeDirectorate === '') {
             $query->where('directorate', $directorate);
         }
 
@@ -333,6 +344,49 @@ class Aggregation
         [$year, $version] = array_pad(explode('|', trim((string)$plan), 2), 2, '');
 
         return [trim($year), trim($version)];
+    }
+
+    /**
+     * The directorate chosen in the top bar. A parked download carries it as scopeDirectorate, so the
+     * file holds what the page showed.
+     *
+     * @param array<string, mixed> $filters
+     */
+    private function scopeDirectorate(array $filters): string
+    {
+        return trim((string)(array_key_exists('scopeDirectorate', $filters) ? $filters['scopeDirectorate'] : ActiveScope::directorate()));
+    }
+
+    /** Whether the table or view of this level has a directorate column (the directorate views, and every item level). */
+    private function viewHasDirectorate(): bool
+    {
+        return $this->family === 'directorate' || $this->level === 'item';
+    }
+
+    /**
+     * The rows of this level, added up from the items of one directorate. It has the columns of the
+     * level's own view (plan, unit, group... and the quantity and budget sums).
+     */
+    private function directorateSource(string $directorate): QueryBuilder
+    {
+        $dimensions = ['annual_tag', 'version'];
+
+        if ($this->family === 'bucc') {
+            array_push($dimensions, 'bu_code', 'bu_name', 'cc_code', 'cc_name');
+        }
+
+        foreach ($this->hierarchyUpTo() as [, $code, $description]) {
+            array_push($dimensions, $code, $description);
+        }
+
+        if ($this->level === 'article') {
+            $dimensions[] = 'unit_of_measure';
+        }
+
+        return DB::table('aggregation_corporate_items')
+            ->where('directorate', $directorate)
+            ->selectRaw(implode(', ', $dimensions) . ', SUM(quantity) AS quantity, SUM(budget_amount) AS budget_amount')
+            ->groupByRaw(implode(', ', $dimensions));
     }
 
     /**
@@ -364,6 +418,12 @@ class Aggregation
             ->selectRaw(implode(', ', $select))
             ->groupByRaw(implode(', ', $group));
 
+        $scopeDirectorate = $this->scopeDirectorate($filters);
+
+        if ($scopeDirectorate !== '') {
+            $inner->where('directorate', $scopeDirectorate);
+        }
+
         [$planYear, $planVersion] = $this->planParts($filters['plan'] ?? '');
 
         if ($planYear !== '') {
@@ -384,7 +444,7 @@ class Aggregation
         }
 
         $directorate = trim((string)($filters['directorate'] ?? ''));
-        if ($this->hasDirectorateFilter() && $directorate !== '') {
+        if ($this->hasDirectorateFilter() && $directorate !== '' && $scopeDirectorate === '') {
             $query->where('directorate', $directorate);
         }
 

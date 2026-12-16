@@ -4,6 +4,7 @@ namespace App\Http\Livewire\Analysis;
 
 use App\Support\AnalysisExporter;
 use App\Support\Aggregation;
+use App\Support\ActiveScope;
 use App\Support\SubmissionAnalysis;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\Paginator;
@@ -179,6 +180,7 @@ class AnalysisIndex extends Component
             'checks' => SubmissionAnalysis::CHECKS,
             'plans' => $aggregation->plans(),
             'planLabel' => Aggregation::planLabel($this->plan),
+            'scopeDirectorate' => ActiveScope::directorate(),
             'currentPlan' => Aggregation::currentPlan(),
             'directorateOptions' => $directorates,
             'hasFilters' => $this->search !== '' || $this->directorate !== '' || $this->severity !== '',
@@ -187,7 +189,7 @@ class AnalysisIndex extends Component
 
     private function analysis(bool $fresh = false): array
     {
-        return (new SubmissionAnalysis($this->plan))->report($fresh);
+        return (new SubmissionAnalysis($this->plan, ActiveScope::directorate()))->report($fresh);
     }
 
     private function validTab(string $tab): string

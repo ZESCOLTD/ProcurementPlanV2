@@ -26,24 +26,25 @@ class SubmissionInsights
     /** Columns that may be grouped on. The name goes into SQL, so it is never taken from outside. */
     private const GROUPS = ['directorate', 'funding_source'];
 
-    public function __construct(private readonly ?string $year = null)
+    public function __construct(private readonly ?string $plan = null, private readonly ?string $directorate = null)
     {
     }
 
-    /** The whole set, cached for a couple of minutes per budget year. */
-    public static function cached(?string $year): array
+    /** The whole set, cached for a couple of minutes per plan and directorate. */
+    public static function cached(?string $plan, ?string $directorate = null): array
     {
-        return Cache::remember(self::cacheKey($year), self::CACHE_SECONDS, fn() => (new self($year))->all());
+        return Cache::remember(self::cacheKey($plan, $directorate), self::CACHE_SECONDS, fn() => (new self($plan, $directorate))->all());
     }
 
-    public static function forget(?string $year): void
+    public static function forget(?string $plan, ?string $directorate = null): void
     {
-        Cache::forget(self::cacheKey($year));
+        Cache::forget(self::cacheKey($plan, $directorate));
     }
 
-    public static function cacheKey(?string $year): string
+    public static function cacheKey(?string $plan, ?string $directorate = null): string
     {
-        return 'dashboard.insights.' . (filled($year) ? preg_replace('/[^A-Za-z0-9_-]/', '', $year) : 'all');
+        return 'dashboard.insights.' . (filled($plan) ? preg_replace('/[^A-Za-z0-9_-]/', '_', $plan) : 'all')
+            . '.' . (filled($directorate) ? md5($directorate) : 'all');
     }
 
     public function all(): array
@@ -285,7 +286,8 @@ class SubmissionInsights
     private function base(): Builder
     {
         return Submission::query()
-            ->when(filled($this->year), fn(Builder $query) => $query->whereRaw(BudgetStamp::yearExpression() . ' = ?', [$this->year]));
+            ->when(filled($this->plan), fn(Builder $query) => BudgetStamp::wherePlan($query, $this->plan))
+            ->when(filled($this->directorate), fn(Builder $query) => $query->where('directorate', $this->directorate));
     }
 
     private function text($value): ?string

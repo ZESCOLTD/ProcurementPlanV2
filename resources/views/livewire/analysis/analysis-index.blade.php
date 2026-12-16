@@ -20,6 +20,7 @@
             <h2 class="h4 font-weight-bold mb-1">Submission analysis</h2>
             <div class="text-muted">
                 Outliers, mismatches, duplicates and data quality for {{ $planLabel }}
+                &middot; {{ $scopeDirectorate !== '' ? $scopeDirectorate : 'all directorates' }}
                 &middot; analysed {{ $analysis['generated_at'] }}
             </div>
         </div>
@@ -28,9 +29,9 @@
                 <i class="fas fa-sync-alt mr-1" aria-hidden="true"></i> Analyse again
             </button>
             <button type="button" class="btn btn-outline-success mb-2" wire:click="download" wire:loading.attr="disabled" wire:target="download">
-                <i class="fas fa-file-export mr-1" wire:loading.remove wire:target="download" aria-hidden="true"></i>
-                <span wire:loading.remove wire:target="download">Export {{ $tab === 'overview' ? 'all findings' : 'this list' }}</span>
-                <span wire:loading wire:target="download"><i class="fas fa-spinner fa-spin mr-1" aria-hidden="true"></i>Exporting…</span>
+                <i class="fas fa-file-download mr-1" wire:loading.remove wire:target="download" aria-hidden="true"></i>
+                <span wire:loading.remove wire:target="download">Download {{ $tab === 'overview' ? 'all findings' : 'this list' }}</span>
+                <span wire:loading wire:target="download"><i class="fas fa-spinner fa-spin mr-1" aria-hidden="true"></i>Downloading…</span>
             </button>
         </div>
     </div>

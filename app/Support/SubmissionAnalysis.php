@@ -50,15 +50,18 @@ class SubmissionAnalysis
 
     private const ZMW = "(currency IS NULL OR UPPER(TRIM(currency)) = 'ZMW')";
 
-    /** @param string $plan "year|version"; empty analyses all plans */
-    public function __construct(private readonly string $plan = '')
+    /**
+     * @param string $plan "year|version"; empty analyses all plans
+     * @param string $directorate only the submissions of this directorate; empty means all
+     */
+    public function __construct(private readonly string $plan = '', private readonly string $directorate = '')
     {
     }
 
     /** The analysis of the plan, from the cache when nothing has been submitted since. */
     public function report(bool $fresh = false): array
     {
-        $key = 'submission-analysis:v2:' . md5($this->plan) . ':' . $this->fingerprint();
+        $key = 'submission-analysis:v2:' . md5($this->plan . '#' . trim($this->directorate)) . ':' . $this->fingerprint();
 
         if ($fresh) {
             Cache::forget($key);
@@ -103,6 +106,11 @@ class SubmissionAnalysis
         if ($version !== '') {
             $conditions[] = BudgetStamp::versionExpression() . ' = ?';
             $bindings[] = $version;
+        }
+
+        if (trim($this->directorate) !== '') {
+            $conditions[] = 'directorate = ?';
+            $bindings[] = trim($this->directorate);
         }
 
         return [implode(' AND ', $conditions), $bindings];

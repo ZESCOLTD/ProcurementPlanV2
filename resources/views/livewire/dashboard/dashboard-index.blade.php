@@ -3,8 +3,6 @@
     $kindLabels = ['article' => 'Articles', 'account' => 'Accounts', 'project' => 'Projects'];
     $kindBadges = ['article' => 'success', 'account' => 'info', 'project' => 'warning', 'other' => 'secondary'];
     $user = Auth::user();
-    $budgetYear = session('current_budget');
-    $planVersion = session('version');
     $coverage = $unitTotal ? min(100, round($summary['units'] / $unitTotal * 100)) : null;
     $tabs = [
         'people' => ['People', $summary['people'], 'fa-user-friends'],
@@ -23,22 +21,14 @@
             <h2 class="h4 font-weight-bold mb-1">Dashboard</h2>
             <div class="text-muted">
                 Welcome{{ $user?->name ? ', ' . $user->name : '' }}.
-                @if ($budgetYear)
-                    Working on the {{ $budgetYear }} plan{{ $planVersion ? ', version ' . $planVersion : '' }}.
+                @if ($plan !== '')
+                    Showing the {{ $planLabel }} plan{{ $directorate !== '' ? ' for ' . $directorate : ', all directorates' }}.
                 @endif
+                <span class="small">Change the plan or directorate in the top bar.</span>
             </div>
         </div>
 
         <div class="d-flex flex-wrap align-items-center">
-            <div class="form-inline mr-2 mb-2">
-                <label class="mr-2 text-muted" for="dashboard-year">Budget year</label>
-                <select id="dashboard-year" class="form-control" wire:model.live="year">
-                    <option value="">All years</option>
-                    @foreach ($years as $y)
-                        <option value="{{ $y }}">{{ $y }}{{ (string)$y === $selectedYear ? ' (selected)' : '' }}</option>
-                    @endforeach
-                </select>
-            </div>
             <x-submission-import-menu kind="article" />
             <a class="btn btn-success mb-2" href="{{ route('submission.article.create') }}">
                 <i class="fas fa-plus mr-1" aria-hidden="true"></i> Add item
@@ -51,15 +41,10 @@
             <div class="card-body text-center py-5">
                 <i class="fas fa-file-upload fa-2x text-muted mb-3" aria-hidden="true"></i>
                 <p class="h5 font-weight-bold mb-1">
-                    {{ $year !== '' ? 'Nothing has been submitted for ' . $year : 'Nothing has been submitted yet' }}
+                    {{ $plan !== '' ? 'Nothing has been submitted for the ' . $planLabel . ' plan' . ($directorate !== '' ? ' in ' . $directorate : '') : 'Nothing has been submitted yet' }}
                 </p>
                 <p class="text-muted">Upload a filled Excel template or add items one at a time.</p>
-                @if ($year !== '')
-                    <a class="btn btn-success mr-1" href="{{ route('submission.article.upload.show') }}">Upload from Excel</a>
-                    <button type="button" class="btn btn-outline-secondary" wire:click="showAllYears">Show all years</button>
-                @else
-                    <a class="btn btn-success" href="{{ route('submission.article.upload.show') }}">Upload from Excel</a>
-                @endif
+                <a class="btn btn-success" href="{{ route('submission.article.upload.show') }}">Upload from Excel</a>
             </div>
         </div>
     @else
@@ -132,7 +117,7 @@
             @if ($summary['last'])
                 Last submission {{ $when($summary['last']) }} ({{ $whenTitle($summary['last']) }}).
             @endif
-            Figures cover {{ $year !== '' ? 'the ' . $year . ' budget year' : 'all budget years' }}.
+            Figures cover {{ $plan !== '' ? 'the ' . $planLabel . ' plan' : 'all plans' }}{{ $directorate !== '' ? ', ' . $directorate : ', all directorates' }}.
             People are counted from who saved or uploaded each item; items loaded by the system have no person recorded.
         </div>
 
@@ -160,8 +145,8 @@
 
             <div class="row">
                 {{-- Pace --}}
-                <div class="col-lg-8">
-                    <div class="card shadow-sm mb-3 h-100">
+                <div class="col-lg-8 mb-3">
+                    <div class="card shadow-sm h-100 mb-0">
                         <div class="card-header bg-white">
                             <h4 class="card-title h6 font-weight-bold mb-0">Submissions in the last {{ count($trend['days']) }} days</h4>
                             <span class="float-right text-muted small">{{ number_format($trend['items']) }} items</span>
@@ -197,8 +182,8 @@
                 </div>
 
                 {{-- Data completeness --}}
-                <div class="col-lg-4">
-                    <div class="card shadow-sm mb-3 h-100">
+                <div class="col-lg-4 mb-3">
+                    <div class="card shadow-sm h-100 mb-0">
                         <div class="card-header bg-white">
                             <h4 class="card-title h6 font-weight-bold mb-0">Data completeness</h4>
                         </div>
@@ -226,8 +211,8 @@
 
             <div class="row">
                 {{-- Directorates --}}
-                <div class="col-lg-6">
-                    <div class="card shadow-sm mb-3 h-100">
+                <div class="col-lg-6 mb-3">
+                    <div class="card shadow-sm h-100 mb-0">
                         <div class="card-header bg-white">
                             <h4 class="card-title h6 font-weight-bold mb-0">Budget by directorate</h4>
                             <span class="float-right text-muted small">ZMW {{ $money($directorates['total']) }}</span>
@@ -260,8 +245,8 @@
                 </div>
 
                 {{-- Funding sources --}}
-                <div class="col-lg-6">
-                    <div class="card shadow-sm mb-3 h-100">
+                <div class="col-lg-6 mb-3">
+                    <div class="card shadow-sm h-100 mb-0">
                         <div class="card-header bg-white">
                             <h4 class="card-title h6 font-weight-bold mb-0">Budget by funding source</h4>
                             <span class="float-right text-muted small">ZMW {{ $money($funding['total']) }}</span>
@@ -296,8 +281,8 @@
 
             <div class="row">
                 {{-- Tender timeline --}}
-                <div class="col-lg-7">
-                    <div class="card shadow-sm mb-3 h-100">
+                <div class="col-lg-7 mb-3">
+                    <div class="card shadow-sm h-100 mb-0">
                         <div class="card-header bg-white">
                             <h4 class="card-title h6 font-weight-bold mb-0">When tenders are planned</h4>
                             <span class="float-right text-muted small">{{ number_format($tenders['dated']) }} items with a date</span>
@@ -332,8 +317,8 @@
                 </div>
 
                 {{-- Largest items --}}
-                <div class="col-lg-5">
-                    <div class="card shadow-sm mb-3 h-100">
+                <div class="col-lg-5 mb-3">
+                    <div class="card shadow-sm h-100 mb-0">
                         <div class="card-header bg-white">
                             <h4 class="card-title h6 font-weight-bold mb-0">Largest items</h4>
                         </div>

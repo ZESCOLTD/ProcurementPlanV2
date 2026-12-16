@@ -15,6 +15,7 @@ use InvalidArgumentException;
  * file always holds exactly what the page matches.
  *
  * Filter keys: search, group, subGroup, class, refined, codeGroup, codeSubGroup, codeClass, sort.
+ * The rows are also narrowed to the plan and directorate chosen in the top bar (see ActiveScope).
  */
 class ScheduleList
 {
@@ -55,6 +56,24 @@ class ScheduleList
         [$model, , $code, $description] = self::definition($level);
 
         $query = $model::query();
+
+        // The plan chosen in the top bar. A parked download carries it as scopePlan.
+        [$year, $version] = array_pad(explode('|', trim((string)(array_key_exists('scopePlan', $filters) ? $filters['scopePlan'] : ActiveScope::plan())), 2), 2, '');
+
+        if (trim($year) !== '') {
+            $query->where('annual_tag', trim($year));
+        }
+
+        if (trim($version) !== '') {
+            $query->where('version', trim($version));
+        }
+
+        // Only the article schedules know their directorate.
+        $directorate = trim((string)(array_key_exists('scopeDirectorate', $filters) ? $filters['scopeDirectorate'] : ActiveScope::directorate()));
+
+        if ($directorate !== '' && $level === 'article') {
+            $query->where('directorate', $directorate);
+        }
 
         if (filled($filters['refined'] ?? null)) {
             $query->whereNull('updated_by_name');

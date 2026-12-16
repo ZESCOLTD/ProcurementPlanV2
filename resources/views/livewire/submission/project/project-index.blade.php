@@ -17,9 +17,9 @@
         <x-slot:actions>
             <button type="button" class="btn btn-outline-secondary mr-2 mb-2"
                     wire:click="download" wire:loading.attr="disabled" wire:target="download">
-                <i class="fas fa-file-export mr-1" wire:loading.remove wire:target="download" aria-hidden="true"></i>
-                <span wire:loading.remove wire:target="download">Export Excel</span>
-                <span wire:loading wire:target="download">Exporting…</span>
+                <i class="fas fa-file-download mr-1" wire:loading.remove wire:target="download" aria-hidden="true"></i>
+                <span wire:loading.remove wire:target="download">Download Excel</span>
+                <span wire:loading wire:target="download">Downloading…</span>
             </button>
 
             <x-submission-import-menu kind="project" />

@@ -25,6 +25,7 @@ Auth::routes(['reset' => false, 'register' => false]);
 Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
 
 Route::middleware(['auth'])->group(function () {
+    Route::post('/scope', [App\Http\Controllers\ScopeController::class, 'update'])->name('scope.update');
     Route::view('/profile', 'profile')->name('profile');
     Route::view('/profile/{manNo}', 'profile')->where('manNo', '[A-Za-z0-9._-]+')->name('profile.show');
     Route::get('/budget/index', \App\Http\Livewire\Budget\BudgetIndex::class)->name('budget.index');

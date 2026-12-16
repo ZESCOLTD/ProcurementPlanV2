@@ -82,6 +82,29 @@ class BudgetStamp
         return self::ready() ? 'COALESCE(budget_version, version)' : 'version';
     }
 
+    /**
+     * Limit a query on submissions to one plan, given as "year|version". A plan with no version ("2027|")
+     * keeps every version of that year; an empty plan keeps everything.
+     *
+     * @param \Illuminate\Database\Eloquent\Builder|\Illuminate\Database\Query\Builder $query
+     */
+    public static function wherePlan($query, ?string $plan)
+    {
+        [$year, $version] = array_pad(explode('|', trim((string)$plan), 2), 2, '');
+        $year = trim($year);
+        $version = trim($version);
+
+        if ($year !== '') {
+            $query->whereRaw(self::yearExpression() . ' = ?', [$year]);
+        }
+
+        if ($version !== '') {
+            $query->whereRaw(self::versionExpression() . ' = ?', [$version]);
+        }
+
+        return $query;
+    }
+
     private const TAG_CACHE_KEY = 'budgets_has_annual_tag';
 
     private static ?bool $plansTagged = null;
@@ -139,6 +162,26 @@ class BudgetStamp
         }
 
         return $tag !== '' ? $tag : $year;
+    }
+
+    /** @var array<string, string>|null */
+    private static ?array $planTagCache = null;
+
+    /**
+     * The annual tag to show for a submitted row: the tag of the plan it was stamped with, or the
+     * plan year when that plan has no tag. Rows with no plan stamp keep the tag they were saved with.
+     */
+    public static function tagFor(mixed $budgetYear, mixed $budgetVersion, mixed $saved): mixed
+    {
+        $year = trim((string)$budgetYear);
+
+        if ($year === '') {
+            return $saved;
+        }
+
+        self::$planTagCache ??= self::planTags();
+
+        return self::$planTagCache[$year . '|' . trim((string)$budgetVersion)] ?? $year;
     }
 
     /**

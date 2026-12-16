@@ -1,8 +1,10 @@
 @php
     $user = Auth::user();
     $fullName = $user?->getFullnameAttribute() ?: 'Account';
-    $budgetYear = session('current_budget') ?? 'N/A';
-    $planVersion = session('version') ?? 'N/A';
+    $scopePlan = \App\Support\ActiveScope::plan();
+    $scopePlans = \App\Support\ActiveScope::plans();
+    $scopeDirectorate = \App\Support\ActiveScope::directorate();
+    $scopeDirectorates = \App\Support\ActiveScope::directorates();
     $onSubmissions = Route::is('submission.*');
 @endphp
 
@@ -16,19 +18,44 @@
         </li>
 
         <li class="nav-item d-none d-md-inline-block">
-            <a href="{{ route('home') }}" class="nav-link font-weight-bold">{{ config('app.name') }}</a>
+            <a href="{{ route('home') }}" class="nav-link font-weight-bold">Home</a>
         </li>
 
-        {{-- Budget year and plan version: always visible, compact on small screens --}}
+        {{-- Plan and directorate: chosen here once, every page follows --}}
         <li class="nav-item d-flex align-items-center ml-1">
-            <span class="badge badge-light border mr-1" title="Budget year">
-                <i class="far fa-calendar-alt mr-1" aria-hidden="true"></i>
-                <span class="d-none d-sm-inline">Budget year </span>{{ $budgetYear }}
-            </span>
-            <span class="badge badge-light border" title="Plan version">
-                <i class="fas fa-code-branch mr-1" aria-hidden="true"></i>
-                <span class="d-none d-sm-inline">Version </span>{{ $planVersion }}
-            </span>
+            <form method="POST" action="{{ route('scope.update') }}" class="form-inline flex-nowrap" id="scope-form">
+                @csrf
+                <label class="sr-only" for="scope-plan">Plan</label>
+                <div class="input-group input-group-sm mr-1" title="Plan: every page shows this budget year and version">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text bg-white"><i class="far fa-calendar-alt" aria-hidden="true"></i></span>
+                    </div>
+                    <select id="scope-plan" name="plan" class="form-control form-control-sm" style="max-width: 11rem;"
+                            onchange="this.form.submit()">
+                        @if ($scopePlan === '')
+                            <option value="" selected disabled>Select plan</option>
+                        @endif
+                        @foreach ($scopePlans as $option)
+                            <option value="{{ $option['value'] }}" @selected($option['value'] === $scopePlan)>{{ $option['label'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+
+                <label class="sr-only" for="scope-directorate">Directorate</label>
+                <div class="input-group input-group-sm" title="Directorate: every page shows only this directorate">
+                    <div class="input-group-prepend">
+                        <span class="input-group-text {{ $scopeDirectorate !== '' ? 'bg-success text-white' : 'bg-white' }}"><i class="fas fa-sitemap" aria-hidden="true"></i></span>
+                    </div>
+                    <select id="scope-directorate" name="directorate" class="form-control form-control-sm" style="max-width: 16rem;"
+                            onchange="this.form.submit()">
+                        <option value="">All directorates</option>
+                        @foreach ($scopeDirectorates as $name)
+                            <option value="{{ $name }}" @selected($name === $scopeDirectorate)>{{ $name }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <noscript><button type="submit" class="btn btn-sm btn-outline-secondary ml-1">Apply</button></noscript>
+            </form>
         </li>
 
         {{-- Quick access to the procurement plan submissions --}}

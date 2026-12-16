@@ -23,7 +23,7 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
         <div class="mr-3 mb-2">
             <h2 class="h4 font-weight-bold mb-1">{{ $heading }}: {{ $lowerTitle }}</h2>
-            <div class="text-muted">{{ $planLabel }}</div>
+            <div class="text-muted">{{ $planLabel }}{{ $scopeDirectorate !== '' ? ' · ' . $scopeDirectorate : '' }}</div>
             @if ($scope)
                 <div class="small">
                     @foreach ($scope as $parameter => $code)
@@ -42,8 +42,8 @@
             <button type="button" class="btn btn-outline-success mb-2"
                     wire:click="download" wire:loading.attr="disabled" wire:target="download">
                 <i class="fas fa-file-export mr-1" wire:loading.remove wire:target="download" aria-hidden="true"></i>
-                <span wire:loading.remove wire:target="download">Export Excel</span>
-                <span wire:loading wire:target="download"><i class="fas fa-sync-alt fa-spin mr-1" aria-hidden="true"></i>Exporting…</span>
+                <span wire:loading.remove wire:target="download">Download Excel</span>
+                <span wire:loading wire:target="download"><i class="fas fa-sync-alt fa-spin mr-1" aria-hidden="true"></i>Downloading…</span>
             </button>
         </div>
     </div>
@@ -108,7 +108,13 @@
                     @endforeach
                 @endif
 
-                @if ($hasDirectorate)
+                @if ($hasDirectorate && $scopeDirectorate !== '')
+                    <div class="col-sm-6 col-lg-3 mb-2">
+                        <span class="d-block mb-1">Directorate</span>
+                        <div class="form-control bg-light text-truncate" title="Chosen in the top bar">{{ $scopeDirectorate }}</div>
+                        <small class="text-muted">Change it in the top bar</small>
+                    </div>
+                @elseif ($hasDirectorate)
                     <div class="col-sm-6 col-lg-3 mb-2">
                         <label class="mb-1" for="aggregation-directorate">Directorate</label>
                         <select id="aggregation-directorate" class="form-control" wire:model.live="searchTermDirectorate">

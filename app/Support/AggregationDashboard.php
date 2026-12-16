@@ -18,8 +18,8 @@ use Throwable;
  */
 class AggregationDashboard
 {
-    /** @param string $plan "year|version"; empty for all plans */
-    public function __construct(private readonly string $plan = '')
+    /** @param string $plan "year|version"; empty for all plans. @param string $directorate empty for all directorates */
+    public function __construct(private readonly string $plan = '', private readonly string $directorate = '')
     {
     }
 
@@ -168,6 +168,10 @@ class AggregationDashboard
 
         if ($version !== '') {
             $query->whereRaw(BudgetStamp::versionExpression() . ' = ?', [$version]);
+        }
+
+        if (trim($this->directorate) !== '') {
+            $query->where('directorate', trim($this->directorate));
         }
 
         return $query;

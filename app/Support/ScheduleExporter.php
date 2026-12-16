@@ -17,6 +17,9 @@ class ScheduleExporter
     /** Park what the page shows for the download address. Returns the token to put in it. */
     public static function stash(string $level, array $filters): string
     {
+        // The file holds what the page showed: freeze the plan and directorate chosen in the top bar.
+        $filters += ['scopePlan' => ActiveScope::plan(), 'scopeDirectorate' => ActiveScope::directorate()];
+
         return ExportTicket::issue([
             'kind' => 'schedule',
             'level' => $level,

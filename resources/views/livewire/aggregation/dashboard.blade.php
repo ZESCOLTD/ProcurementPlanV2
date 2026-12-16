@@ -38,7 +38,7 @@
         <div class="mr-3 mb-2">
             <h2 class="h4 font-weight-bold mb-1">{{ $heading }}</h2>
             <div class="text-muted">
-                Overview of {{ $planLabel }}
+                Overview of {{ $planLabel }}{{ $scopeDirectorate !== '' ? ' · ' . $scopeDirectorate : '' }}
                 @if ($when)
                     &middot; last item submitted <span title="{{ $summary['last']->format('d M Y H:i') }}">{{ $when }}</span>
                 @endif

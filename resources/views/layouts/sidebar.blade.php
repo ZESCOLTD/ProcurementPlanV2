@@ -1,5 +1,7 @@
 @php
     $user = Auth::user();
+    // Same name the top navbar shows
+    $fullName = $user?->getFullnameAttribute() ?: ($user?->name ?: 'Account');
     $isAdmin = trim((string)($user?->man_no)) === '76285' || \App\Support\Access::isSuperAdmin($user);
     $canUsers = \App\Support\Access::allowsAny($user, 'users.view', 'users.manage');
     $canRoles = \App\Support\Access::allows($user, 'roles.manage');
@@ -91,13 +93,30 @@
     $exists = fn (array $item) => !empty($item['route']) && Route::has($item['route']);
 @endphp
 
+<style>
+    /* Brand: a compact title that never wraps or pushes past the sidebar edge */
+    .main-sidebar .brand-link { display: flex; align-items: center; padding: .8125rem .75rem; }
+    .main-sidebar .brand-link .brand-image { float: none; margin: 0 .6rem 0 0; flex: 0 0 auto; opacity: .9; }
+    .main-sidebar .brand-link .brand-text {
+        min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+        font-size: .9rem; font-weight: 600; letter-spacing: .04em; line-height: 1.2;
+    }
+
+    /* User panel */
+    .main-sidebar .user-panel { align-items: center; }
+    .main-sidebar .user-panel .info { padding: 0 .5rem 0 .75rem; line-height: 1.25; }
+    .main-sidebar .user-panel .info .user-name { color: #fff; font-size: .95rem; font-weight: 600; }
+    .main-sidebar .user-panel .info .user-name:hover { color: #9ee3b5; }
+    .main-sidebar .user-panel .info .user-meta { color: #c2c7d0; font-size: .75rem; }
+</style>
+
 <!-- Main Sidebar Container -->
 <aside class="main-sidebar sidebar-dark-primary elevation-4">
     <!-- Brand Logo -->
-    <a href="{{ route('home') }}" class="brand-link">
+    <a href="{{ route('home') }}" class="brand-link" title="{{ config('app.name') }}">
         <img src="{{ asset('assets-dashboard/dist/img/logo/zesco_logo.png') }}" alt="ZESCO logo"
-             class="brand-image img-circle elevation-3" style="opacity: .8">
-        <span class="brand-text font-weight-light">{{ \Illuminate\Support\Str::upper(config('app.name')) }}</span>
+             class="brand-image img-circle elevation-3">
+        <span class="brand-text">{{ \Illuminate\Support\Str::upper(config('app.name')) }}</span>
     </a>
 
     <!-- Sidebar -->
@@ -105,12 +124,17 @@
         <!-- Sidebar user panel -->
         <div class="user-panel mt-3 pb-3 mb-3 d-flex">
             <div class="image">
-                <img src="{{ asset('assets-dashboard/dist/img/face/face-0.jpg') }}" class="img-circle elevation-2" alt="">
+                <a href="{{ route('profile') }}" aria-label="My profile">
+                    <img src="{{ asset('assets-dashboard/dist/img/face/face-0.jpg') }}" class="img-circle elevation-2" alt="">
+                </a>
             </div>
             <div class="info" style="min-width: 0;">
-                <a href="{{ route('profile') }}" class="d-block text-truncate" title="My profile">{{ $user?->name ?: 'Account' }}</a>
+                <a href="{{ route('profile') }}" class="d-block text-truncate user-name" title="My profile">{{ $fullName }}</a>
                 @if ($user?->job_title)
-                    <small class="d-block text-truncate text-muted">{{ $user->job_title }}</small>
+                    <small class="d-block text-truncate user-meta" title="{{ $user->job_title }}">{{ $user->job_title }}</small>
+                @endif
+                @if ($user?->grade)
+                    <small class="d-block text-truncate user-meta" title="Grade {{ $user->grade }}">{{ $user->grade }}</small>
                 @endif
             </div>
         </div>

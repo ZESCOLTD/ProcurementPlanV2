@@ -2,6 +2,9 @@
 
 namespace App\Http\Livewire\Dashboard;
 
+use App\Support\ActiveScope;
+use App\Support\Aggregation;
+use App\Support\Directorates;
 use App\Support\SubmissionActivity;
 use App\Support\SubmissionInsights;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -18,7 +21,6 @@ class DashboardIndex extends Component
     private const SORTS = ['items', 'budget', 'last', 'name'];
 
     public string $tab = 'people';
-    public string $year = '';
     public string $search = '';
     public string $sort = 'items';
 
@@ -26,34 +28,16 @@ class DashboardIndex extends Component
 
     protected $queryString = [
         'tab' => ['except' => 'people'],
-        // No "except": an empty year means "All years" and has to survive a page reload, otherwise
-        // it would fall back to the selected budget year.
-        'year' => [],
     ];
+
+    // The plan and directorate come from the top bar (see ActiveScope), not from this page.
 
     public function mount(): void
     {
-        // Start on the budget year chosen on the Budget year page. A year in the address (including an
-        // empty one for "All years") wins, so shared links and reloads keep what was picked.
-        if (!request()->query->has('year')) {
-            $this->year = $this->selectedYear();
-        }
-
         $this->normalise();
     }
 
-    /** The budget year picked on the Budget year page, or '' when none has been picked. */
-    private function selectedYear(): string
-    {
-        return trim((string)session('current_budget'));
-    }
-
     public function updatingSearch(): void
-    {
-        $this->resetPage();
-    }
-
-    public function updatingYear(): void
     {
         $this->resetPage();
     }
@@ -77,24 +61,17 @@ class DashboardIndex extends Component
         $this->resetPage();
     }
 
-    /** Back to the default view: no search, and the selected budget year. */
+    /** Back to the default view: no search. */
     public function clearFilters(): void
     {
         $this->search = '';
-        $this->year = $this->selectedYear();
-        $this->resetPage();
-    }
-
-    public function showAllYears(): void
-    {
-        $this->year = '';
         $this->resetPage();
     }
 
     /** Throw away the cached insight figures so the next render reads fresh data. */
     public function refreshInsights(): void
     {
-        SubmissionInsights::forget($this->year !== '' ? $this->year : null);
+        SubmissionInsights::forget(ActiveScope::plan() ?: null, ActiveScope::directorate() ?: null);
     }
 
     private function normalise(): void
@@ -112,24 +89,19 @@ class DashboardIndex extends Component
     {
         $this->normalise();
 
-        $years = SubmissionActivity::years();
+        $plan = ActiveScope::plan();
+        $directorate = ActiveScope::directorate();
 
-        // The selected budget year is always offered, even before anything has been submitted for it.
-        $selected = $this->selectedYear();
-        if ($selected !== '' && !in_array($selected, $years, true)) {
-            $years[] = $selected;
-            rsort($years, SORT_STRING);
-        }
-
-        if ($this->year !== '' && !in_array($this->year, $years, true)) {
-            $this->year = $selected;
-        }
-
-        $activity = new SubmissionActivity($this->year ?: null);
+        $activity = new SubmissionActivity($plan ?: null, $directorate ?: null);
         $summary = $activity->summary();
         $units = $activity->units();
         $missing = $activity->unitsWithoutSubmissions($units->pluck('code')->all());
         $organogram = $activity->organogramAvailable();
+
+        // Only the units of the chosen directorate can be "not submitted yet".
+        if ($directorate !== '') {
+            $missing = $missing->filter(fn (array $unit) => Directorates::forUnit($unit['code']) === $directorate)->values();
+        }
 
         $table = match ($this->tab) {
             'units' => $this->page($this->filter($units, ['code', 'name'])),
@@ -140,16 +112,17 @@ class DashboardIndex extends Component
 
         return view('livewire.dashboard.dashboard-index', [
             'summary' => $summary,
-            'insights' => $summary['items'] > 0 ? SubmissionInsights::cached($this->year ?: null) : null,
+            'insights' => $summary['items'] > 0 ? SubmissionInsights::cached($plan ?: null, $directorate ?: null) : null,
             'kinds' => SubmissionActivity::kinds(),
-            'years' => $years,
+            'plan' => $plan,
+            'planLabel' => Aggregation::planLabel($plan),
+            'directorate' => $directorate,
             'table' => $table,
             'recent' => $this->tab === 'recent' ? $activity->recent() : collect(),
             'missingCount' => $missing->count(),
             'organogram' => $organogram,
             'unitTotal' => $organogram ? $missing->count() + $units->count() : null,
-            'hasFilters' => $this->search !== '' || $this->year !== $selected,
-            'selectedYear' => $selected,
+            'hasFilters' => $this->search !== '',
         ]);
     }
 

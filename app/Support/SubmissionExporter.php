@@ -31,12 +31,12 @@ class SubmissionExporter
         }
     }
 
-    /** @var array<string, string>|null tag of each plan, keyed "year|version" */
-    private ?array $planTags = null;
-
     /** Park the filters of a list for the download address. Returns the token to put in it. */
     public static function stash(string $kind, array $filters, ?string $filePrefix = null): string
     {
+        // The file holds what the page showed: freeze the plan and directorate chosen in the top bar.
+        $filters += ['scopePlan' => ActiveScope::plan(), 'scopeDirectorate' => ActiveScope::directorate()];
+
         return ExportTicket::issue([
             'kind' => $kind,
             'filters' => $filters,
@@ -207,15 +207,7 @@ class SubmissionExporter
      */
     private function annualTagOf($row, mixed $saved): mixed
     {
-        $year = trim((string)($row->budget_year ?? ''));
-
-        if ($year === '') {
-            return $saved;
-        }
-
-        $this->planTags ??= BudgetStamp::planTags();
-
-        return $this->planTags[$year . '|' . trim((string)($row->budget_version ?? ''))] ?? $year;
+        return BudgetStamp::tagFor($row->budget_year ?? null, $row->budget_version ?? null, $saved);
     }
 
     /** The article, account or project code of a row, whichever it has. @param object $row */

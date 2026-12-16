@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Aggregation\Concerns;
 
+use App\Support\ActiveScope;
 use App\Support\Aggregation;
 use App\Support\AggregationExporter;
 use App\Support\ListFilter;
@@ -136,7 +137,7 @@ trait ListsAggregation
     {
         $aggregation = $this->aggregation();
 
-        $filters = ['search' => $this->searchTerm, 'sort' => $this->sort];
+        $filters = ['search' => $this->searchTerm, 'sort' => $this->sort, 'scopeDirectorate' => ActiveScope::directorate()];
 
         if ($aggregation->hasPlanFilter()) {
             $filters['plan'] = $this->plan;
@@ -205,6 +206,7 @@ trait ListsAggregation
             'currentPlan' => Aggregation::currentPlan(),
             'sections' => $aggregation->sections(),
             'directorates' => $aggregation->directorates($filters),
+            'scopeDirectorate' => ActiveScope::directorate(),
             'sortOptions' => $aggregation->sortOptions(),
             'scope' => array_filter($scope, fn ($code) => filled($code)),
             'backUrl' => $aggregation->backUrl($scope),

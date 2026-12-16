@@ -3,6 +3,7 @@
 namespace App\Support;
 
 use App\Http\Middleware\EnsureProjectSubmissionsReady;
+use App\Models\Budget;
 use App\Models\Submission;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
@@ -19,7 +20,8 @@ use Throwable;
  */
 class SubmissionActivity
 {
-    public function __construct(private readonly ?string $year = null)
+    /** @param string|null $plan "year|version"; empty for all plans. @param string|null $directorate empty for all directorates */
+    public function __construct(private readonly ?string $plan = null, private readonly ?string $directorate = null)
     {
     }
 
@@ -35,22 +37,49 @@ class SubmissionActivity
         return $kinds;
     }
 
-    /** Budget years that have submissions, newest first. A row counts under its stamped plan, else its calendar year. */
-    public static function years(): array
+    /**
+     * The plans (budget year and version) to choose from, newest first: the ones that hold submissions
+     * and the ones set up on the Budget year page. A row counts under its stamped plan, else the
+     * calendar year it was saved in.
+     *
+     * @return array<int, array{value: string, label: string}>
+     */
+    public static function plans(): array
     {
-        $expression = BudgetStamp::yearExpression();
+        $plans = [];
+        $add = function (mixed $year, mixed $version) use (&$plans) {
+            $year = trim((string)$year);
+            $version = trim((string)$version);
 
-        return Submission::query()
-            ->selectRaw($expression . ' AS plan_year, COUNT(*) AS item_count')
-            ->groupByRaw($expression)
-            ->get()
-            ->pluck('plan_year')
-            ->map(fn($year) => trim((string)$year))
-            ->filter(fn($year) => $year !== '')
-            ->unique()
-            ->sortDesc(SORT_STRING)
-            ->values()
-            ->all();
+            if ($year !== '') {
+                $plans[$year . '|' . $version] = [$year, $version];
+            }
+        };
+
+        try {
+            $year = BudgetStamp::yearExpression();
+            $version = BudgetStamp::versionExpression();
+
+            foreach (Submission::query()->selectRaw("{$year} AS plan_year, {$version} AS plan_version, COUNT(*) AS item_count")->groupByRaw("{$year}, {$version}")->get() as $row) {
+                $add($row->plan_year, $row->plan_version);
+            }
+        } catch (Throwable) {
+            // the list is only a convenience: fall through to the plans that are known otherwise
+        }
+
+        try {
+            foreach (Budget::query()->get(['year', 'version']) as $budget) {
+                $add($budget->year, $budget->version);
+            }
+        } catch (Throwable) {
+        }
+
+        uasort($plans, fn (array $a, array $b) => strnatcmp($b[0], $a[0]) ?: strnatcmp($b[1], $a[1]));
+
+        return array_values(array_map(
+            fn (string $value) => ['value' => $value, 'label' => Aggregation::planLabel($value)],
+            array_keys($plans)
+        ));
     }
 
     public function summary(): array
@@ -202,7 +231,8 @@ class SubmissionActivity
     private function base(): Builder
     {
         return Submission::query()
-            ->when(filled($this->year), fn(Builder $query) => $query->whereRaw(BudgetStamp::yearExpression() . ' = ?', [$this->year]));
+            ->when(filled($this->plan), fn(Builder $query) => BudgetStamp::wherePlan($query, $this->plan))
+            ->when(filled($this->directorate), fn(Builder $query) => $query->where('directorate', $this->directorate));
     }
 
     /** SUM(CASE ...) columns: item count and budget for each kind that exists on this database. */

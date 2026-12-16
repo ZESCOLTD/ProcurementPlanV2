@@ -12,12 +12,17 @@
     $typeBadges = ['article' => 'badge-primary', 'account' => 'badge-info', 'project' => 'badge-warning'];
     $activeClassification = array_filter($classification, 'filled');
     $resultUpdates = 'searchTerm, searchTermBusinessUnit, searchTermCostUnit, searchTermDirectorate, searchTermStaff, searchType, sort, clearFilters, filterByStaff, gotoPage, nextPage, previousPage';
-    $columnCount = 5 + ($editRoute ? 1 : 0) + ($isAll ? 1 : 0);
+    $columnCount = 7 + ($editRoute ? 1 : 0) + ($isAll ? 1 : 0);
+    $scopeDirectorate = \App\Support\ActiveScope::directorate();
+    $scopePlanLabel = \App\Support\Aggregation::planLabel(\App\Support\ActiveScope::plan());
 @endphp
 
 <div class="d-flex flex-wrap align-items-center justify-content-between mb-3">
     <div class="mr-3 mb-2">
-        <h2 class="h4 font-weight-bold mb-2">{{ $title }}</h2>
+        <h2 class="h4 font-weight-bold mb-1">{{ $title }}</h2>
+        <div class="small text-muted mb-2">
+            Plan {{ $scopePlanLabel }}{{ $scopeDirectorate !== '' ? ' · ' . $scopeDirectorate : ' · all directorates' }}
+        </div>
         <nav class="nav nav-pills" aria-label="Submission lists">
             @foreach (['all' => 'All', 'article' => 'Articles', 'account' => 'Accounts', 'project' => 'Projects'] as $list => $label)
                 <a class="nav-link py-1 px-3 mr-1 {{ $list === $kind ? 'active bg-success' : 'text-secondary' }}"
@@ -73,13 +78,19 @@
             @endforeach
 
             <div class="col-sm-6 col-lg-3 mb-2">
-                <label class="mb-1" for="{{ $kind }}-filter-searchTermDirectorate">Directorate</label>
-                <select id="{{ $kind }}-filter-searchTermDirectorate" class="form-control" wire:model.live="searchTermDirectorate">
-                    <option value="">All directorates</option>
-                    @foreach ($directorates as $directorate)
-                        <option value="{{ $directorate }}">{{ $directorate }}</option>
-                    @endforeach
-                </select>
+                @if ($scopeDirectorate !== '')
+                    <span class="d-block mb-1">Directorate</span>
+                    <div class="form-control bg-light text-truncate" title="Chosen in the top bar">{{ $scopeDirectorate }}</div>
+                    <small class="text-muted">Change it in the top bar</small>
+                @else
+                    <label class="mb-1" for="{{ $kind }}-filter-searchTermDirectorate">Directorate</label>
+                    <select id="{{ $kind }}-filter-searchTermDirectorate" class="form-control" wire:model.live="searchTermDirectorate">
+                        <option value="">All directorates</option>
+                        @foreach ($directorates as $directorate)
+                            <option value="{{ $directorate }}">{{ $directorate }}</option>
+                        @endforeach
+                    </select>
+                @endif
             </div>
 
             @if ($isAll)
@@ -147,6 +158,8 @@
                     <th scope="col" class="text-wrap" style="min-width: 13rem; width: 38%;">Procurement description</th>
                     <th scope="col">Business unit</th>
                     <th scope="col">Cost unit</th>
+                    <th scope="col" class="text-right">Quantity</th>
+                    <th scope="col" class="text-right">Unit cost (ZMW)</th>
                     <th scope="col" class="text-right">Budget (ZMW)</th>
                     @if ($editRoute)
                         <th scope="col" class="text-right">Actions</th>
@@ -159,6 +172,11 @@
                         $rowKind = $isAll ? $rowKindOf($item) : $kind;
                         $rowCode = $item->{$rowKind . '_code'};
                         $rowEditRoute = $editRoute && $isAll ? 'submission.' . $rowKind . '.edit' : $editRoute;
+
+                        // quantity x unit cost should equal the budget; flag it when it is off by more than 1% and ZMW 1 (same rule as the Analysis page).
+                        $expected = filled($item->quantity) && filled($item->unit_cost) ? (float) $item->quantity * (float) $item->unit_cost : null;
+                        $difference = $expected !== null && filled($item->budget_amount) ? (float) $item->budget_amount - $expected : null;
+                        $mismatch = $difference !== null && abs($difference) > 1 && abs($difference) > 0.01 * max(abs($expected), abs((float) $item->budget_amount));
                     @endphp
                     <tr wire:key="submission-{{ $kind }}-{{ $item->getKey() }}">
                         @if ($isAll)
@@ -186,7 +204,7 @@
                                 <dl class="border-left bg-light pl-3 py-2 mt-2 mb-0">
                                     @foreach ([
                                         'Budget year' => filled($item->budget_year) ? $item->budget_year : null,
-                                        'Annual tag' => $item->annual_tag,
+                                        'Annual tag' => \App\Support\BudgetStamp::tagFor($item->budget_year ?? null, $item->budget_version ?? null, $item->annual_tag),
                                         'Version' => $item->version,
                                         ...($rowKind === 'article' ? [
                                             'Group' => implode(' · ', array_filter([$item->code_group, $item->code_group_description], 'filled')),
@@ -215,8 +233,19 @@
                                 <div class="small text-muted">{{ filled($code) ? $code : '—' }}</div>
                             </td>
                         @endforeach
-                        <td class="text-right text-nowrap font-weight-bold" style="font-variant-numeric: tabular-nums;">
+                        <td class="text-right text-nowrap" style="font-variant-numeric: tabular-nums;">
+                            {{ filled($item->quantity) ? rtrim(rtrim(number_format((float) $item->quantity, 2), '0'), '.') : '—' }}
+                        </td>
+                        <td class="text-right text-nowrap" style="font-variant-numeric: tabular-nums;">
+                            {{ filled($item->unit_cost) ? number_format($item->unit_cost, 2) : '—' }}
+                        </td>
+                        <td class="text-right text-nowrap font-weight-bold {{ $mismatch ? 'text-danger' : '' }}" style="font-variant-numeric: tabular-nums;">
                             {{ filled($item->budget_amount) ? number_format($item->budget_amount, 2) : '—' }}
+                            @if ($mismatch)
+                                <div class="small font-weight-normal" title="Quantity x unit cost = {{ number_format($expected, 2) }}, the budget is {{ number_format($difference, 2) }} {{ $difference > 0 ? 'higher' : 'lower' }}">
+                                    <i class="fas fa-exclamation-triangle mr-1" aria-hidden="true"></i>Expected {{ number_format($expected, 2) }}
+                                </div>
+                            @endif
                         </td>
                         @if ($editRoute)
                             <td class="text-right">

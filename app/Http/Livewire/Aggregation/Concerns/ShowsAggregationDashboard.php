@@ -2,6 +2,7 @@
 
 namespace App\Http\Livewire\Aggregation\Concerns;
 
+use App\Support\ActiveScope;
 use App\Support\Aggregation;
 use App\Support\AggregationDashboard;
 use Livewire\Attributes\Url;
@@ -36,7 +37,7 @@ trait ShowsAggregationDashboard
     {
         $family = $this->family();
         $aggregation = Aggregation::make($family, 'group')->withPlan($this->plan);
-        $dashboard = new AggregationDashboard($this->plan);
+        $dashboard = new AggregationDashboard($this->plan, ActiveScope::directorate());
 
         $breakdowns = [];
 
@@ -65,6 +66,7 @@ trait ShowsAggregationDashboard
             'plans' => $aggregation->plans(),
             'planLabel' => Aggregation::planLabel($this->plan),
             'currentPlan' => Aggregation::currentPlan(),
+            'scopeDirectorate' => ActiveScope::directorate(),
             'sections' => $sections,
         ]);
     }
