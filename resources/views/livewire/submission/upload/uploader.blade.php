@@ -175,6 +175,15 @@
                                 @endif
                             </p>
 
+                            @if (!empty($meta['unchecked']))
+                                <div class="alert alert-warning">
+                                    <i class="fa fa-exclamation-triangle"></i>
+                                    The reference data could not be reached, so these codes were <strong>not verified</strong>:
+                                    <strong>{{ implode(', ', $meta['unchecked']) }}</strong>.
+                                    Names and article details are left blank or taken from your file. Make sure the codes are correct before you upload.
+                                </div>
+                            @endif
+
                             <div class="row text-center mb-3">
                                 <div class="col-6 col-md-3 mb-2">
                                     <div class="border rounded p-2 h-100">

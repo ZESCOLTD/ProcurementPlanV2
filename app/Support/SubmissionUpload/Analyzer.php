@@ -85,15 +85,13 @@ class Analyzer
         }
 
         // 2. Codes that must exist, looked up in bulk
-        try {
-            $units = $buCodes ? $this->lookups->businessUnits($this->keys($buCodes)) : [];
-            $centres = $ccCodes ? $this->lookups->costCentres($this->keys($ccCodes)) : [];
-            $articles = $articleCodes ? $this->lookups->articles($this->keys($articleCodes)) : [];
-        } catch (Throwable $e) {
-            report($e);
+        // When the reference database is not reachable the code checks are skipped (not failed): the rows
+        // are still checked for everything else, and the preview tells the user which codes were not verified.
+        $unchecked = [];
 
-            throw new UploadProblem('The codes in your file could not be checked right now because the reference data is not reachable. Nothing was saved. Please try again in a few minutes.');
-        }
+        $units = $this->lookup('BU Code', $buCodes, fn($keys) => $this->lookups->businessUnits($keys), $unchecked);
+        $centres = $this->lookup('CC Code', $ccCodes, fn($keys) => $this->lookups->costCentres($keys), $unchecked);
+        $articles = $this->lookup('Article Code', $articleCodes, fn($keys) => $this->lookups->articles($keys), $unchecked);
 
         $ready = [];
 
@@ -101,13 +99,13 @@ class Analyzer
             $norm = $row['norm'];
             $errors = $row['errors'];
 
-            if ($norm['bu_code'] !== null && !array_key_exists($norm['bu_code'], $units)) {
+            if ($norm['bu_code'] !== null && $units !== null && !array_key_exists($norm['bu_code'], $units)) {
                 $errors[] = $this->error('bu_code', "BU Code {$norm['bu_code']} was not found. Use a code from the Valid Codes sheet of the template.", $row['cells']);
             }
-            if ($norm['cc_code'] !== null && !array_key_exists($norm['cc_code'], $centres)) {
+            if ($norm['cc_code'] !== null && $centres !== null && !array_key_exists($norm['cc_code'], $centres)) {
                 $errors[] = $this->error('cc_code', "CC Code {$norm['cc_code']} was not found. Use a code from the Valid Codes sheet of the template.", $row['cells']);
             }
-            if ($norm['kind'] === 'article' && $norm['code'] !== null && !isset($articles[$norm['code']])) {
+            if ($norm['kind'] === 'article' && $norm['code'] !== null && $articles !== null && !isset($articles[$norm['code']])) {
                 $errors[] = $this->error('code', "Article Code {$norm['code']} does not exist in the article catalogue.", $row['cells']);
             }
 
@@ -144,6 +142,7 @@ class Analyzer
             'budget_version' => $stamp['budget_version'] ?? null,
             'checked_at' => now()->toDateTimeString(),
             'rows' => count($rows),
+            'unchecked' => $unchecked,
             'ok' => 0,
             'bad' => 0,
             'dup_db' => 0,
@@ -223,6 +222,30 @@ class Analyzer
         $staging->writeMeta($meta);
 
         return $meta;
+    }
+
+    /**
+     * Looks the codes up in bulk. Returns null (and records the label in $unchecked) when the reference
+     * data cannot be reached, so the caller skips that check instead of rejecting the whole file.
+     *
+     * @return array|null
+     */
+    private function lookup(string $label, array $codes, callable $fetch, array &$unchecked): ?array
+    {
+        if (!$codes) {
+            return [];
+        }
+
+        try {
+            return $fetch($this->keys($codes));
+        } catch (Throwable $e) {
+            report($e);
+            \Illuminate\Support\Facades\Log::warning("Submission upload: {$label} lookup skipped, reference data unreachable: " . get_class($e) . ': ' . $e->getMessage());
+
+            $unchecked[] = $label;
+
+            return null;
+        }
     }
 
     // ------------------------------------------------------------------ reading
@@ -566,8 +589,8 @@ class Analyzer
 
         if ($norm['kind'] === 'article') {
             $data += [
-                'article_code' => trim((string)$article['code_article']),
-                'article_description' => $this->sanitize(strtoupper((string)($article['description'] ?? ''))) ?: null,
+                'article_code' => trim((string)($article['code_article'] ?? $norm['code'])),
+                'article_description' => $this->sanitize(strtoupper((string)($article['description'] ?? ($article === null ? $norm['description'] : '')))) ?: null,
                 'code_group' => $this->text($article['code_group'] ?? null),
                 'code_group_description' => $this->sanitize($this->text($article['code_group_description'] ?? null)),
                 'code_subgroup' => $this->text($article['code_subgroup'] ?? null),
